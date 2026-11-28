@@ -84,7 +84,7 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 | X | Tab | Readme and ENDOOM info; on a group heading, expand or collapse every group |
 | Y | / or type | Search |
 | R3 | F3 | Add or remove a favorite |
-| L3 | F4 | Choose a launcher |
+| L3 | F4 | On the "no launcher settings found" screen: choose a launcher |
 | LB / RB | — | Jump between sections |
 | LT / RT | PgUp / PgDn | Jump through the list |
 | — | Home / End | Jump to the top / bottom of the list or file browser |

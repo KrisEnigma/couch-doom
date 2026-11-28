@@ -2808,8 +2808,9 @@ class App:
             return
         if action == Action.LAUNCHER:
             # The notice screen's hint names this button. Without it there was no way from a pad or keyboard to
-            # "Find it myself…" when nothing was detected: the menu is closed there and A only reloads.
-            if self.mode == "list" and self.launchers:
+            # "Find it myself…" when nothing was detected: the menu is closed there and A only reloads. On the list
+            # the menu has Choose launcher, and a stick pushed hard enough to click must not open the picker.
+            if self.blocked and self.mode == "list" and self.launchers:
                 self._open_picker()
             return
         if self.blocked:
