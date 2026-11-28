@@ -78,6 +78,29 @@ class Message:
         return hash((self.key, tuple(sorted(self.args.items()))))
 
 
+class OrList:
+    """Names joined as "A, B or C" in the language current when it is shown."""
+
+    __slots__ = ("items",)
+
+    def __init__(self, items) -> None:
+        self.items = list(dict.fromkeys(items))
+
+    def __str__(self) -> str:
+        if len(self.items) <= 1:
+            return "".join(self.items)
+        return t("list.or", first=", ".join(self.items[:-1]), last=self.items[-1])
+
+    def __format__(self, spec: str) -> str:
+        return format(str(self), spec)
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, OrList) and self.items == other.items
+
+    def __hash__(self) -> int:
+        return hash(tuple(self.items))
+
+
 # Windows' getlocale() reports names like "Spanish_Chile" rather than "es_CL".
 _ENGLISH_NAMES = {"english": "en", "spanish": "es", "portuguese": "pt_BR", "french": "fr", "german": "de"}
 

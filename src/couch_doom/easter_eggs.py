@@ -21,8 +21,13 @@ _SELF_NAMES = {"couch-doom", "couch-doom.exe", "couch_doom_entry.py"}
 
 @dataclass(frozen=True)
 class Reaction:
-    message: str
+    message: str  # English; `key` names the catalog entry the UI shows in the current language
     sound: str | None = "secret"
+    key: str | None = None
+
+
+def _doomception() -> Reaction:
+    return Reaction(DOOMCEPTION_MESSAGE, key="egg.doomception")
 
 
 def self_paths() -> set[Path]:
@@ -87,14 +92,14 @@ def react_to_pick(path: Path) -> Reaction | None:
     if selected.is_dir() and selected.suffix.casefold() != ".app":
         return None
     if selected.name.casefold() in SELF_EXECUTABLE_NAMES:
-        return Reaction(DOOMCEPTION_MESSAGE)
+        return _doomception()
     if FROZEN:
         paths = self_paths()
         own_names = {candidate.name.casefold() for candidate in paths}
         own_names.update(bundle.name.casefold() for candidate in paths if (bundle := _app_bundle(candidate)))
         if selected.name.casefold() in own_names:
-            return Reaction(DOOMCEPTION_MESSAGE)
-    return Reaction(DOOMCEPTION_MESSAGE) if _is_self(selected) else None
+            return _doomception()
+    return _doomception() if _is_self(selected) else None
 
 
 def react_to_folder(path: Path) -> Reaction | None:
@@ -102,7 +107,7 @@ def react_to_folder(path: Path) -> Reaction | None:
     selected = Path(path)
     if not selected.is_dir():
         return None
-    return Reaction(DOOMCEPTION_MESSAGE) if any(same_path(selected, folder) for folder in self_folders()) else None
+    return _doomception() if any(same_path(selected, folder) for folder in self_folders()) else None
 
 
 def self_matcher() -> Callable[[os.DirEntry], bool]:

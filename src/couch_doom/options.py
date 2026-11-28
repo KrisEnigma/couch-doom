@@ -79,12 +79,40 @@ class Options:
 
 
 class OptionsError(Exception):
-    """Why no presets could be loaded, phrased for the player rather than as a traceback."""
+    """Why no presets could be loaded, phrased for the player rather than as a traceback.
 
-    def __init__(self, title: str, detail: str, tried: list[Path], launcher: str = "", hint: str = ""):
+    The title, detail and hint may be catalog Messages: they read in whatever language is shown when they are,
+    so the notice screen follows a language change and never shows English text in another language's UI."""
+
+    def __init__(self, title: str | Message, detail: str | Message, tried: list[Path], launcher: str = "",
+                 hint: str | Message = ""):
         super().__init__(f"{title}: {detail}")
-        self.title, self.detail, self.tried, self.launcher = title, detail, tried, launcher
-        self.hint = hint  # what to do about it; {pick} becomes the launcher-picker button
+        self._title, self._detail, self.tried, self.launcher = title, detail, tried, launcher
+        self._hint = hint  # what to do about it; {pick} becomes the launcher-picker button
+
+    @property
+    def title(self) -> str:
+        return str(self._title)
+
+    @title.setter
+    def title(self, value: str | Message) -> None:
+        self._title = value
+
+    @property
+    def detail(self) -> str:
+        return str(self._detail)
+
+    @detail.setter
+    def detail(self, value: str | Message) -> None:
+        self._detail = value
+
+    @property
+    def hint(self) -> str:
+        return str(self._hint)
+
+    @hint.setter
+    def hint(self, value: str | Message) -> None:
+        self._hint = value
 
 
 def empty_options(path: Path, launcher: str = "") -> Options:

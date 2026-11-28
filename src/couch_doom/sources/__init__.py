@@ -10,6 +10,7 @@ from pathlib import Path
 from types import ModuleType
 
 from .. import shortcuts
+from ..i18n import Message, OrList
 from ..options import Options, OptionsError
 from . import doomlauncher, doomlauncher667, doomrunner, gzdoom, zdl
 
@@ -110,9 +111,8 @@ def discover(remembered: list[Choice] = (), only: str | None = None) -> list[Cho
     return list(found.values())
 
 
-def _names(sources: list[Source]) -> str:
-    names = list(dict.fromkeys(s.name for s in sources))
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+def _names(sources: list[Source]) -> OrList:
+    return OrList(s.name for s in sources)
 
 
 def load_choice(choice: Choice) -> Options:
@@ -124,7 +124,8 @@ def load_choice(choice: Choice) -> Options:
             if attempt == 0:
                 time.sleep(0.4)  # the launcher may be mid-save; a second read usually gets the finished file
                 continue
-            raise OptionsError(f"{source.name}'s settings couldn't be read", f"{type(exc).__name__}: {exc}", [path], source.name) from exc
+            raise OptionsError(Message("problem.unreadable_title", launcher=source.name), f"{type(exc).__name__}: {exc}",
+                               [path], source.name) from exc
     raise AssertionError("unreachable")
 
 
@@ -132,11 +133,12 @@ def find_and_load(tried: list[tuple[Source, Path]]) -> Options:
     hit = next(((s, p) for s, p in tried if p.is_file()), None)
     if hit is None:
         sources = [s for s, _ in tried]
-        raise OptionsError("No launcher settings found", f"Looked for {_names(sources)} settings here:", [p for _, p in tried])
+        raise OptionsError(Message("problem.not_found_title"), Message("problem.not_found_detail", names=_names(sources)),
+                           [p for _, p in tried])
     return load_choice(Choice(*hit))
 
 
 def not_found(choices_looked: list[tuple[Source, Path]]) -> OptionsError:
     sources = list(dict.fromkeys(s for s, _ in choices_looked)) or SOURCES
-    return OptionsError("No launcher settings found", f"Looked for {_names(sources)} settings here:",
+    return OptionsError(Message("problem.not_found_title"), Message("problem.not_found_detail", names=_names(sources)),
                         [p for _, p in choices_looked])

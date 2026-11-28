@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, xdg
+from ..i18n import Message
 from ..known import IWAD_NAMES
 from ..options import Engine, Options, OptionsError, Preset
 
@@ -512,10 +513,9 @@ def load(path: Path) -> Options:
     ini = _read_ini(ini_path) if ini_path else None
     iwads, searched = find_iwads(exe, ini)
     if not iwads:
-        raise OptionsError("No IWADs found", f"{title} found no game IWADs in these folders:",
+        raise OptionsError(Message("problem.no_iwads_title"), Message("problem.no_iwads_detail", port=title),
                            list(dict.fromkeys(searched)) or [exe.parent], title,
-                           hint=f"Put doom.wad, doom2.wad or freedoom2.wad in one of them, or add a folder to "
-                                f"[IWADSearch.Directories] in {ini_path or port + '.ini'}.")
+                           hint=Message("problem.no_iwads_hint", ini=ini_path or port + ".ini"))
     engine = Engine(id=port, name=title, path=exe, config_dir=ini_path.parent if ini_path else None, family=NAME)
     presets = [Preset(name=name, section=SECTION, engine_id=port, iwad=file, mods=[]) for name, file in iwads]
     return Options(path=exe, engines={port: engine}, default_engine=port, presets=presets, global_args="",

@@ -80,7 +80,7 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 | — | Alt+Enter | Switch between the full screen and a window |
 | Back / View | F1 | Quick help |
 | Start | Esc | Open the menu |
-| — | F5 | Open CouchDoom's GitHub issues |
+| Y (in Help) | F5 (in Help) | Open CouchDoom's GitHub issues |
 | X | Tab | Readme and ENDOOM info; on a group heading, expand or collapse every group |
 | Y | / or type | Search |
 | R3 | F3 | Add or remove a favorite |

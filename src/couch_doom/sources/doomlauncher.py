@@ -13,6 +13,7 @@ import zlib
 from pathlib import Path
 
 from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, STATE_DIR
+from ..i18n import Message
 from ..options import Engine, Options, Preset
 
 NAME = "Doom Launcher"
@@ -112,7 +113,7 @@ def _unpack_dest(archive: Path, member: str) -> Path:
     return UNPACK_DIR / f"{archive.stem}-{tag}" / Path(member).name
 
 
-def _game_files(lib: _Library, row, exts: list[str], specific: list[str], unpack: list) -> tuple[list[Path], list[str]]:
+def _game_files(lib: _Library, row, exts: list[str], specific: list[str], unpack: list) -> tuple[list[Path], list[Message]]:
     """What one game file contributes to the command line (GetFilesFromGameFileSettings)."""
     name = row["FileName"]
     path = lib._abs(name) if Path(name).is_absolute() else lib.game_dir / name
@@ -122,7 +123,7 @@ def _game_files(lib: _Library, row, exts: list[str], specific: list[str], unpack
         return [path], []
     if unmanaged and suffix not in _PACKAGED:
         if suffix in _UNSUPPORTED_PACKAGED:
-            return [], [f"Can't read {suffix} archives: {path.name}"]
+            return [], [Message("problem.archive_unsupported", kind=suffix, name=path.name)]
         if specific and str(path) not in specific:
             return [], []
         return [path], []
@@ -132,7 +133,7 @@ def _game_files(lib: _Library, row, exts: list[str], specific: list[str], unpack
         with zipfile.ZipFile(path) as zf:
             members = [m for m in zf.namelist() if not m.endswith("/")]
     except (OSError, zipfile.BadZipFile):
-        return [], [f"Not a valid zip: {path.name}"]
+        return [], [Message("problem.bad_zip", name=path.name)]
     if specific:
         members = [m for m in members if m in specific]
     else:
@@ -159,7 +160,7 @@ def _preset(lib: _Library, game, settings, name: str, section: str) -> Preset:
     port_id = _int(settings["SourcePortID"]) or _int(lib.config.get("DefaultSourcePort"))
     port = lib.ports.get(port_id)
     unpack: list = []
-    issues: list[str] = []
+    issues: list[Message] = []
     preset = Preset(name=name, section=section, engine_id=str(port_id or ""), iwad=None, mods=[], unpack=unpack, issues=issues)
     if port is None:
         return preset
@@ -178,7 +179,7 @@ def _preset(lib: _Library, game, settings, name: str, section: str) -> Preset:
     if iwad_row is not None:
         files, errs = _game_files(lib, iwad_row, exts, _split(iwad_row["SettingsSpecificFiles"]), unpack)
         preset.iwad = files[0] if files else None
-        issues += errs or ([] if files else [f"No IWAD inside {Path(iwad_row['FileName']).name}"])
+        issues += errs or ([] if files else [Message("problem.no_iwad_inside", name=Path(iwad_row["FileName"]).name)])
 
     # FileLoadHandler: saved files (the game first if it was never placed), then the IWAD's and the port's own extras.
     load = [r for n in _split(settings["SettingsFiles"]) if (r := lib.lookup(n)) is not None]

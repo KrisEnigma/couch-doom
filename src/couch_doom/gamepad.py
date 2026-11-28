@@ -28,6 +28,7 @@ class Action(Enum):
     END = auto()
     FAVORITE = auto()  # R3: add/remove from Favorites
     DELETE = auto()  # Backspace: edit the active filter
+    LAUNCHER = auto()  # L3 / F4: choose which launcher's presets to show
 
 
 DIRECTIONS = {Action.UP, Action.DOWN, Action.LEFT, Action.RIGHT, Action.PAGE_UP, Action.PAGE_DOWN}
@@ -48,6 +49,7 @@ _CONTROLLER_BUTTONS = {
     pygame.CONTROLLER_BUTTON_BACK: Action.HELP,
     pygame.CONTROLLER_BUTTON_START: Action.MENU,
     pygame.CONTROLLER_BUTTON_RIGHTSTICK: Action.FAVORITE,
+    pygame.CONTROLLER_BUTTON_LEFTSTICK: Action.LAUNCHER,
     pygame.CONTROLLER_BUTTON_LEFTSHOULDER: Action.PREV_SECTION,
     pygame.CONTROLLER_BUTTON_RIGHTSHOULDER: Action.NEXT_SECTION,
     pygame.CONTROLLER_BUTTON_DPAD_UP: Action.UP,
@@ -66,6 +68,7 @@ _JOY_BUTTONS = {
     5: Action.NEXT_SECTION,
     6: Action.HELP,
     7: Action.MENU,
+    8: Action.LAUNCHER,
     9: Action.FAVORITE,
 }
 
@@ -85,6 +88,7 @@ _KEYS = {
     pygame.K_HOME: Action.HOME,
     pygame.K_END: Action.END,
     pygame.K_F3: Action.FAVORITE,
+    pygame.K_F4: Action.LAUNCHER,
     pygame.K_BACKSPACE: Action.DELETE,
 }
 

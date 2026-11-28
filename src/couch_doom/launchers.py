@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .i18n import Message
 from .options import Options, OptionsError
 from .sources import BY_KEY, Choice, discover, identify, load_choice, not_found, plan
 from .state import State
@@ -59,8 +60,8 @@ class Launchers:
 
     def pick_error(self) -> OptionsError:
         names = ", ".join(dict.fromkeys(c.name for c in self.choices))
-        return OptionsError("Pick a launcher", f"CouchDoom found more than one launcher's settings ({names}):",
-                            [c.path for c in self.choices], hint="Press A or Enter to choose. You can switch any time with {pick}.")
+        return OptionsError(Message("problem.pick_title"), Message("problem.pick_detail", names=names),
+                            [c.path for c in self.choices], hint=Message("problem.pick_hint"))
 
     def load(self) -> Options:
         if self.current is None:

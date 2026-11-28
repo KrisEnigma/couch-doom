@@ -1013,8 +1013,10 @@ class App:
         if opts.presets:
             self._sound("open")
             if announce:
-                source = f" from {opts.launcher}" if opts.launcher else ""
-                self._notify(tr("toast.loaded", count=len(opts.presets), source=source), MUTED)
+                count = len(opts.presets)
+                loaded = (tr("toast.loaded_from", count=count, launcher=opts.launcher) if opts.launcher
+                          else tr("toast.loaded", count=count, source=""))
+                self._notify(loaded, MUTED)
         else:
             self._sound("error")
 
@@ -1362,7 +1364,7 @@ class App:
 
     def _show_reaction(self, reaction: easter_eggs.Reaction) -> None:
         """The only place an easter egg is presented, so handlers stay free of message and sound details."""
-        self._notify(reaction.message, self.theme.label)
+        self._notify(tr(reaction.key) if reaction.key else reaction.message, self.theme.label)
         if reaction.sound and self.state.menu_sounds and self.sfx:
             self.sfx.play(reaction.sound)
 
@@ -2800,6 +2802,12 @@ class App:
             self.info_opened = now
             self._sound("open")
             return
+        if action == Action.LAUNCHER:
+            # The notice screen's hint names this button. Without it there was no way from a pad or keyboard to
+            # "Find it myself…" when nothing was detected: the menu is closed there and A only reloads.
+            if self.mode == "list" and self.launchers:
+                self._open_picker()
+            return
         if self.blocked:
             if action == Action.CONFIRM:
                 if self.launchers and self.launchers.must_pick:
@@ -3407,6 +3415,8 @@ class App:
             proc = spawn(cmd.argv, cmd.cwd, cmd.env, preset.name, cmd.display())
         except OSError as exc:
             self._warm_allowed.set()
+            if self.music:
+                self.music.request(None)  # the wipe faded the title track out; let the dwell bring it back
             self._notify(tr("toast.could_not_start", exc=exc), ERROR)
             self._sound("error")
             return
@@ -4299,7 +4309,8 @@ class App:
         if self.blocked:
             picking = self.launchers is not None and self.launchers.must_pick
             reload = [(("A",) if pad else ("KEY:ENTER",), tr("hint.choose") if picking else tr("hint.reload"), (A.CONFIRM,))]
-            return [*(reload if self.reload else []), (("B",) if pad else ("KEY:ESC",), tr("hint.quit"), (A.BACK,))]
+            find = [] if picking or not self.launchers else [(("L3",) if pad else ("KEY:F4",), tr("menu.launcher"), (A.LAUNCHER,))]
+            return [*(reload if self.reload else []), *find, (("B",) if pad else ("KEY:ESC",), tr("hint.quit"), (A.BACK,))]
         if self.mode == "search":
             if pad:
                 return [(("A",), tr("hint.type"), (A.CONFIRM,)), (("X",), tr("hint.delete"), (A.ALT,)), (("Y",), tr("hint.done"), (A.SEARCH,)), (("B",), tr("hint.cancel"), (A.BACK,))]
