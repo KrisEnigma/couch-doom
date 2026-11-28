@@ -60,6 +60,12 @@ The sleep target comes from a learned period, `_frame_period`, not from the desk
 
 Do not remove the sleep to simplify `_flip`. It is what keeps the art fast.
 
+## Idle pacing
+
+Once nothing has been touched for `IDLE_AFTER_SECONDS` (1.5 s) and `App._settled()` finds nothing moving (scroll, selection bar, art or theme fades, pending art, a toast, a held direction or tilted stick, the info or help view catching up), the loop presents at `IDLE_FPS` (30) instead of every vblank. It does not sleep in `clock.tick`: `App._idle_wait()` waits in `pygame.event.wait`, which releases the GIL, and returns early for any event that `_wakes()` (everything except an axis resting inside the dead zone, which a drifting stick reports forever). Events seen there are carried into the next iteration in order, so the first press after a rest gets its frame in about a millisecond. `COUCHDOOM_IDLE_FPS` sets the rate; 0 turns it off.
+
+If you add an animation that runs without input, make `_settled()` see it, or it will play at 30 fps.
+
 ## Background upload
 
 A full-screen background used to be one 6 ms texture upload at 2560×1440. `_make_background` now builds a one-pixel column and scales it, and keeps the column in `_bg_columns`. On the canvas, `_blit_background` draws the column with `Canvas.blit_scaled`, which costs about 0.01 ms. The pixels are identical to the old full-screen blend. Software still blits the full surface.
@@ -78,6 +84,7 @@ A full-screen background used to be one 6 ms texture upload at 2560×1440. `_mak
 - The detail panel is a subsurface of only the inked rows, and its blit uses `get_offset()`. Uploading the whole panel made move frames the slow case. Keep the crop.
 - First sight of a title picture uploads tens of MB and can drop a frame: 12–15 ms on the Mac, about 2.8 ms for a 1500×1100 panel on Windows. Later visits reuse the texture. It has not shown up as a problem on Windows, so leave it.
 - `present()` must keep the sleep in front of it (see above).
+- The info sheet and toasts are composed once and reused while their key holds (`_info_sheet`, `_toast_surface`). Anything that changes their pixels belongs in that key, or the screen shows a stale copy.
 - `packaging/readme_screenshots.py` overrides `_create_window` with a hidden `set_mode` window and needs a real `Surface` for `smoothscale`. It stays on software. Its `_force_foreground` stub takes `*a`.
 - `Canvas.blit` and `blit_scaled` are the only ways a background reaches the screen on the GPU. Do not add a path that uploads a full-screen surface per theme.
 
@@ -134,7 +141,7 @@ After a PyInstaller build on Windows, confirm both `couch_doom.canvas` in the PY
 ## Leave alone
 
 - Motion. `_approach(current, target, rate, dt)` is already frame-rate independent. Do not retune the rates.
-- `handover.hold` sleeps `frame_seconds` from the caller. `_hold_loading` passes `1/hz` and a grace count from `HANDOVER_GRACE_SECONDS` (4/60 s). A faster panel paints more frames in the same cover. Do not switch back to a fixed frame count.
+- `handover.hold` sleeps `frame_seconds` from the caller. `_hold_loading` passes `1/hz`, with `hz` capped at `LOADING_FPS` (30) so the engine loading behind the cover gets the CPU and GPU, and a grace count from `HANDOVER_GRACE_SECONDS` (4/60 s), rounded up. A faster panel paints more frames in the same cover. Do not switch back to a fixed frame count.
 - The frame cap. On the canvas `_frame_cap()` is `round(refresh_hz * 1.25)`, above the display so vsync paces. Windows reports 59 or 119 for 59.94 or 119.88 Hz, and a cap equal to the rounded-down rate drifts one sleep past a vblank about once a second. The software path keeps `tick(refresh_hz)`. Never use `tick(0)`: without a blocking present it spins a core.
 - Mac fullscreen, the CoreGraphics rate, and the Dock icon.
 - The window-event handling in `_on_window_event`: close and Alt+F4 post `WINDOWCLOSE`, events from the format window are swallowed, and `RENDER_DEVICE_RESET` recreates the window.
