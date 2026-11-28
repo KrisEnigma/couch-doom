@@ -30,6 +30,7 @@ from .config import ASSET_DIR
 from . import handover, asset_cache
 from .background import lower_current_thread_priority
 from .filebrowser import Browser as FileBrowser
+from . import gamepad
 from .gamepad import Action, Input, keyboard_repeat_timing
 from .glyphs import BUTTON_NAMES, Glyphs
 from .i18n import LANGUAGES, current_language, set_language
@@ -73,6 +74,12 @@ WINDOW_RETRIES = 20  # half a second apart
 INPUT_COOLDOWN = 0.45
 FALLBACK_FPS = 60  # used only when the display will not report a refresh rate
 HIDDEN_FPS = 10
+# Nothing moving on screen for a while: present this often instead of every vblank, and sleep in the event wait so
+# any input still gets a frame at once. The selection's pulse is the only motion left, and it is slow enough that
+# 30 presents a second look the same. A laptop or a Steam Deck parked on the list stops working its GPU for nothing.
+IDLE_FPS = 30
+IDLE_AFTER_SECONDS = 1.5
+LOADING_FPS = 30  # the loading screen only ticks its dots; the engine starting up behind it gets the time instead
 VSYNC_MARGIN = 0.002  # wake this long before the vblank; Windows' sleep overshoots by up to ~1 ms
 WINDOWED_SIZE = (1440, 810)  # first window, until the player drags or snaps one
 # Low enough that a third of a 1366-wide screen can still snap. The layout scale is height / 1080.
@@ -261,6 +268,26 @@ def use_gpu() -> bool:
     choice = os.environ.get("COUCHDOOM_RENDERER", "").lower()
     if choice in ("gpu", "software"):
         return choice == "gpu"
+    return True
+
+
+def idle_fps() -> int:
+    """Present rate once the screen has settled. COUCHDOOM_IDLE_FPS overrides it; 0 keeps every vblank."""
+    raw = os.environ.get("COUCHDOOM_IDLE_FPS", "").strip()
+    if raw:
+        try:
+            return max(0, int(raw))
+        except ValueError:
+            pass
+    return IDLE_FPS
+
+
+def _wakes(event) -> bool:
+    """Whether an event deserves a frame right away. A resting stick or trigger reports tiny motions forever."""
+    if event.type == pygame.CONTROLLERAXISMOTION:
+        return abs(event.value) / 32767 >= gamepad.ANALOG_DEADZONE
+    if event.type == pygame.JOYAXISMOTION:
+        return abs(event.value) >= gamepad.ANALOG_DEADZONE
     return True
 
 
@@ -875,6 +902,9 @@ class App:
         self._fps_hz = 0
         self._presented_at = 0.0
         self._frame_period = 0.0  # learned vblank spacing; 0 until present() has shown what this window actually does
+        self._idle_fps = idle_fps()
+        self._last_activity = time.monotonic()  # last input, or anything else that starts motion on screen
+        self._carried: list = []  # events gathered while sleeping in an idle frame, handled at the next one
         self.row_offset: dict[tuple[str, int], float] = {}
 
         self.art_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="titleart")
@@ -3545,10 +3575,12 @@ class App:
             pygame.event.pump()  # keep Windows from calling the window unresponsive during a long load
             self._draw_loading(name, time.monotonic() - started)
 
-        hz = self.refresh_hz
-        # The cover is a duration. A 144 Hz display paints more frames in that same span, it does not lift sooner.
+        # The screen only changes when the dots tick, so it is painted a few dozen times a second rather than every
+        # vblank: the engine loading behind it gets that CPU and GPU time.
+        hz = max(1, min(self.refresh_hz, LOADING_FPS))
+        # The cover is a duration. A faster display paints more frames in that same span, it does not lift sooner.
         reason = handover.hold(launched.proc.poll, ready, frame, HANDOVER_TIMEOUT_SECONDS,
-                               grace_frames=max(1, round(HANDOVER_GRACE_SECONDS * hz)),
+                               grace_frames=max(1, math.ceil(HANDOVER_GRACE_SECONDS * hz)),
                                frame_seconds=1 / hz)
         if reason == "timeout":
             log.write("handover timeout", f"{name}: no engine window after {HANDOVER_TIMEOUT_SECONDS:.0f} seconds")
@@ -5137,8 +5169,12 @@ class App:
                     break
                 dt = now - last
                 last = now
+                mode = getattr(self, "mode", None)
 
-                for event in pygame.event.get():
+                events, self._carried = [*getattr(self, "_carried", ()), *pygame.event.get()], []
+                for event in events:
+                    if _wakes(event):
+                        self._last_activity = now
                     if self._on_window_event(event):
                         continue
                     if event.type == pygame.DROPFILE:
@@ -5168,18 +5204,24 @@ class App:
                             break
                 if now >= self.ignore_until:
                     for action in self.input.update(now):
+                        self._last_activity = now
                         if self.mouse_on:
                             self._mouse_off()
                         self._on_action(action, now, repeat=True)
 
                 self.tick(now, dt)
+                if getattr(self, "mode", None) != mode:
+                    self._last_activity = now  # a notice or sheet opened on its own: let it animate in smoothly
                 if self.hidden:
                     clock.tick(HIDDEN_FPS)  # minimized: keep music, art and update checks moving without painting
                     continue
                 self._note_fps_target(self.refresh_hz)  # as many presents as the display takes; motion is in dt
                 self._draw(now)
                 self._flip()
-                clock.tick(self._frame_cap())
+                if self._settled(now):
+                    self._idle_wait(now)
+                else:
+                    clock.tick(self._frame_cap())
         finally:
             self._flush_window_size(force=True)
             self.art_pool.shutdown(wait=False, cancel_futures=True)
@@ -5192,6 +5234,46 @@ class App:
             if self.update_handoff:
                 os._exit(0)  # Py_Finalize is where the Intel quit abort happens; the helper only needs us gone
         return 0
+
+    def _settled(self, now: float) -> bool:
+        """Nothing on screen is moving, nothing was touched for a moment, and nothing is about to change."""
+        if not getattr(self, "_idle_fps", 0) or self.hidden or self.quit_at is not None:
+            return False
+        if now - getattr(self, "_last_activity", now) < IDLE_AFTER_SECONDS:
+            return False
+        if getattr(self.input, "_held", None) or getattr(self.input, "left_y", 0) or getattr(self.input, "right_y", 0):
+            return False  # a held direction repeats on a timer; a tilted stick scrolls
+        if self.toast is not None or self.drag is not None or self.theme_from is not None:
+            return False
+        if self.menu_status and now - self.menu_status_at < 2.0:
+            return False  # "Refreshed" fades out
+        if self.art_jobs or self.art_render_jobs or self.logo_render_jobs:
+            return False  # art is on its way, and fades in when it lands
+        if len(self.art_layers) > 1 or (self.art_layers and now - self.art_layers[-1][2] < ART_FADE_SECONDS):
+            return False
+        if self.rows:
+            if abs(self.scroll - self._target_scroll()) > 0.5 or abs(self.bar_y - self.row_y[self._sel_row()]) > 0.5:
+                return False
+        if self.mode == "info" and abs(self.info_view - self.info_scroll) > 0.01:
+            return False
+        if self.mode == "help" and abs(self.help_view - self.help_scroll) > 0.5:
+            return False
+        return True
+
+    def _idle_wait(self, frame_start: float) -> None:
+        """Sleep out the rest of an idle frame in SDL's event wait, so input still gets the next frame at once.
+        Events seen here are handled by the next iteration, in order."""
+        deadline = frame_start + 1 / self._idle_fps
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return
+            event = pygame.event.wait(max(1, int(remaining * 1000)))
+            if event.type == pygame.NOEVENT:
+                return
+            self._carried.append(event)
+            if _wakes(event):
+                return
 
     def tick(self, now: float, dt: float) -> None:
         self.dt = dt  # draws read this; the present rate never feeds a motion
