@@ -63,6 +63,7 @@ def make_app(render_size: tuple[int, int], language: str) -> App:
     launchers = Launchers(state)
     launchers.startup()
     app = App(launchers.load(), state, windowed=True, launchers=launchers)
+    app.playtime = None  # the author's own play history doesn't belong in README shots
     app.collapsed_sections = set()
     app._rebuild_rows()
     return app
