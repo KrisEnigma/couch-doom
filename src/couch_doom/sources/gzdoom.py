@@ -454,8 +454,8 @@ def _scan(folder: Path, recursive: bool, names: set[str]) -> list[Path]:
                     if f.lower() in names or Path(f).suffix.lower() in IWAD_EXTS:
                         out.append(Path(dirpath) / f)
         else:
-            out = [p for p in sorted(folder.iterdir()) if p.is_file() and
-                   (p.name.lower() in names or p.suffix.lower() in IWAD_EXTS)]
+            out = [p for p in sorted(folder.iterdir()) if
+                   (p.name.lower() in names or p.suffix.lower() in IWAD_EXTS) and p.is_file()]
     except OSError:
         pass
     return out
