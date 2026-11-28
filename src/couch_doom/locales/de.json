@@ -196,9 +196,9 @@
   "help.2.title": "LISTE DURCHBLÄTTERN",
   "help.2.body": "Das gewählte Preset bleibt hervorgehoben, während Artwork und Details neben der Liste erscheinen. Wähle eine Gruppenüberschrift, um ihre Presets zu sehen und die Gruppe zu öffnen oder einzuklappen; du kannst auch auf die kleine Markierung neben einer Überschrift klicken. Der Hinweis „Abschnitt“ springt von Gruppe zu Gruppe. Der Hinweis „Zuletzt“ springt zum Preset, das du zuletzt gespielt hast. Auf einer Gruppenüberschrift klappt der untere Hinweis alle Gruppen auf einmal aus oder ein.",
   "help.3.title": "SUCHE UND FAVORITEN",
-  "help.3.body": "Suche nach Preset- oder Gruppennamen. Passende Presets bleiben sichtbar, auch wenn ihre Gruppe eingeklappt ist. Markiere Presets als Favoriten, damit sie oben in der Liste zusammenstehen. Die Hinweise unten zeigen die Steuerung für Tastatur oder Controller.",
+  "help.3.body": "Suche nach Preset- oder Gruppennamen oder nach einer Datei, die das Preset lädt. Passende Presets bleiben sichtbar, auch wenn ihre Gruppe eingeklappt ist. Markiere Presets als Favoriten, damit sie oben in der Liste zusammenstehen. Die Hinweise unten zeigen die Steuerung für Tastatur oder Controller.",
   "help.4.title": "PRESETDETAILS",
-  "help.4.body": "Ein Preset kann Titelbild, Musik, Beschreibung oder ein Readme zeigen. Manche haben einen bunten Endbildschirm namens ENDOOM. Wähle Info, um diese Extras zu sehen, wenn es sie gibt.",
+  "help.4.body": "Ein Preset kann Titelbild, Musik, Beschreibung oder ein Readme zeigen. Manche haben einen bunten Endbildschirm namens ENDOOM. Wähle Info, um diese Extras zu sehen, wenn es sie gibt. Sobald du ein Preset über CouchDoom gespielt hast, zeigen seine Details auch, wie lange und wann zuletzt.",
   "help.5.title": "MENÜ UND MUSIK",
   "help.5.body": "Der Hinweis „Menü“ öffnet das Menü: Liste aktualisieren, Titelmusik und Menütöne ein- oder ausschalten, eine Gruppe „Zuletzt gespielt“ zeigen, zwischen Vollbild und einem Fenster wechseln, Farben oder Sprache ändern oder einen anderen Launcher wählen. Titelmusik läuft, wenn das gewählte Preset welche mitbringt; hörst du nichts, hat das Preset vielleicht keine, oder die Titelmusik ist aus. Vollbild oder Fenster ist, wie CouchDoom beim nächsten Start öffnet.",
   "help.6.title": "WENN ETWAS NICHT LÄUFT",
@@ -211,5 +211,14 @@
   "info.looking": "Suche nach einer Readme…",
   "info.no_readme": "Keine Readme neben oder in den Dateien dieses Presets.",
   "osk.space": "Leertaste",
-  "osk.clear": "Leeren"
+  "osk.clear": "Leeren",
+
+  "stats.summary": "{time} gespielt · zuletzt {when}",
+  "stats.under_minute": "weniger als eine Minute",
+  "stats.minutes": "{m} Min.",
+  "stats.hours": "{h} Std. {m} Min.",
+  "stats.hours_even": "{h} Std.",
+  "stats.today": "heute",
+  "stats.yesterday": "gestern",
+  "stats.days_ago": "vor {n} Tagen"
 }

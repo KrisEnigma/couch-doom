@@ -196,9 +196,9 @@
   "help.2.title": "PARCOURIR LA LISTE",
   "help.2.body": "Le preset sélectionné reste surligné pendant que son art et ses détails apparaissent à côté de la liste. Sélectionnez un en-tête de groupe pour voir ses presets et l'ouvrir ou le replier ; vous pouvez aussi cliquer sur le petit marqueur à côté d'un en-tête. L'indice Section saute d'un groupe à l'autre. L'indice Dernier saute au dernier preset auquel vous avez joué. Sur un en-tête de groupe, l'indice du bas déplie ou replie tous les groupes d'un coup.",
   "help.3.title": "RECHERCHE ET FAVORIS",
-  "help.3.body": "Cherchez par nom de preset ou de groupe. Les presets correspondants restent visibles même si leur groupe est replié. Marquez des presets en favoris pour les garder ensemble près du haut de la liste. Les indices en bas montrent les commandes du clavier ou de la manette.",
+  "help.3.body": "Cherchez par nom de preset ou de groupe, ou par un fichier que le preset charge. Les presets correspondants restent visibles même si leur groupe est replié. Marquez des presets en favoris pour les garder ensemble près du haut de la liste. Les indices en bas montrent les commandes du clavier ou de la manette.",
   "help.4.title": "DÉTAILS DU PRESET",
-  "help.4.body": "Un preset peut montrer son art de titre, sa musique, une description ou un readme. Certains incluent un écran de fin coloré appelé ENDOOM. Choisissez Info pour voir ces bonus lorsqu'ils sont disponibles.",
+  "help.4.body": "Un preset peut montrer son art de titre, sa musique, une description ou un readme. Certains incluent un écran de fin coloré appelé ENDOOM. Choisissez Info pour voir ces bonus lorsqu'ils sont disponibles. Une fois un preset joué depuis CouchDoom, ses détails indiquent aussi combien de temps et quand vous y avez joué pour la dernière fois.",
   "help.5.title": "MENU ET MUSIQUE",
   "help.5.body": "L'indice Menu ouvre le menu : actualisez la liste, activez ou coupez la musique du titre et les sons du menu, affichez un groupe des récents, passez du plein écran à une fenêtre, changez les couleurs ou la langue, ou choisissez un autre lanceur. La musique du titre joue quand le preset sélectionné en contient ; si vous n'entendez rien, ce preset n'en a peut-être pas, ou la musique du titre est coupée. Plein écran ou fenêtre, c'est ainsi que CouchDoom s'ouvre la prochaine fois.",
   "help.6.title": "SI ÇA NE MARCHE PAS",
@@ -211,5 +211,14 @@
   "info.looking": "Recherche d'un readme…",
   "info.no_readme": "Aucun readme à côté ou à l'intérieur des fichiers de ce preset.",
   "osk.space": "Espace",
-  "osk.clear": "Vider"
+  "osk.clear": "Vider",
+
+  "stats.summary": "Joué {time} · dernière fois {when}",
+  "stats.under_minute": "moins d'une minute",
+  "stats.minutes": "{m} min",
+  "stats.hours": "{h} h {m} min",
+  "stats.hours_even": "{h} h",
+  "stats.today": "aujourd'hui",
+  "stats.yesterday": "hier",
+  "stats.days_ago": "il y a {n} jours"
 }

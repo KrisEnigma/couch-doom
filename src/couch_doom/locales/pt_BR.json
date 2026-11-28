@@ -196,9 +196,9 @@
   "help.2.title": "NAVEGAR NA LISTA",
   "help.2.body": "O preset selecionado fica destacado enquanto a arte e os detalhes aparecem ao lado da lista. Selecione o título de um grupo para ver os presets e abrir ou recolher o grupo; você também pode clicar no marcador ao lado do título. A dica Seção pula de um grupo para outro. A dica Último pula para o último preset que você jogou. Num título de grupo, a dica de baixo expande ou recolhe todos os grupos de uma vez.",
   "help.3.title": "BUSCA E FAVORITOS",
-  "help.3.body": "Busque pelo nome do preset ou do grupo. Presets correspondentes continuam visíveis mesmo com o grupo recolhido. Marque presets como favoritos para mantê-los juntos perto do topo da lista. As dicas embaixo mostram os controles do teclado ou do controle.",
+  "help.3.body": "Busque pelo nome do preset ou do grupo, ou por um arquivo que o preset carrega. Presets correspondentes continuam visíveis mesmo com o grupo recolhido. Marque presets como favoritos para mantê-los juntos perto do topo da lista. As dicas embaixo mostram os controles do teclado ou do controle.",
   "help.4.title": "DETALHES DO PRESET",
-  "help.4.body": "Um preset pode mostrar arte de título, música, descrição ou um readme. Alguns incluem uma tela final colorida chamada ENDOOM. Escolha Info para ver esses extras quando estiverem disponíveis.",
+  "help.4.body": "Um preset pode mostrar arte de título, música, descrição ou um readme. Alguns incluem uma tela final colorida chamada ENDOOM. Escolha Info para ver esses extras quando estiverem disponíveis. Depois que você joga um preset pelo CouchDoom, os detalhes também mostram por quanto tempo e quando foi a última vez.",
   "help.5.title": "MENU E MÚSICA",
   "help.5.body": "A dica Menu abre o menu: atualize a lista, ligue ou desligue a música do título e os sons do menu, mostre um grupo de recentes, alterne entre tela cheia e uma janela, mude as cores ou o idioma, ou escolha outro launcher. A música do título toca quando o preset selecionado traz uma; se você não ouvir nada, esse preset pode não ter, ou a música do título está desligada. Tela cheia ou janela é como o CouchDoom abre da próxima vez.",
   "help.6.title": "SE ALGO NÃO FUNCIONAR",
@@ -211,5 +211,14 @@
   "info.looking": "Procurando um readme…",
   "info.no_readme": "Nenhum readme junto aos arquivos deste preset nem dentro deles.",
   "osk.space": "Espaço",
-  "osk.clear": "Limpar"
+  "osk.clear": "Limpar",
+
+  "stats.summary": "Jogado por {time} · última vez {when}",
+  "stats.under_minute": "menos de um minuto",
+  "stats.minutes": "{m} min",
+  "stats.hours": "{h} h {m} min",
+  "stats.hours_even": "{h} h",
+  "stats.today": "hoje",
+  "stats.yesterday": "ontem",
+  "stats.days_ago": "há {n} dias"
 }

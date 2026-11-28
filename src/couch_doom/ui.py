@@ -27,7 +27,7 @@ from . import self_update
 from . import whats_new
 from . import config
 from .config import ASSET_DIR
-from . import handover, asset_cache
+from . import handover, asset_cache, playtime
 from .background import lower_current_thread_priority
 from .filebrowser import Browser as FileBrowser
 from . import gamepad
@@ -843,6 +843,7 @@ class App:
         if state.seen_version != __version__:
             state.set_seen_version(__version__)
         self.force_update = force_update
+        self.playtime = playtime.Playtime(config.STATE_DIR / playtime.FILE_NAME)
         self.soundfont_choice = soundfont
         self._engine_soundfonts: dict[tuple, Path | None] = {}
 
@@ -2041,7 +2042,10 @@ class App:
         cached = getattr(self, "_library_cache", None)
         if cached is not None and cached[0] is presets and cached[1] == len(presets):
             return cached[2]
-        hay = [f"{p.name} {p.section}".lower() for p in presets]
+        # The files a preset loads count too, so "brutal" finds the preset that loads brutalv22.pk3 whatever its name.
+        # The IWAD doesn't: nearly every preset shares one, and searching "doom2" should not match them all.
+        hay = [" ".join((p.name, p.section, *(f.name for f in (*getattr(p, "mappacks", ()), *getattr(p, "mods", ())))))
+               .lower() for p in presets]
         by_section: dict[str, list[int]] = {}
         for i, p in enumerate(presets):
             by_section.setdefault(p.section, []).append(i)
@@ -3437,6 +3441,8 @@ class App:
             except OSError:
                 pass
         self._warm_allowed.set()
+        if not closed_early(code, elapsed):
+            self.playtime.record(preset.name, elapsed)
 
         # The window comes back before audio and pads: both can take a moment, and every one of those
         # milliseconds is desktop showing through after the engine has already torn its own window down.
@@ -4142,10 +4148,12 @@ class App:
         # The list's group header beside it already names the section, unless it's Favorites or Recently played.
         header = next((self.rows[i] for i in range(selected, -1, -1) if self.rows[i].kind == "header"), None)
         show_section = header is None or header.group_id in (FAVORITES_ID, RECENT_ID)
+        store = getattr(self, "playtime", None)
+        stats = playtime.summary(store.get(preset.name)) if store is not None else ""
         panel = self._cached_detail_panel(
             (preset, cmd, engine, readme, logo),
-            (show_title, show_section, self.theme.label, self.detail_rect.size, self.s, current_language()),
-            lambda: self._build_detail_panel(preset, cmd, engine, readme, logo, show_title, show_section),
+            (show_title, show_section, self.theme.label, self.detail_rect.size, self.s, current_language(), stats),
+            lambda: self._build_detail_panel(preset, cmd, engine, readme, logo, show_title, show_section, stats),
         )
         self._blit_detail_panel(now, panel)
 
@@ -4166,7 +4174,7 @@ class App:
         self.screen.blit(panel, (dr.x + ox + int(32 * s * (1 - t)), dr.y + oy))
 
     def _build_detail_panel(self, preset: Preset, cmd, engine, readme, logo: pygame.Surface | None, show_title: bool,
-                            show_section: bool = False) -> pygame.Surface:
+                            show_section: bool = False, stats: str = "") -> pygame.Surface:
         dr, s = self.detail_rect, self.s
         w = dr.width
         blocks: list[tuple[pygame.Surface, int]] = []  # (surface, gap after)
@@ -4194,6 +4202,10 @@ class App:
             for n, line in enumerate(blurb_lines):
                 surf.blit(self._text(line, font, (206, 194, 178)), (0, n * line_h))
             blocks.append((surf, int(28 * s)))
+
+        if stats:  # time played here and when, once a preset has been launched from CouchDoom
+            font = self._font(20)
+            blocks.append((self._text(self._fit(stats, font, w), font, self.theme.label), int(10 * s)))
 
         # Setup details matter less to the player than the blurb: one small, dim run of
         # engine · IWAD · files. Full detail lives in the info sheet's Command tab.

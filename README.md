@@ -84,6 +84,7 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 | X | Tab | Readme and ENDOOM info; on a group heading, expand or collapse every group |
 | Y | / or type | Search |
 | R3 | F3 | Add or remove a favorite |
+| L3 | F4 | Choose a launcher |
 | LB / RB | — | Jump between sections |
 | LT / RT | PgUp / PgDn | Jump through the list |
 | — | Home / End | Jump to the top / bottom of the list or file browser |
@@ -98,7 +99,7 @@ Language follows the OS on first run when CouchDoom supports it (English, Spanis
   <img src="docs/screenshots/search.jpg" width="49%" alt="Searching for doom 2 with the on-screen keyboard, matches listed beside it">
 </p>
 
-Fold a group heading when you want that section out of the way. Search still finds presets inside collapsed groups. Favorites stay near the top.
+Fold a group heading when you want that section out of the way. Search still finds presets inside collapsed groups, and it matches the files a preset loads as well as its name, so `brutal` finds the preset that loads `brutalv22.pk3`. Favorites stay near the top.
 
 B closes an open panel and does nothing on the main selector. Mouse and keyboard prompts are available too. CouchDoom hides while a game runs and returns when it closes.
 
@@ -137,6 +138,8 @@ A source checkout uses `state/descriptions.json` in the project folder.
 
 - CouchDoom checks GitHub once after startup for updates. Packaged builds can install an update; source builds use the release page. "Don't remind me again" hides that release from the startup notice; Help has an Update button next to GITHUB that brings the window back. Turn the check off with `update_check` in `state/settings.ini`. Leftover folders from an interrupted update are cleaned up on the next launch.
 - Art and music cache normally live in your user folder. Set `cache_dir` in `state/settings.ini` if you want them somewhere else, such as next to CouchDoom. The file has a short comment on each option. If you still have `last_played.json`, CouchDoom converts it on first launch.
+- Each game you've launched from CouchDoom shows how long you've played it and when you last did, kept in `state/playtime.json`. A game that fails to start doesn't count.
+- When nothing on screen moves for a moment, CouchDoom draws 30 frames a second instead of one per display refresh, which saves power on laptops and the Steam Deck; any input brings full speed back at once. Set the `COUCHDOOM_IDLE_FPS` environment variable to change that rate, or to 0 to turn it off.
 - Favorites, language, colors, full screen or a window, Recently Played, and other preferences are saved locally. The troubleshooting log can include file paths and launch output, so review it before sharing.
 - From source, `--windowed` opens a window, `--dry-run` prints launch commands, `--options` opens a settings file or supported port, and `--soundfont` selects MIDI music playback. `--force-update` downloads and installs the latest release even when this copy is already that version.
 
