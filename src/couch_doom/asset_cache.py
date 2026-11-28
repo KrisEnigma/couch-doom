@@ -35,7 +35,9 @@ def _assets_dir() -> Path:
 
 
 _INDEX_LOCK = threading.Lock()
-_index: dict[str, Path] | None = None
+# Every file for each key, from one listing. Writes keep it up to date rather than dropping it: on a first run each
+# preset's put would otherwise send the next lookup back to listing the whole folder again.
+_index: dict[str, list[Path]] | None = None
 _index_dir: Path | None = None
 _INVALID_FILENAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _SLUG_LIMIT = 80
@@ -72,17 +74,18 @@ def _clear_index() -> None:
     _index_dir = None
 
 
-def _paths_by_key() -> dict[str, Path]:
+def _paths_by_key() -> dict[str, list[Path]]:
     """Caller holds _INDEX_LOCK. One listing serves the whole refresh."""
     global _index, _index_dir
     d = _assets_dir()
     if _index is not None and _index_dir == d:
         return _index
-    found: dict[str, Path] = {}
+    found: dict[str, list[Path]] = {}
     try:
-        for path in d.glob("*.json"):
-            if path.is_file():
-                found[_key_from_filename(path.name)] = path
+        with os.scandir(d) as scan:
+            for item in scan:
+                if item.name.endswith(".json") and item.is_file():
+                    found.setdefault(_key_from_filename(item.name), []).append(d / item.name)
     except OSError:
         pass
     _index = found
@@ -92,9 +95,10 @@ def _paths_by_key() -> dict[str, Path]:
 
 def _asset_path(key: str) -> Path | None:
     with _INDEX_LOCK:
-        path = _paths_by_key().get(key)
-        if path is None:
+        paths = _paths_by_key().get(key)
+        if not paths:
             return None
+        path = paths[-1]
         try:
             if path.is_file():
                 return path
@@ -105,13 +109,11 @@ def _asset_path(key: str) -> Path | None:
 
 
 def _drop_other_copies(key: str, keep: Path) -> None:
-    d = _assets_dir()
-    candidates = [d / f"{key}.json"]
-    try:
-        candidates.extend(d.glob(f"*--{key}.json"))
-    except OSError:
-        return
-    for path in candidates:
+    """Remove every other file for `key` (a hash-only name, or one from an older label) and index `keep`."""
+    with _INDEX_LOCK:
+        known = list(_paths_by_key().get(key, ()))
+    d = keep.parent
+    for path in dict.fromkeys([d / f"{key}.json", *known]):
         if path == keep:
             continue
         try:
@@ -119,6 +121,18 @@ def _drop_other_copies(key: str, keep: Path) -> None:
                 path.unlink()
         except OSError:
             pass
+    with _INDEX_LOCK:
+        if _index is not None and _index_dir == d:
+            _index[key] = [keep]
+
+
+def _note_written(key: str, path: Path) -> None:
+    """A file for `key` now exists at `path`; keep the listing current instead of reading the folder again."""
+    with _INDEX_LOCK:
+        if _index is not None and _index_dir == path.parent:
+            paths = _index.setdefault(key, [])
+            if path not in paths:
+                paths.append(path)
 
 
 def name_cache_file(key: str, label: str) -> None:
@@ -135,8 +149,6 @@ def name_cache_file(key: str, label: str) -> None:
     except OSError:
         return
     _drop_other_copies(key, keep=dest)
-    with _INDEX_LOCK:
-        _clear_index()
 
 
 def key_for(preset: Preset, iwad: Path | None, files: list[Path]) -> str:
@@ -247,9 +259,23 @@ def get(key: str) -> CachedAssets | None:
             os.utime(path, None)
         except OSError:
             pass
-        return CachedAssets(art, readme, endoom, logo, data.get("readme_stamp"))
+        stamp = data.get("readme_stamp")
+        _remember_stamp(key, stamp if isinstance(stamp, str) else None)
+        return CachedAssets(art, readme, endoom, logo, stamp)
     except Exception:
         return None
+
+
+def touch(key: str) -> bool:
+    """Mark `key`'s file as used, as get() does, without reading it. False when there is no file."""
+    path = _asset_path(key)
+    if path is None:
+        return False
+    try:
+        os.utime(path, None)
+    except OSError:
+        pass
+    return True
 
 
 def put(key: str, assets: CachedAssets, label: str | None = None) -> None:
@@ -269,10 +295,70 @@ def put(key: str, assets: CachedAssets, label: str | None = None) -> None:
         }
         tmp.write_text(json.dumps(data), encoding="utf-8")
         replace_when_free(tmp, path)
+        _remember_stamp(key, assets.readme_stamp)
         if slug:
             _drop_other_copies(key, keep=path)
-        with _INDEX_LOCK:
-            _clear_index()
+        else:
+            _note_written(key, path)
+    except Exception:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+# The readme stamp each cache file holds, so a startup walk can see that nothing beside a game changed without parsing
+# every file (title art makes them hundreds of KB each, and json.loads holds the GIL the UI thread needs).
+# Only what this process wrote or read goes in, so a stale entry can only cause a full read, never a skipped one.
+_STAMPS_LOCK = threading.Lock()
+_stamps: dict[str, str] | None = None
+_stamps_dir: Path | None = None
+
+
+def _stamps_path() -> Path:
+    return cache_dir() / "readme_stamps.json"
+
+
+def _loaded_stamps() -> dict[str, str]:
+    """Caller holds _STAMPS_LOCK."""
+    global _stamps, _stamps_dir
+    d = cache_dir()
+    if _stamps is not None and _stamps_dir == d:
+        return _stamps
+    try:
+        data = json.loads(_stamps_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    _stamps = {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)} \
+        if isinstance(data, dict) else {}
+    _stamps_dir = d
+    return _stamps
+
+
+def _remember_stamp(key: str, stamp: str | None) -> None:
+    with _STAMPS_LOCK:
+        stamps = _loaded_stamps()
+        if stamp is None:
+            stamps.pop(key, None)
+        else:
+            stamps[key] = stamp
+
+
+def known_stamp(key: str) -> str | None:
+    """The readme stamp in `key`'s cache file when it was last written or read, or None if not known."""
+    with _STAMPS_LOCK:
+        return _loaded_stamps().get(key)
+
+
+def save_stamps(keep: set[str]) -> None:
+    """Persist the stamps of the cache files still in use. Never raises."""
+    with _STAMPS_LOCK:
+        mapping = {k: v for k, v in _loaded_stamps().items() if k in keep}
+    path = _stamps_path()
+    tmp = path.with_name(f"readme_stamps.{os.getpid()}-{threading.get_ident()}.tmp")
+    try:
+        tmp.write_text(json.dumps(mapping), encoding="utf-8")
+        replace_when_free(tmp, path)
     except Exception:
         try:
             tmp.unlink(missing_ok=True)

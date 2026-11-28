@@ -35,31 +35,37 @@ class Art:
 
 
 def _decode_patch(data: bytes) -> tuple[int, int, bytes, bytes] | None:
-    """Doom picture format (column posts, tall-patch aware): width, height, pixels, mask."""
+    """Doom picture format (column posts, tall-patch aware): width, height, pixels, mask.
+
+    Posts are runs down one column, so they are copied into a column-major buffer with slice assignment and the
+    result is turned into rows with one strided slice per row: no Python work per pixel."""
     if len(data) < 8:
         return None
     w, h, _, _ = struct.unpack_from("<hhhh", data, 0)
     if not (0 < w <= 2048 and 0 < h <= 2048) or len(data) < 8 + 4 * w:
         return None
     offsets = struct.unpack_from(f"<{w}I", data, 8)
-    buf = bytearray(w * h)
-    mask = bytearray(w * h)
+    cols = bytearray(w * h)
+    cmask = bytearray(w * h)
     n = len(data)
+    solid = b"\xff" * h
     for x, off in enumerate(offsets):
         if off >= n:
             return None
+        base = x * h
         top = -1
         while off < n and data[off] != 0xFF:
             delta, length = data[off], data[off + 1] if off + 1 < n else 0
             top = delta + top if delta <= top else delta
-            pixels = data[off + 3 : off + 3 + length]
-            for i, px in enumerate(pixels):
-                y = top + i
-                if y < h:
-                    buf[y * w + x] = px
-                    mask[y * w + x] = 255
+            if top < h:
+                pixels = data[off + 3 : off + 3 + min(length, h - top)]
+                start = base + top
+                cols[start : start + len(pixels)] = pixels
+                cmask[start : start + len(pixels)] = solid[: len(pixels)]
             off += length + 4
-    return w, h, bytes(buf), bytes(mask)
+    buf = b"".join(cols[y::h] for y in range(h))
+    mask = b"".join(cmask[y::h] for y in range(h))
+    return w, h, buf, mask
 
 
 def _decode(data: bytes, palette: bytes | None) -> Art | None:

@@ -45,9 +45,10 @@ def _dmx_to_wav(data: bytes) -> bytes | None:
 
 def _source_iwad(opts: Options) -> Path | None:
     """Find the most-used known Doom-family IWAD, excluding shared Hexen/Strife lumps."""
-    counts = Counter(p.iwad for p in opts.presets if p.iwad and p.iwad.is_file())
+    counts = Counter(p.iwad for p in opts.presets if p.iwad)
     for iwad, _ in counts.most_common():
-        if iwad.name.casefold() not in IWAD_NAMES:
+        # Checked once per distinct IWAD, not once per preset: this runs again after every game.
+        if iwad.name.casefold() not in IWAD_NAMES or not iwad.is_file():
             continue
         a = open_archive(iwad)
         if isinstance(a, Wad):

@@ -1,7 +1,9 @@
 """Fullscreen couch UI."""
 from __future__ import annotations
 
+import bisect
 import ctypes
+import gc
 import io
 import math
 import os
@@ -32,7 +34,7 @@ from .gamepad import Action, Input, keyboard_repeat_timing
 from .glyphs import BUTTON_NAMES, Glyphs
 from .i18n import LANGUAGES, current_language, set_language
 from .i18n import t as tr  # not `t`: draw helpers bind local `t` to ease floats
-from .launch import LaunchCommand, build_command, load_order, load_rows, presented_files, split_args
+from .launch import LaunchCommand, build_commands, load_order, load_rows, presented_files, split_args
 from . import log
 from .log import closed_early, last_line, needs_extract_retry, spawn
 from .launchers import Launchers
@@ -168,6 +170,22 @@ class Hit:
     rect: pygame.Rect
     click: Callable[[], None]
     hover: Callable[[], None] | None = None
+
+
+def _settle_heap() -> None:
+    """Move what exists now (the preset list, fonts, caches) out of the garbage collector's way.
+
+    A full collection walks every tracked object: 16 ms with 2,000 presets and 45 ms with 8,000 on a fast desktop,
+    a dropped frame or several whenever it happens to run mid-scroll. Frozen objects are skipped by collections
+    and are still freed normally when nothing refers to them."""
+    gc.collect()
+    gc.freeze()
+
+
+def _outward(sel: int, count: int):
+    """Row indices below `sel` to the end, then above it to the start, lazily."""
+    yield from range(sel + 1, count)
+    yield from range(sel - 1, -1, -1)
 
 
 def _lerp(a: float, b: float, k: float) -> float:
@@ -372,15 +390,17 @@ def _card(preset: Preset, iwad: Path | None, shown: list[Path], files: list[Path
 
 
 def _sync_cached_readme(preset: Preset, cached: asset_cache.CachedAssets, key: str,
-                        iwad: Path | None, shown: list[Path], files: list[Path]) -> None:
+                        iwad: Path | None, shown: list[Path], files: list[Path], stamp: str | None = None) -> None:
     """Refresh a cached readme when the text beside it, or descriptions.json, changed.
 
     The asset key ignores both. Opening the wad is reserved for a stamp that actually names this preset.
+    `stamp` is the preset's current `beside_stamp`, when the caller already has it.
     """
-    try:
-        stamp = beside_stamp(preset)
-    except Exception:
-        return
+    if stamp is None:
+        try:
+            stamp = beside_stamp(preset)
+        except Exception:
+            return
     if cached.readme_stamp == stamp:
         return
     try:
@@ -820,7 +840,7 @@ class App:
         self._music_since = 0.0
         self._audio_up()
 
-        self.commands: list[LaunchCommand] = [build_command(opts, p) for p in opts.presets]
+        self.commands: list[LaunchCommand] = build_commands(opts)
         self.filter = ""
         self.mode = "list"  # "list" | "menu" | "search" | "info" | "help" | "launcher" | "browse" | "update"
         self.menu_sel = 0
@@ -904,6 +924,7 @@ class App:
         self._report_update_result()
         if pick:
             self._open_picker()
+        _settle_heap()
 
     def _pick_start(self) -> None:
         names = {p.name: i for i, p in enumerate(self.opts.presets)}
@@ -946,7 +967,7 @@ class App:
             cache.clear()
         self.art_layers.clear()
         self.opts, self.problem = opts, None
-        self.commands = [build_command(opts, p) for p in opts.presets]
+        self.commands = build_commands(opts)
         self._audio_down()  # sounds and SoundFont come from the engines and IWADs in the new settings
         self._engine_soundfonts.clear()
         self.soundfont = find_soundfont(self.soundfont_choice)
@@ -958,6 +979,7 @@ class App:
         self.bar_y = self.row_y[self._sel_row()] if self.rows else 0
         self.detail_changed = time.monotonic()
         self._warm_cache()
+        _settle_heap()
         if opts.presets:
             self._sound("open")
             if announce:
@@ -1371,11 +1393,14 @@ class App:
         if self.rows[sel].kind != "preset":
             return
         seen: list[int] = []
-        for row in (*self.rows[sel + 1:], *reversed(self.rows[:sel])):
+        rows = self.rows
+        # Below first, then above; stepping by index rather than copying the whole list every frame.
+        for i in _outward(sel, len(rows)):
+            row = rows[i]
             if row.kind == "preset" and row.preset != self.current and row.preset not in seen:
                 seen.append(row.preset)
-            if len(seen) == 2:
-                break
+                if len(seen) == 2:
+                    break
         for idx in seen:
             p = self.opts.presets[idx]
             music.warm(idx, soundfont=self._music_font(p), preset=p)
@@ -1976,69 +2001,108 @@ class App:
 
     # ---------- rows / selection ----------
 
+    def _library(self) -> tuple[list[str], dict[str, list[int]], dict[str, int]]:
+        """Per-preset search text, presets by section and the index for each name, built once per preset list.
+
+        Search used to format and lower-case every preset's text once per section on every keystroke."""
+        presets = self.opts.presets
+        cached = getattr(self, "_library_cache", None)
+        if cached is not None and cached[0] is presets and cached[1] == len(presets):
+            return cached[2]
+        hay = [f"{p.name} {p.section}".lower() for p in presets]
+        by_section: dict[str, list[int]] = {}
+        for i, p in enumerate(presets):
+            by_section.setdefault(p.section, []).append(i)
+        names = {p.name: i for i, p in enumerate(presets)}
+        self._library_cache = (presets, len(presets), (hay, by_section, names))
+        return hay, by_section, names
+
     def _matches(self, idx: int, terms: list[str]) -> bool:
-        p = self.opts.presets[idx]
-        hay = f"{p.name} {p.section}".lower()
+        hay = self._library()[0][idx]
         return all(t in hay for t in terms)
 
     def _rebuild_rows(self) -> None:
         terms = self.filter.lower().split()
+        hay, by_section, names = self._library()
+
+        def matching(indices) -> list[int]:
+            return [i for i in indices if all(t in hay[i] for t in terms)] if terms else list(indices)
+
         rows: list[Row] = []
-        names = {p.name: i for i, p in enumerate(self.opts.presets)}
-        favs = [names[f] for f in self.state.favorites if f in names and self._matches(names[f], terms)]
+        favs = matching(names[f] for f in self.state.favorites if f in names)
         if favs:
             collapsed = not terms and FAVORITES_ID in self.collapsed_sections
             rows.append(Row("header", tr("group.favorites"), count=len(favs), collapsed=collapsed, group_id=FAVORITES_ID))
             if not collapsed:
                 rows += [Row("preset", self.opts.presets[i].name, i, fav=True) for i in favs]
         if getattr(self.state, "recent_group", False):
-            recent = [names[name] for name in getattr(self.state, "history", []) if name in names and self._matches(names[name], terms)]
+            recent = matching(names[name] for name in getattr(self.state, "history", []) if name in names)
             if recent:
                 collapsed = not terms and RECENT_ID in self.collapsed_sections
                 rows.append(Row("header", tr("group.recent"), count=len(recent), collapsed=collapsed, group_id=RECENT_ID))
                 if not collapsed:
                     rows += [Row("preset", self.opts.presets[i].name, i) for i in recent]
-        for section in self.opts.sections:
-            hits = [i for i, p in enumerate(self.opts.presets) if p.section == section and self._matches(i, terms)]
+        shown = 0  # the header's "n matching": every section hit, folded or not, without the Favorites copies
+        for section in dict.fromkeys(self.opts.sections):
+            hits = matching(by_section.get(section, ()))
             if hits:
+                shown += len(hits)
                 collapsed = not terms and section in self.collapsed_sections
                 rows.append(Row("header", section, count=len(hits), collapsed=collapsed))
                 if not collapsed:
                     rows += [Row("preset", self.opts.presets[i].name, i) for i in hits]
         self.rows = rows
+        self._shown_count = shown
         self.cur_row = -1
         self.free_scroll = None
-        visible = [r.preset for r in rows if r.kind == "preset"]
+        visible = {r.preset for r in rows if r.kind == "preset"}
         if visible and self.current not in visible:
-            self.current = visible[0]
+            self.current = next(r.preset for r in rows if r.kind == "preset")
         if hasattr(self, "s"):
             self._compute_row_y()
 
     def _compute_row_y(self) -> None:
         y = 0
         self.row_y: list[int] = []
+        self.row_group: list[str] = []  # each row's group key, so drawing can start at the first visible row
+        group = ""
         for i, r in enumerate(self.rows):
-            if r.kind == "header" and i > 0:
-                y += int(20 * self.s)
+            if r.kind == "header":
+                group = _header_key(r)
+                if i > 0:
+                    y += int(20 * self.s)
             self.row_y.append(y)
+            self.row_group.append(group)
             y += self.header_h if r.kind == "header" else self.preset_h
         self.content_h = y
 
+    def _row_index(self) -> tuple[list[int], dict[int, int]]:
+        """Preset rows in order, and the first row of each preset, for the current rows."""
+        rows = self.rows
+        cached = getattr(self, "_row_index_cache", None)
+        if cached is not None and cached[0] is rows and cached[1] == len(rows):
+            return cached[2]
+        preset_rows = [i for i, r in enumerate(rows) if r.kind == "preset"]
+        first: dict[int, int] = {}
+        for i in preset_rows:
+            first.setdefault(rows[i].preset, i)
+        self._row_index_cache = (rows, len(rows), (preset_rows, first))
+        return preset_rows, first
+
     def _preset_rows(self) -> list[int]:
-        return [i for i, r in enumerate(self.rows) if r.kind == "preset"]
+        return list(self._row_index()[0])
 
     def _category_selected(self) -> bool:
         return bool(self.rows and self.rows[self._sel_row()].kind == "header")
 
     def _sel_row(self) -> int:
-        if 0 <= self.cur_row < len(self.rows) and self.rows[self.cur_row].kind == "header":
-            return self.cur_row
-        if 0 <= self.cur_row < len(self.rows) and self.rows[self.cur_row].preset == self.current:
-            return self.cur_row
-        for i, r in enumerate(self.rows):
-            if r.kind == "preset" and r.preset == self.current:
-                return i
-        return 0
+        """Called many times a frame: the selected copy, else the preset's first row, found without a scan."""
+        rows, cur = self.rows, self.cur_row
+        if 0 <= cur < len(rows):
+            row = rows[cur]
+            if row.kind == "header" or row.preset == self.current:
+                return cur
+        return self._row_index()[1].get(self.current, 0)
 
     def _select_row(self, row: int) -> None:
         if 0 <= row < len(self.rows):
@@ -2206,13 +2270,14 @@ class App:
         if row.kind != "header":
             return []
         terms = self.filter.lower().split()
+        _, by_section, names = self._library()
         if row.group_id == FAVORITES_ID:
-            names = {preset.name: i for i, preset in enumerate(self.opts.presets)}
-            return [names[name] for name in self.state.favorites if name in names and self._matches(names[name], terms)]
-        if row.group_id == RECENT_ID:
-            names = {preset.name: i for i, preset in enumerate(self.opts.presets)}
-            return [names[name] for name in getattr(self.state, "history", []) if name in names and self._matches(names[name], terms)]
-        return [i for i, preset in enumerate(self.opts.presets) if preset.section == row.text and self._matches(i, terms)]
+            indices = [names[name] for name in self.state.favorites if name in names]
+        elif row.group_id == RECENT_ID:
+            indices = [names[name] for name in getattr(self.state, "history", []) if name in names]
+        else:
+            indices = by_section.get(row.text, [])
+        return [i for i in indices if self._matches(i, terms)] if terms else list(indices)
 
     def _category_preview_capacity(self, count: int, width: int, height: int, row_h: int) -> tuple[int, int, int]:
         columns = 2 if width >= int(520 * self.s) else 1
@@ -2474,6 +2539,21 @@ class App:
             return None
         return tr("warm.progress", done=done, total=total)
 
+    def _warm_order(self) -> list[int]:
+        """Presets in the order a cache pass visits them: outward from the selection through the visible rows,
+        then folded or filtered ones, which still count or their caches look stale."""
+        rows = self._preset_rows()
+        sel = self._sel_row() if self.rows else 0
+        pos = rows.index(sel) if sel in rows else 0
+        order: list[int] = []
+        for step in range(len(rows)):
+            for p in ((pos - step, pos + step) if step else (pos,)):
+                if 0 <= p < len(rows):
+                    order.append(self.rows[rows[p]].preset)
+        targets = list(dict.fromkeys(order))
+        visible = set(targets)
+        return targets + [i for i in range(len(self.opts.presets)) if i not in visible]
+
     def _warm_cache(self) -> None:
         self._warm_generation += 1
         generation = self._warm_generation
@@ -2483,116 +2563,105 @@ class App:
         self._warm_begun = time.monotonic()
         # The count is visible on this frame. A retired worker must not clear a newer pass's count.
         self._warm_progress = (0, len(self.opts.presets)) if self.opts.presets else None
+        # Snapshot on this thread: rows are rebuilt by search and folding, and a reload swaps opts underneath.
         try:
-            def worker():
-                try:
-                    lower_current_thread_priority()
-                    present_keys = []
-                    music_keys = []
-                    previous = asset_cache.load_preset_keys()
-                    fresh: dict[str, str] = {}
-                    held_offline = False
-                    # An offline preset we have never cached while its drive was here has no key we can
-                    # protect. Skipping the sweep keeps every other file; the next online pass can prune.
-                    skip_asset_invalidate = False
-                    rows = self._preset_rows()
-                    sel = self._sel_row()
-                    if sel in rows:
-                        pos = rows.index(sel)
-                    else:
-                        pos = 0
-                    # BFS outward from current
-                    order = []
-                    seen = set()
-                    q = [pos]
-                    seen.add(pos)
-                    i = 0
-                    while i < len(q):
-                        p = q[i]
-                        i += 1
-                        order.append(p)
-                        for d in (-1, 1):
-                            np = p + d
-                            if 0 <= np < len(rows) and np not in seen:
-                                seen.add(np)
-                                q.append(np)
-                    # Snapshot now: rows are rebuilt by search and folding, and a reload swaps opts underneath us.
-                    # Visible presets go first; folded or filtered ones still count, or their caches look stale.
-                    opts = self.opts
-                    targets = list(dict.fromkeys(self.rows[rows[p]].preset for p in order))
-                    visible = set(targets)
-                    targets += [i for i in range(len(opts.presets)) if i not in visible]
-                    if self._warm_generation != generation:
-                        return
-                    total = len(targets)
-                    self._warm_progress = (0, total)  # a slow first preset still counts as started
-                    completed = True
-                    for n, idx in enumerate(targets, 1):
-                        self._warm_allowed.wait()  # paused while a game runs, so it can have the disk and CPU
-                        if not self.running or self._warm_generation != generation:
-                            completed = False
-                            break
-                        try:
-                            preset = opts.presets[idx]
-                            ident = asset_cache.preset_identity(preset)
-                            if asset_cache.preset_offline(preset):
-                                # The drive is gone, so size and time can't be read. A new key would look
-                                # like a different preset, and the finished pass would delete the good file.
-                                held_offline = True
-                                old = previous.get(ident)
-                                if old:
-                                    present_keys.append(old)
-                                    fresh[ident] = old
-                                else:
-                                    skip_asset_invalidate = True
-                            else:
-                                unpack(preset)
-                                files = load_order(preset)
-                                iwad, shown = presented_files(preset)
-                                key = asset_cache.key_for(preset, iwad, files)
-                                present_keys.append(key)
-                                fresh[ident] = key
-                                from . import music_cache
-                                music_keys.append(music_cache.selection_key(key, iwad, shown))
-                                cached = asset_cache.get(key)
-                                if isinstance(cached, asset_cache.CachedAssets):
-                                    asset_cache.name_cache_file(key, asset_cache.cache_label(preset))
-                                    _sync_cached_readme(preset, cached, key, iwad, shown, files)
-                                elif not cached and idx not in self.art_cache and idx not in self.art_jobs:
-                                    _load_extras(preset)
-                        except Exception:
-                            pass
-                        # A cache hit still counts. A newer pass, or quitting, owns the counter from here.
-                        if self._warm_generation != generation or not self.running:
-                            return
-                        self._warm_progress = (n, total)
-                    if not completed:
-                        return  # a partial pass would mistake every unvisited preset for a removed one
+            opts, targets = self.opts, self._warm_order()
+        except Exception:
+            opts, targets = self.opts, list(range(len(self.opts.presets)))
+
+        def finish() -> None:
+            if self._warm_generation == generation:
+                self._warm_progress = None
+                self._warm_immediate = False
+
+        def worker():
+            try:
+                lower_current_thread_priority()
+                from . import music_cache
+                present_keys = []
+                music_keys = []
+                previous = asset_cache.load_preset_keys()
+                fresh: dict[str, str] = {}
+                held_offline = False
+                # An offline preset we have never cached while its drive was here has no key we can
+                # protect. Skipping the sweep keeps every other file; the next online pass can prune.
+                skip_asset_invalidate = False
+                if self._warm_generation != generation:
+                    return
+                total = len(targets)
+                self._warm_progress = (0, total)  # a slow first preset still counts as started
+                completed = True
+                for n, idx in enumerate(targets, 1):
+                    self._warm_allowed.wait()  # paused while a game runs, so it can have the disk and CPU
+                    if not self.running or self._warm_generation != generation:
+                        completed = False
+                        break
                     try:
-                        from . import music_cache
-                        asset_cache.prune()
-                        if not skip_asset_invalidate:
-                            asset_cache.invalidate_missing(set(present_keys))
-                        # Music keys include file times. An offline preset's old music key can't be rebuilt,
-                        # so leave that cache until a pass where every preset is on a drive we can see.
-                        if not held_offline:
-                            music_cache.invalidate_selections(set(music_keys))
-                        asset_cache.save_preset_keys(fresh)
+                        preset = opts.presets[idx]
+                        ident = asset_cache.preset_identity(preset)
+                        if asset_cache.preset_offline(preset):
+                            # The drive is gone, so size and time can't be read. A new key would look
+                            # like a different preset, and the finished pass would delete the good file.
+                            held_offline = True
+                            old = previous.get(ident)
+                            if old:
+                                present_keys.append(old)
+                                fresh[ident] = old
+                            else:
+                                skip_asset_invalidate = True
+                        else:
+                            unpack(preset)
+                            files = load_order(preset)
+                            iwad, shown = presented_files(preset)
+                            key = asset_cache.key_for(preset, iwad, files)
+                            present_keys.append(key)
+                            fresh[ident] = key
+                            music_keys.append(music_cache.selection_key(key, iwad, shown))
+                            try:
+                                stamp = beside_stamp(preset)
+                            except Exception:
+                                stamp = None
+                            if stamp is not None and asset_cache.known_stamp(key) == stamp and asset_cache.touch(key):
+                                # Nothing beside the game changed since this file was written: no need to parse it.
+                                asset_cache.name_cache_file(key, asset_cache.cache_label(preset))
+                            elif isinstance(cached := asset_cache.get(key), asset_cache.CachedAssets):
+                                asset_cache.name_cache_file(key, asset_cache.cache_label(preset))
+                                _sync_cached_readme(preset, cached, key, iwad, shown, files, stamp)
+                            elif not cached and idx not in self.art_cache and idx not in self.art_jobs:
+                                _load_extras(preset)
                     except Exception:
                         pass
-                    if self._warm_generation == generation:
-                        self._warm_progress = None
-                        self._warm_immediate = False
-                        if announce:
-                            self.menu_status = tr("menu.refreshed")
-                            self.menu_status_at = time.monotonic()
+                    # A cache hit still counts. A newer pass, or quitting, owns the counter from here.
+                    if self._warm_generation != generation or not self.running:
+                        return
+                    self._warm_progress = (n, total)
+                if not completed:
+                    return  # a partial pass would mistake every unvisited preset for a removed one
+                try:
+                    asset_cache.prune()
+                    if not skip_asset_invalidate:
+                        asset_cache.invalidate_missing(set(present_keys))
+                    # Music keys include file times. An offline preset's old music key can't be rebuilt,
+                    # so leave that cache until a pass where every preset is on a drive we can see.
+                    if not held_offline:
+                        music_cache.invalidate_selections(set(music_keys))
+                    asset_cache.save_preset_keys(fresh)
+                    asset_cache.save_stamps(set(present_keys))
                 except Exception:
                     pass
+                if self._warm_generation == generation:
+                    finish()
+                    if announce:
+                        self.menu_status = tr("menu.refreshed")
+                        self.menu_status_at = time.monotonic()
+            except Exception as exc:
+                log.write("cache pass failed", f"{type(exc).__name__}: {exc}")
+                finish()  # a count stuck at 0 of N would sit in the header for the rest of the session
 
-            t = threading.Thread(target=worker, daemon=True)
-            t.start()
+        try:
+            threading.Thread(target=worker, daemon=True).start()
         except Exception:
-            pass
+            finish()
 
     def _draw_art(self, now: float) -> None:
         if not self.art_layers:
@@ -3835,7 +3904,10 @@ class App:
             value_font = self._font(32)
             value = self._text((self.filter + caret) or " ", value_font, TEXT)
             self.screen.blit(value, (m + lab.get_width() + int(20 * s), fy))
-            shown = sum(1 for r in self.rows if r.kind == "preset" and not r.fav)
+            # Each matching game once: Favorites and Recently Played repeat games listed in their own section.
+            shown = getattr(self, "_shown_count", None)
+            if shown is None:
+                shown = sum(1 for r in self.rows if r.kind == "preset" and not r.fav)
             count_font = self._font(22)
             count = self._text(tr("header.n_matching", shown=shown, total=len(self.opts.presets)), count_font, MUTED)
             cy = fy + value_font.get_ascent() - value_font.metrics("H")[0][3] / 2
@@ -3917,9 +3989,20 @@ class App:
 
         name_font = self._font(33)
         sel_font = self._font(33, bold=True)
+        # Only the rows near the view: a big library is thousands of rows, and this runs every frame.
+        groups = getattr(self, "row_group", None)
+        if groups is not None and len(groups) == len(self.rows) == len(self.row_y):
+            top = int(self.scroll)
+            first = max(0, bisect.bisect_left(self.row_y, top - max(self.header_h, self.preset_h)))
+            last = bisect.bisect_right(self.row_y, top + lr.height)
+        else:
+            groups, first, last = None, 0, len(self.rows)
         group = ""
-        for i, row in enumerate(self.rows):
-            if row.kind == "header":
+        for i in range(first, last):
+            row = self.rows[i]
+            if groups is not None:
+                group = groups[i]
+            elif row.kind == "header":
                 group = _header_key(row)
             y = lr.y + self.row_y[i] - int(self.scroll)
             h = self.header_h if row.kind == "header" else self.preset_h
@@ -4911,22 +4994,54 @@ class App:
         t = _ease_out((now - self.info_opened) / INFO_SLIDE_SECONDS)
 
         shade = self._dim_backdrop(int(150 * t))
+        self.hits.append(Hit(shade, self._close_overlay))  # click outside the sheet closes it
+        self.hits.append(Hit(rect, lambda: None))
 
+        # The sheet is composed into one surface, then faded and slid in. Composing it is a half-screen allocation,
+        # every visible line blitted and, on the GPU canvas, a fresh texture upload, so it is only redone when
+        # something on it moved: at rest, and while it slides open, the last one is shown again.
+        tabs = self._info_tabs()
+        endoom = self.endooms.get(self.current)
+        lines = self._info_content()
+        scroll_key: tuple = ()
+        if not (self.info_tab == ENDOOM_TAB and endoom) and lines:
+            line_h = self._info_line_h()
+            first = int(self.info_view)
+            ink = (self.info_view - first) * line_h
+            grabbed = self.drag is not None and self.drag[0] == "info"
+            scroll_key = (first, math.floor(ink), math.ceil(ink), line_h, self._info_max_scroll(), grabbed)
+        key = (rect.topleft, rect.size, body.topleft, body.size, s, tuple(tabs), self.info_tab, self.input.pad_mode,
+               self.glyphs.family, current_language(), self.theme.accent, self.current, id(endoom), id(lines),
+               self.current in self.readmes, scroll_key)
+        cached = getattr(self, "_info_sheet", None)
+        if cached is None or cached[0] != key:
+            hits: list[Hit] = []
+            bars: list[tuple] = []
+            sheet = self._compose_info_sheet(rect, body, tabs, endoom, lines, hits, bars)
+            cached = self._info_sheet = (key, sheet, hits, bars)
+        _, sheet, hits, bars = cached
+        self.hits.extend(hits)
+        for bar in bars:
+            self._scrollbar(*bar)
+        sheet.set_alpha(int(255 * t))
+        self.screen.blit(sheet, (rect.x + int(60 * s * (1 - t)), rect.y))
+
+    def _compose_info_sheet(self, rect: pygame.Rect, body: pygame.Rect, tabs: list[int], endoom, lines: list[str],
+                            hits: list[Hit], bars: list[tuple]) -> pygame.Surface:
+        """The info sheet's pixels, with the clickable areas and scrollbar it puts on screen."""
+        s = self.s
         sheet = draw.rounded_rect(rect.width, rect.height, 18 * s, (*PANEL, 250), (78, 62, 55), 1.5 * s).copy()
         pad = int(36 * s)
         tab_cy = int(48 * s)
         pad_mode = self.input.pad_mode
         left = self.glyphs.get("LB" if pad_mode else "KEY:LEFT")
         right = self.glyphs.get("RB" if pad_mode else "KEY:RIGHT")
-        self.hits.append(Hit(shade, self._close_overlay))  # click outside the sheet closes it
-        self.hits.append(Hit(rect, lambda: None))
         band = int(36 * s)
 
         def tab_hit(x0: int, width: int, click: Callable[[], None]) -> None:
-            self.hits.append(Hit(pygame.Rect(rect.x + x0 - int(10 * s), rect.y + tab_cy - band, width + int(20 * s), 2 * band), click))
+            hits.append(Hit(pygame.Rect(rect.x + x0 - int(10 * s), rect.y + tab_cy - band, width + int(20 * s), 2 * band), click))
 
         x = pad
-        tabs = self._info_tabs()
         if len(tabs) > 1:
             sheet.blit(left, (x, tab_cy - left.get_height() // 2))
             tab_hit(x, left.get_width(), self._act(Action.PREV_SECTION))
@@ -4946,11 +5061,9 @@ class App:
             sheet.blit(right, (x, tab_cy - right.get_height() // 2))
             tab_hit(x, right.get_width(), self._act(Action.NEXT_SECTION))
 
-        endoom = self.endooms.get(self.current)
         # Opaque: draw.line on an alpha surface replaces pixels instead of blending, which would punch a see-through stripe.
         pygame.draw.line(sheet, (44, 37, 34), (pad, int(92 * s)), (rect.width - pad, int(92 * s)), max(1, int(s)))
 
-        lines = self._info_content()
         if self.info_tab == ENDOOM_TAB and endoom:
             pic = self._endoom_surface(endoom, body.width, body.height)
             top = body.y + max(0, (body.height - pic.get_height()) * 2 // 5)
@@ -4979,10 +5092,8 @@ class App:
                 grabbed = self.drag is not None and self.drag[0] == "info"
                 sheet.blit(draw.rounded_rect(tw, body.height, tw / 2, (255, 255, 255, 18)), (track_x, body.y))
                 sheet.blit(draw.rounded_rect(tw, thumb_h, tw / 2, TEXT if grabbed else MUTED), (track_x, thumb_y))
-                self._scrollbar("info", pygame.Rect(rect.x + track_x, rect.y + body.y, tw, body.height), thumb_h, max_scroll)
-
-        sheet.set_alpha(int(255 * t))
-        self.screen.blit(sheet, (rect.x + int(60 * s * (1 - t)), rect.y))
+                bars.append(("info", pygame.Rect(rect.x + track_x, rect.y + body.y, tw, body.height), thumb_h, max_scroll))
+        return sheet
 
     def _draw_toast(self, now: float) -> None:
         if not self.toast:
@@ -4993,17 +5104,23 @@ class App:
             return
         s = self.s
         alpha = min(1.0, age / 0.15) * min(1.0, (self.toast.ttl - age) / 0.6)
-        t = self._text(self.toast.text, self._font(26), TEXT)
-        dot = draw.disc(max(4, int(10 * s)), self.toast.color)
-        pad_x, pad_y = int(24 * s), int(16 * s)
-        w = dot.get_width() + int(14 * s) + t.get_width() + 2 * pad_x
-        h = t.get_height() + 2 * pad_y
-        surf = draw.rounded_rect(w, h, 12 * s, (*PANEL, 240), (70, 56, 50), 1.2 * s).copy()
-        surf.blit(dot, (pad_x, (h - dot.get_height()) // 2))
-        surf.blit(t, (pad_x + dot.get_width() + int(14 * s), self._text_top(self._font(26), h / 2)))
+        # Composed once per toast and size, not every frame: a new surface each frame is a new GPU texture each frame.
+        key = (self.toast.text, tuple(self.toast.color), s)
+        cached = getattr(self, "_toast_surface", None)
+        if cached is None or cached[0] != key:
+            t = self._text(self.toast.text, self._font(26), TEXT)
+            dot = draw.disc(max(4, int(10 * s)), self.toast.color)
+            pad_x, pad_y = int(24 * s), int(16 * s)
+            w = dot.get_width() + int(14 * s) + t.get_width() + 2 * pad_x
+            h = t.get_height() + 2 * pad_y
+            surf = draw.rounded_rect(w, h, 12 * s, (*PANEL, 240), (70, 56, 50), 1.2 * s).copy()
+            surf.blit(dot, (pad_x, (h - dot.get_height()) // 2))
+            surf.blit(t, (pad_x + dot.get_width() + int(14 * s), self._text_top(self._font(26), h / 2)))
+            cached = self._toast_surface = (key, surf)
+        surf = cached[1]
         surf.set_alpha(int(255 * alpha))
         slide = int(14 * s * (1 - _ease_out(age / 0.25)))
-        self.screen.blit(surf, (self.w - self.margin - w, self.margin - slide))
+        self.screen.blit(surf, (self.w - self.margin - surf.get_width(), self.margin - slide))
 
     # ---------- loop ----------
 

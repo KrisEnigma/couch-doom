@@ -8,7 +8,7 @@ from pathlib import Path
 from . import cache_paths, log
 from .config import FROZEN, STATE_FILE, migrate_legacy_state_file
 from .i18n import set_language
-from .launch import build_command
+from .launch import build_commands
 from .launchers import Launchers
 from .options import OptionsError, empty_options
 from .sources import KEYS, Choice, plan
@@ -26,8 +26,9 @@ def _dry_run(opts, name: str | None) -> int:
         print(f"No presets in {opts.path}", file=sys.stderr)
         return 1
     print(f"{opts.launcher}: {opts.path}\n")
+    commands = dict(zip(map(id, opts.presets), build_commands(opts)))
     for p in presets:
-        cmd = build_command(opts, p)
+        cmd = commands[id(p)]
         print(f"[{p.section}] {p.name}")
         print(f"  cwd: {cmd.cwd}")
         print(f"  {cmd.display()}")

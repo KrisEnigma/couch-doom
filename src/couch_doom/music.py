@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import io
 import math
+import operator
 import os
 import re
 import struct
@@ -20,6 +21,7 @@ from array import array
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import pygame
@@ -480,8 +482,8 @@ class MidiRenderer:
         if cut:
             fade = min(len(samples), int(CUT_FADE_SECONDS * RATE) * 2)
             start = len(samples) - fade
-            for i in range(fade):
-                samples[start + i] *= 1.0 - i / fade
+            # One C-level pass instead of a quarter-million Python multiplies holding the GIL.
+            samples[start:] = array("f", map(operator.mul, samples[start:], _fade_ramp(fade)))
             out = samples.tobytes()
         peak, rms = _pcm_stats(samples)
         return bytes(out), peak, rms
@@ -505,16 +507,27 @@ def midi_volume(peak: float, rms: float) -> float:
     return min(1.0, 10 ** (MIDI_LOUDNESS_DB / 20) / rms, PEAK_TARGET / peak)
 
 
+@lru_cache(maxsize=4)
+def _fade_ramp(length: int) -> array:
+    """Gains from 1 down toward 0 over `length` samples, as doubles so the product matches a per-sample multiply."""
+    return array("d", (1.0 - i / length for i in range(length)))
+
+
+_sum_squares = getattr(math, "sumprod", None) or (lambda a, b: sum(map(operator.mul, a, b)))  # sumprod: 3.12+
+
+
 def _pcm_stats(samples: array, chunk_size: int = 16_384) -> tuple[float, float]:
-    """Measure float PCM in bounded chunks so MIDI analysis yields to the UI thread."""
+    """Measure float PCM in bounded chunks so MIDI analysis yields to the UI thread.
+
+    Each chunk is measured by C loops (max, min, a sum of products): a Python loop over 2.6 million samples took a
+    fifth of a second of GIL time per rendered track, which the UI thread felt as dropped frames."""
     peak = 0.0
     squares = 0.0
     count = len(samples)
     for start in range(0, count, chunk_size):
-        for sample in samples[start : start + chunk_size]:
-            value = float(sample)
-            peak = max(peak, abs(value))
-            squares += value * value
+        chunk = samples[start : start + chunk_size]
+        peak = max(peak, max(chunk), -min(chunk))
+        squares += _sum_squares(chunk, chunk)
         time.sleep(0)  # give foreground Python threads a chance to run
     rms = math.sqrt(squares / count) if count else 0.0
     return peak, rms

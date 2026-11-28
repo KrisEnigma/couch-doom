@@ -270,10 +270,17 @@ def engine_environ(environ, frozen: bool | None = None) -> dict[str, str]:
                 env.pop(name, None)
     return env
 
-def build_command(opts: Options, preset: Preset) -> LaunchCommand:
+def build_commands(opts: Options) -> list[LaunchCommand]:
+    """Every preset's command. The process environment is cleaned once for all of them: copying it per preset
+    was most of the time a large library spent building its list."""
+    base = engine_environ(os.environ)
+    return [build_command(opts, preset, base) for preset in opts.presets]
+
+
+def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None = None) -> LaunchCommand:
     issues: list[Message] = list(preset.issues)
     engine = opts.engine_for(preset)
-    env = {**engine_environ(os.environ), **opts.global_env, **preset.env_vars}
+    env = {**(engine_environ(os.environ) if base_env is None else base_env), **opts.global_env, **preset.env_vars}
 
     if engine is None:
         return LaunchCommand([], None, env, [Message("problem.engine_unset", engine=preset.engine_id)])

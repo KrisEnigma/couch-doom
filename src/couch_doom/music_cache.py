@@ -18,7 +18,11 @@ MAX_STREAM_BYTES = 256 * 1024 * 1024
 MANIFEST_VERSION = 1
 FINDER_VERSION = 1
 STALE_PART_SECONDS = 24 * 60 * 60
+# The index folder holds one small manifest per preset and is only visited to clear abandoned .part files, so a
+# big library's thousands of manifests are walked once in a while instead of on every track change.
+INDEX_SWEEP_SECONDS = 60 * 60
 _LOCK = threading.RLock()
+_index_swept = float("-inf")
 
 
 def music_dir() -> Path:
@@ -144,6 +148,7 @@ def cache_stream(source: ArchiveSource, suffix: str, cancel: threading.Event,
 
 def prune(protected: Collection[Path] = (), max_bytes: int | None = None) -> None:
     """Evict by atime toward the cap; protected in-use files may temporarily exceed it."""
+    global _index_swept
     with _LOCK:
         cap = MAX_STREAM_BYTES if max_bytes is None else max_bytes
         keep = {p.resolve() for p in protected}
@@ -151,7 +156,11 @@ def prune(protected: Collection[Path] = (), max_bytes: int | None = None) -> Non
         try:
             directory = music_dir()
             files = []
-            for folder in (directory, _index_dir()):
+            folders = [directory]
+            if time.monotonic() - _index_swept >= INDEX_SWEEP_SECONDS:
+                _index_swept = time.monotonic()
+                folders.append(_index_dir())
+            for folder in folders:
                 for path in folder.iterdir():
                     if not path.is_file():
                         continue

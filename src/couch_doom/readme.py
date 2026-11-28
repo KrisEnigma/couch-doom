@@ -7,7 +7,10 @@ same-named .txt beside the file, or a readme/credits text at the root of a PK3/Z
 from __future__ import annotations
 
 import json
+import os
 import re
+import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -161,25 +164,79 @@ def _squash(stem: str) -> str:
     return re.sub(r"[^a-z0-9]", "", stem.lower())
 
 
+@dataclass(frozen=True)
+class _Folder:
+    """What `_beside_fuzzy` needs from one folder: its readme-looking texts and how many game files sit there."""
+
+    stamp: int  # the folder's own mtime: adding, removing or renaming an entry changes it
+    listed: float  # monotonic time of the listing
+    texts: tuple[tuple[Path, str, str], ...]  # (path, stem lower-cased, squashed stem)
+    games: int
+
+
+# Libraries often keep hundreds of WADs in one folder, and every preset there asks about the same listing, twice
+# per file (the cache stamp, then the readme itself). Listing it once instead of once per question turns a startup
+# walk that stat()ed every file in the folder for every preset into one directory read.
+_FOLDER_TTL = 30.0  # some filesystems (FAT, a few network shares) don't touch a folder's mtime for a new entry
+_FOLDER_CACHE_SIZE = 256
+_folders: dict[str, _Folder] = {}
+_folders_lock = threading.Lock()
+
+
+def _folder(folder: Path) -> _Folder:
+    """The folder's listing, reused while its mtime holds and it is fresh. Raises OSError like iterdir()."""
+    key = os.fspath(folder)
+    stamp = os.stat(key).st_mtime_ns
+    now = time.monotonic()
+    with _folders_lock:
+        cached = _folders.get(key)
+    if cached is not None and cached.stamp == stamp and now - cached.listed < _FOLDER_TTL:
+        return cached
+    texts: list[tuple[Path, str, str]] = []
+    games = 0
+    with os.scandir(key) as scan:
+        for item in scan:
+            try:
+                if not item.is_file():
+                    continue
+            except OSError:
+                continue
+            name = item.name
+            dot = name.rfind(".")
+            suffix = name[dot:].lower() if dot > 0 else ""
+            if suffix in _GAME_FILE_EXTS:
+                games += 1
+            elif suffix in (".txt", ".md", ".nfo"):
+                stem = name[:dot]
+                if not _SKIP_STEMS.search(stem):
+                    texts.append((folder / name, stem.lower(), _squash(stem)))
+    entry = _Folder(stamp, now, tuple(texts), games)
+    with _folders_lock:
+        if len(_folders) >= _FOLDER_CACHE_SIZE:
+            _folders.clear()
+        _folders[key] = entry
+    return entry
+
+
 def _beside_fuzzy(path: Path) -> Path | None:
     """A text file beside `path` that is plainly its readme although the name doesn't match exactly.
 
     Two safe cases: the names agree once spacing and version tails are ignored, or the folder holds only this one
     game file and a single readme-looking text. A folder of unrelated downloads gets no guess at all: a blank
     beats another mod's text."""
-    folder = path.parent
     try:
-        texts = [f for f in folder.iterdir() if f.is_file() and f.suffix.lower() in (".txt", ".md", ".nfo")
-                 and f.stem.lower() != path.stem.lower() and not _SKIP_STEMS.search(f.stem)]
-        games = [f for f in folder.iterdir() if f.is_file() and f.suffix.lower() in _GAME_FILE_EXTS]
+        listing = _folder(path.parent)
     except OSError:
         return None
+    own = path.stem.lower()
+    texts = [(f, squashed) for f, stem, squashed in listing.texts if stem != own]
     mine = _squash(path.stem)
     if len(mine) >= 4:
-        close = [f for f in texts if len(t := _squash(f.stem)) >= 4 and (t == mine or t.startswith(mine) or mine.startswith(t))]
+        close = [f for f, t in texts if len(t) >= 4 and (t == mine or t.startswith(mine) or mine.startswith(t))]
         if len(close) == 1:
             return close[0]
-    if len(games) <= 1:
+    texts = [f for f, _ in texts]
+    if listing.games <= 1:
         looks = [f for f in texts if re.search(r"read[ _]?me", f.stem, re.I)]
         if len(looks) > 1:
             looks = [f for f in looks if re.search(r"(^|[ _\-])(eng|en|english)([ _\-]|$)", f.stem, re.I)]
