@@ -2,6 +2,14 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it.
 
+**New in 1.3.0**
+
+- Big libraries load much faster. With hundreds of games in one folder, opening CouchDoom and Refresh list take seconds instead of minutes, and scrolling and search do far less work per frame.
+- Each game shows how long you've played it from CouchDoom and when you last did. A game that fails to start doesn't count.
+- Search also finds a preset by the files it loads, so `brutal` finds the one with `brutalv22.pk3`.
+- CouchDoom draws less often while nothing moves, which saves power on laptops and the Steam Deck, and leaves more CPU to a game while it loads.
+- The notice shown when no launcher is found is in your language, and L3 or F4 now opens the launcher picker it mentions.
+
 **New in 1.2.11**
 
 - Windows: if antivirus or another program briefly locks a cache file, CouchDoom retries the write instead of stalling Refresh or dropping titles and readmes. This also helps when `cache_dir` sits next to the install.
