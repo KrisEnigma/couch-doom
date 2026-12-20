@@ -142,7 +142,10 @@ class ScriptFont:
         if not runs:
             return self._primary.size(text)
         width = sum(font.size(part)[0] for font, part in runs)
-        height = max(font.get_height() for font, _ in runs)
+        if len(runs) == 1:
+            return width, runs[0][0].get_height()
+        ascent = max(font.get_ascent() for font, _ in runs)
+        height = max(ascent - font.get_ascent() + font.get_height() for font, _ in runs)
         return width, height
 
     def metrics(self, text: str):

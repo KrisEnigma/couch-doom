@@ -160,6 +160,8 @@ class Canvas:
         # Pending strip uploads: [key, tex, view, ptr, row, width, height, pitch]
         self._subpixel_pending: list[list] = []
         self._subpixel_formats: dict[tuple, int] = {}
+        self._hint_sdl = None
+        self._hint_sdl_checked = False
         # Darkens what's under an alpha shape to (1 - alpha), keeping the colour for an ADD pass to fill in.
         self._cut = video.Renderer.compose_custom_blend_mode((_ZERO, _ONE_MINUS_SRC_ALPHA, _ADD), (_ZERO, _ONE, _ADD))
         self._clear()
@@ -214,21 +216,31 @@ class Canvas:
 
     # ---------- drawing ----------
 
-    def texture(self, surface: pygame.Surface) -> video.Texture:
-        tex = self._textures.get(surface)
-        if tex is None:
-            sdl = None
-            prev = None
+    def _get_hint_sdl(self):
+        if not self._hint_sdl_checked:
+            self._hint_sdl_checked = True
             try:
                 sdl = _sdl_library()
                 sdl.SDL_GetHint.restype = ctypes.c_char_p
                 sdl.SDL_GetHint.argtypes = [ctypes.c_char_p]
                 sdl.SDL_SetHint.restype = ctypes.c_int
                 sdl.SDL_SetHint.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
-                prev = sdl.SDL_GetHint(b"SDL_RENDER_SCALE_QUALITY")
-                sdl.SDL_SetHint(b"SDL_RENDER_SCALE_QUALITY", b"0")
+                self._hint_sdl = sdl
             except (AttributeError, OSError, ValueError, TypeError):
-                sdl = None
+                self._hint_sdl = None
+        return self._hint_sdl
+
+    def texture(self, surface: pygame.Surface) -> video.Texture:
+        tex = self._textures.get(surface)
+        if tex is None:
+            sdl = self._get_hint_sdl()
+            prev = None
+            if sdl is not None:
+                try:
+                    prev = sdl.SDL_GetHint(b"SDL_RENDER_SCALE_QUALITY")
+                    sdl.SDL_SetHint(b"SDL_RENDER_SCALE_QUALITY", b"0")
+                except (AttributeError, OSError, ValueError, TypeError):
+                    sdl = None
             try:
                 tex = self._textures[surface] = video.Texture.from_surface(self.renderer, surface)
             finally:

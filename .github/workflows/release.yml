@@ -119,7 +119,8 @@ jobs:
               cp -R dist/CouchDoom/. stage/CouchDoom/
               cp "packaging/How to use.txt" LICENSE stage/CouchDoom/
               mkdir -p stage/CouchDoom/steam-deck
-              cp packaging/linux/add-to-steam.sh packaging/linux/couch-doom.desktop stage/CouchDoom/steam-deck/
+              cp packaging/linux/add-to-steam.sh stage/CouchDoom/steam-deck/
+              chmod +x stage/CouchDoom/steam-deck/add-to-steam.sh
               cp packaging/steam/*.png stage/CouchDoom/steam-deck/
               tar -C stage -czf "$name.tar.gz" CouchDoom
               ;;

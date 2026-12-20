@@ -145,10 +145,11 @@ def search_dirs(exe: Path) -> list[Path]:
     return out
 
 
-def _is_iwad(path: Path) -> bool:
+def _is_wad(path: Path, *, allow_pwad: bool = False) -> bool:
     try:
         with open(path, "rb") as fh:
-            return fh.read(4) == b"IWAD"
+            magic = fh.read(4)
+            return magic == b"IWAD" or (allow_pwad and magic == b"PWAD")
     except OSError:
         return False
 
@@ -176,7 +177,7 @@ def find_iwads(exe: Path) -> tuple[list[tuple[str, Path]], list[Path]]:
             lower = entry.name.lower()
             if lower not in allowed or lower in found:
                 continue
-            if entry.is_file() and _is_iwad(entry):
+            if entry.is_file() and _is_wad(entry, allow_pwad=lower in ADDON_IWADS):
                 found[lower] = entry
 
     # Drop add-ons whose required base game isn't present.
@@ -209,7 +210,14 @@ def load(path: Path) -> Options:
             hint=Message("problem.classic_no_iwads_hint"),
         )
     engine = Engine(id=port, name=title, path=exe, config_dir=exe.parent, family=family)
-    presets = [Preset(name=name, section=SECTION, engine_id=port, iwad=file, mods=[]) for name, file in iwads]
+    by_lower = {file.name.lower(): file for _, file in iwads}
+    presets = []
+    for name, file in iwads:
+        base_name = ADDON_IWADS.get(file.name.lower())
+        if base_name and base_name in by_lower:
+            presets.append(Preset(name=name, section=SECTION, engine_id=port, iwad=by_lower[base_name], mods=[file]))
+        else:
+            presets.append(Preset(name=name, section=SECTION, engine_id=port, iwad=file, mods=[]))
     return Options(
         path=exe,
         engines={port: engine},

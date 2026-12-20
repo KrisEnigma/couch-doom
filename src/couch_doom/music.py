@@ -513,7 +513,7 @@ def _normalize_pcm(pcm: bytes | array, rms: float, chunk_size: int = 16_384) -> 
     every track into a tight, consistent range without clipping.
     """
     if rms <= 0.0:
-        return pcm, 1.0, 0.0, 0.0
+        return (pcm.tobytes() if isinstance(pcm, array) else pcm), 1.0, 0.0, 0.0
     target_rms = 10 ** (MIDI_TARGET_DB / 20)
     gain = min(4.0, max(0.1, target_rms / rms))
     if isinstance(pcm, array):

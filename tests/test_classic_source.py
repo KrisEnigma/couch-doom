@@ -76,7 +76,7 @@ def test_addon_iwad_requires_base_game(tmp_path, monkeypatch):
 
     exe = tmp_path / "dsda-doom.exe"
     exe.write_bytes(b"")
-    _fake_iwad(tmp_path / "hexdd.wad")
+    (tmp_path / "hexdd.wad").write_bytes(b"PWAD" + b"\x00" * 16)  # Deathkings is a PWAD add-on
     with pytest.raises(OptionsError):
         classic.load(exe)
 
@@ -86,6 +86,9 @@ def test_addon_iwad_requires_base_game(tmp_path, monkeypatch):
         "Hexen: Beyond Heretic",
         "Hexen: Deathkings of the Dark Citadel",
     ]
+    addon = opts.presets[1]
+    assert addon.iwad.name == "hexen.wad"
+    assert [mod.name for mod in addon.mods] == ["hexdd.wad"]
 
 
 def test_classic_source_is_registered_after_gzdoom():
