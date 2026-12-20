@@ -70,7 +70,10 @@ def _launch_app(monkeypatch, code: int, seconds: float):
     app._play_wipe = lambda name: None
     app._notify = lambda *a: None
     app.state = SimpleNamespace(record=lambda name: None)
-    app.input = SimpleNamespace(suspend=lambda: None, resume=lambda: None, reset=lambda: None)
+    released, resets = [], []
+    app.input = SimpleNamespace(suspend=lambda: None, resume=lambda: None, reset=lambda: resets.append("reset"))
+    app._test_released, app._test_resets = released, resets
+    monkeypatch.setattr(ui, "_release_keyboard", lambda: released.append("keys"))
     app._audio_down = app._audio_up = lambda: None
     app._hold_loading = lambda name, proc: None
     app._park_for_game = lambda: False
@@ -83,7 +86,7 @@ def _launch_app(monkeypatch, code: int, seconds: float):
     proc = SimpleNamespace(wait=lambda: (code, seconds), output="")
     monkeypatch.setattr(ui, "unpack", lambda preset: None)
     monkeypatch.setattr(ui, "spawn", lambda *a: proc)
-    monkeypatch.setattr(ui.pygame.event, "clear", lambda: None)
+    monkeypatch.setattr(ui.pygame.event, "clear", lambda *a: None)
     return app, recorded
 
 
@@ -95,6 +98,16 @@ def test_a_session_is_counted_but_a_failed_start_is_not(monkeypatch):
     app, recorded = _launch_app(monkeypatch, 1, 2.0)  # the engine died at startup
     app._launch_selected()
     assert recorded == []
+
+
+def test_returning_from_a_game_drops_keys_lost_with_the_replaced_window(monkeypatch):
+    app, _ = _launch_app(monkeypatch, 0, 1800.0)
+    app._launch_selected()
+    # SDL's keyboard state is reset before the synthetic key-ups are cleared, so a key held across the
+    # game can't repeat forever and keep the attract idle clock fresh.
+    assert app._test_released == ["keys"]
+    assert app._test_resets == ["reset"]
+    assert app.ignore_until >= app._last_activity + ui.INPUT_COOLDOWN - 0.01
 
 
 def test_the_detail_panel_shows_play_time_and_rebuilds_when_it_changes():

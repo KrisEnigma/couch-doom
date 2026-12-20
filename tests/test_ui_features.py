@@ -369,6 +369,43 @@ def test_help_can_open_an_update_the_player_asked_not_to_hear_about():
     assert app.mode == "help"
 
 
+def test_help_keeps_update_button_after_later_and_while_help_is_open():
+    from couch_doom.i18n import t as tr
+
+    app = make_app()
+    app.mode = "help"
+    app.force_update = False
+    app.ignore_until = 0.0
+    app.update_started = 0.0
+    app.update_install_job = None
+    app._update_pending_prompt = None
+    info = {"version": "1.4.0", "remind": True, "url": "https://github.com/KrisEnigma/couch-doom/releases/tag/v1.4.0"}
+    opened = []
+    app._open_update = lambda offer: (opened.append(offer), setattr(app, "_update_pending_prompt", None))
+
+    class DoneJob:
+        def done(self): return True
+        def result(self): return info
+
+    app.update_job = DoneJob()
+    app._poll_update(5.0)
+    # Visible in Help right away, without interrupting Help with the startup modal.
+    assert app.update_offer is info
+    assert opened == []
+    assert any(label == tr("help.update", version="1.4.0") for _, label, _ in app._help_buttons())
+
+    # Returning to the list triggers the modal, and update_offer stays set so Help keeps the button after Later.
+    app.mode = "list"
+    app._poll_update(6.0)
+    assert opened == [info]
+    assert app.update_offer is info
+
+    # Direct _accept_update(remind=True) also keeps update_offer set.
+    app.update_offer = None
+    app._accept_update(info)
+    assert app.update_offer is info
+
+
 def test_f1_opens_separate_help_and_info_button_keeps_readme_default():
     app = make_app()
     help_action = gamepad.Input.__new__(gamepad.Input)

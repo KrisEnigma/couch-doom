@@ -32,6 +32,30 @@ ERRORS = (pygame.error, RuntimeError)
 PREFERRED_DRIVER = {"win32": "direct3d11"}
 
 
+class _FPoint(ctypes.Structure):
+    _fields_ = [("x", ctypes.c_float), ("y", ctypes.c_float)]
+
+
+class _SdlColor(ctypes.Structure):
+    _fields_ = [("r", ctypes.c_uint8), ("g", ctypes.c_uint8), ("b", ctypes.c_uint8), ("a", ctypes.c_uint8)]
+
+
+class _GeomVertex(ctypes.Structure):
+    _fields_ = [("position", _FPoint), ("color", _SdlColor), ("tex_coord", _FPoint)]
+
+
+class _SdlRect(ctypes.Structure):
+    _fields_ = [("x", ctypes.c_int), ("y", ctypes.c_int), ("w", ctypes.c_int), ("h", ctypes.c_int)]
+
+
+class _SdlPixelFormat(ctypes.Structure):
+    _fields_ = [("format", ctypes.c_uint32)]
+
+
+class _SdlSurfaceHead(ctypes.Structure):
+    _fields_ = [("flags", ctypes.c_uint32), ("format", ctypes.POINTER(_SdlPixelFormat))]
+
+
 def driver_index() -> int:
     """Index of the preferred render driver for this platform, or -1 to let SDL choose."""
     want = PREFERRED_DRIVER.get(sys.platform)
@@ -53,13 +77,33 @@ def vendored_sdl(site_packages: Path) -> Path | None:
     return sorted(found)[0] if found else None
 
 
+def _windows_sdl_path() -> Path | None:
+    """pygame's own SDL2.dll. Loading 'SDL2' by name can pick a second copy bundled elsewhere, which has
+    none of pygame's windows or renderer state."""
+    path = Path(pygame.__file__).resolve().parent / "SDL2.dll"
+    return path if path.is_file() else None
+
+
 def _sdl_library():
     if sys.platform == "win32":
-        return ctypes.WinDLL("SDL2")
+        path = _windows_sdl_path()
+        return ctypes.WinDLL(str(path)) if path is not None else ctypes.WinDLL("SDL2")
     vendored = vendored_sdl(Path(pygame.__file__).resolve().parent.parent)
     if vendored is not None:
         return ctypes.CDLL(str(vendored))
     return ctypes.CDLL(None)
+
+
+def _sdl_pinned():
+    """Same SDL library through ctypes.PyDLL: calls do NOT release the GIL, so a background worker that
+    grabs the GIL in that window can't stall the frame thread for a whole chunk."""
+    if sys.platform == "win32":
+        path = _windows_sdl_path()
+        return ctypes.PyDLL(str(path)) if path is not None else ctypes.PyDLL("SDL2")
+    vendored = vendored_sdl(Path(pygame.__file__).resolve().parent.parent)
+    if vendored is not None:
+        return ctypes.PyDLL(str(vendored))
+    return ctypes.PyDLL(None)
 
 
 def driver_name(window: pygame.Window) -> str:
@@ -105,6 +149,17 @@ class Canvas:
         self._textures: weakref.WeakKeyDictionary[pygame.Surface, video.Texture] = weakref.WeakKeyDictionary()
         self._shapes: OrderedDict[tuple, pygame.Surface] = OrderedDict()
         self._clip: pygame.Rect | None = None
+        # Sub-pixel pan textures (SDL_RenderGeometry): pygame's Texture.draw truncates float rects, so the
+        # attract pan uses SDL's geometry call directly with normalized UVs for true fractional movement.
+        self._window_id = window.id
+        self._subpixel_ready = False
+        self._subpixel_sdl = None
+        self._subpixel_renderer = None
+        self._subpixel_textures: OrderedDict[int, tuple[pygame.Surface, int]] = OrderedDict()
+        self._subpixel_uploading: set[int] = set()
+        # Pending strip uploads: [key, tex, view, ptr, row, width, height, pitch]
+        self._subpixel_pending: list[list] = []
+        self._subpixel_formats: dict[tuple, int] = {}
         # Darkens what's under an alpha shape to (1 - alpha), keeping the colour for an ADD pass to fill in.
         self._cut = video.Renderer.compose_custom_blend_mode((_ZERO, _ONE_MINUS_SRC_ALPHA, _ADD), (_ZERO, _ONE, _ADD))
         self._clear()
@@ -113,6 +168,15 @@ class Canvas:
         """Free textures before the renderer, and the renderer before its window: SDL frees them with the window."""
         self._textures.clear()
         self._shapes.clear()
+        if self._subpixel_sdl is not None:
+            for _, tex in self._subpixel_textures.values():
+                try:
+                    self._subpixel_sdl.SDL_DestroyTexture(tex)
+                except (AttributeError, OSError, ValueError, TypeError):
+                    pass
+        self._subpixel_textures.clear()
+        self._subpixel_pending.clear()
+        self._subpixel_uploading.clear()
         self.renderer = None
         if self.format_window is not None:
             self.format_window.destroy()
@@ -153,8 +217,224 @@ class Canvas:
     def texture(self, surface: pygame.Surface) -> video.Texture:
         tex = self._textures.get(surface)
         if tex is None:
-            tex = self._textures[surface] = video.Texture.from_surface(self.renderer, surface)
+            sdl = None
+            prev = None
+            try:
+                sdl = _sdl_library()
+                sdl.SDL_GetHint.restype = ctypes.c_char_p
+                sdl.SDL_GetHint.argtypes = [ctypes.c_char_p]
+                sdl.SDL_SetHint.restype = ctypes.c_int
+                sdl.SDL_SetHint.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+                prev = sdl.SDL_GetHint(b"SDL_RENDER_SCALE_QUALITY")
+                sdl.SDL_SetHint(b"SDL_RENDER_SCALE_QUALITY", b"0")
+            except (AttributeError, OSError, ValueError, TypeError):
+                sdl = None
+            try:
+                tex = self._textures[surface] = video.Texture.from_surface(self.renderer, surface)
+            finally:
+                if sdl is not None:
+                    try:
+                        sdl.SDL_SetHint(b"SDL_RENDER_SCALE_QUALITY", prev if prev is not None else b"0")
+                    except (AttributeError, OSError, ValueError, TypeError):
+                        pass
         return tex
+
+    def _subpixel_setup(self) -> bool:
+        if self._subpixel_ready:
+            return self._subpixel_renderer is not None
+        self._subpixel_ready = True
+        try:
+            sdl = _sdl_pinned()
+            sdl.SDL_GetWindowFromID.argtypes = [ctypes.c_uint32]
+            sdl.SDL_GetWindowFromID.restype = ctypes.c_void_p
+            sdl.SDL_GetRenderer.argtypes = [ctypes.c_void_p]
+            sdl.SDL_GetRenderer.restype = ctypes.c_void_p
+            sdl.SDL_CreateRGBSurfaceFrom.argtypes = [
+                ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32,
+            ]
+            sdl.SDL_CreateRGBSurfaceFrom.restype = ctypes.c_void_p
+            sdl.SDL_CreateTexture.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_int, ctypes.c_int]
+            sdl.SDL_CreateTexture.restype = ctypes.c_void_p
+            sdl.SDL_UpdateTexture.argtypes = [ctypes.c_void_p, ctypes.POINTER(_SdlRect), ctypes.c_void_p, ctypes.c_int]
+            sdl.SDL_UpdateTexture.restype = ctypes.c_int
+            sdl.SDL_FreeSurface.argtypes = [ctypes.c_void_p]
+            sdl.SDL_FreeSurface.restype = None
+            sdl.SDL_DestroyTexture.argtypes = [ctypes.c_void_p]
+            sdl.SDL_DestroyTexture.restype = None
+            sdl.SDL_SetTextureBlendMode.argtypes = [ctypes.c_void_p, ctypes.c_int]
+            sdl.SDL_SetTextureBlendMode.restype = ctypes.c_int
+            sdl.SDL_SetTextureScaleMode.argtypes = [ctypes.c_void_p, ctypes.c_int]
+            sdl.SDL_SetTextureScaleMode.restype = ctypes.c_int
+            sdl.SDL_RenderGeometry.argtypes = [
+                ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(_GeomVertex), ctypes.c_int,
+                ctypes.POINTER(ctypes.c_int), ctypes.c_int,
+            ]
+            sdl.SDL_RenderGeometry.restype = ctypes.c_int
+            window = sdl.SDL_GetWindowFromID(self._window_id)
+            renderer = sdl.SDL_GetRenderer(window) if window else None
+            if not renderer:
+                return False
+            self._subpixel_sdl = sdl
+            self._subpixel_renderer = renderer
+        except (AttributeError, OSError, ValueError, TypeError):
+            self._subpixel_sdl = None
+            self._subpixel_renderer = None
+        return self._subpixel_renderer is not None
+
+    def _surface_pixel_format(self, ptr: int, w: int, h: int, bits: int, pitch: int, masks: tuple) -> int | None:
+        cached = self._subpixel_formats.get(masks)
+        if cached is not None:
+            return cached
+        sdl = self._subpixel_sdl
+        probe = sdl.SDL_CreateRGBSurfaceFrom(ptr, w, h, bits, pitch, *masks)
+        if not probe:
+            return None
+        try:
+            fmt = ctypes.cast(probe, ctypes.POINTER(_SdlSurfaceHead)).contents.format.contents.format
+        except (AttributeError, ValueError, TypeError):
+            return None
+        finally:
+            sdl.SDL_FreeSurface(probe)
+        self._subpixel_formats[masks] = int(fmt)
+        return int(fmt)
+
+    def subpixel_supported(self) -> bool:
+        """Whether sub-pixel pan textures are available (GPU geometry path); otherwise callers use the crop path."""
+        return self._subpixel_setup()
+
+    def prepare_subpixel(self, surface: pygame.Surface) -> None:
+        """Create the sub-pixel texture and queue strip uploads (spread across frames by pump_uploads)."""
+        if not self._subpixel_setup():
+            return
+        key = id(surface)
+        entry = self._subpixel_textures.get(key)
+        if entry is not None and entry[0] is surface:
+            self._subpixel_textures.move_to_end(key)
+            return
+        sdl = self._subpixel_sdl
+        w, h = surface.get_size()
+        if w <= 0 or h <= 0:
+            return
+        try:
+            view = memoryview(surface.get_buffer())
+            bytesize = surface.get_bytesize()
+            pitch = len(view) // h
+            if pitch <= 0 or len(view) < pitch * h or bytesize <= 0:
+                return
+            ptr = ctypes.addressof(ctypes.c_char.from_buffer(view))
+            masks = tuple(surface.get_masks())
+            fmt = self._surface_pixel_format(ptr, w, h, bytesize * 8, pitch, masks)
+            if fmt is None:
+                return
+            tex = sdl.SDL_CreateTexture(self._subpixel_renderer, fmt, 0, w, h)
+            if not tex:
+                return
+            sdl.SDL_SetTextureBlendMode(tex, 1)  # SDL_BLENDMODE_BLEND
+            try:
+                sdl.SDL_SetTextureScaleMode(tex, 1)  # SDL_ScaleModeLinear
+            except (AttributeError, OSError, ValueError, TypeError):
+                pass
+        except (pygame.error, AttributeError, OSError, ValueError, TypeError):
+            return
+        self._subpixel_textures[key] = (surface, tex)
+        self._subpixel_pending.append([key, tex, view, ptr, 0, w, h, pitch])
+        self._subpixel_uploading.add(key)
+        while len(self._subpixel_textures) > 10:
+            old_key = next(iter(self._subpixel_textures))
+            if old_key in self._subpixel_uploading:
+                break
+            old = self._subpixel_textures.pop(old_key)
+            try:
+                sdl.SDL_DestroyTexture(old[1])
+            except (AttributeError, OSError, ValueError, TypeError):
+                pass
+
+    def pump_uploads(self, max_pixels: int = 180_000) -> None:
+        """Upload a bounded strip of pending sub-pixel textures per frame (no full-frame hitch)."""
+        if not self._subpixel_pending:
+            return
+        sdl = self._subpixel_sdl
+        if sdl is None or self._subpixel_renderer is None:
+            self._subpixel_pending.clear()
+            self._subpixel_uploading.clear()
+            return
+        budget = max(1, max_pixels)
+        while budget > 0 and self._subpixel_pending:
+            item = self._subpixel_pending[0]
+            key, tex, view, ptr, row, w, h, pitch = item
+            rows = max(1, min(h - row, budget // max(1, w)))
+            rect = _SdlRect(0, row, w, rows)
+            failed = False
+            try:
+                rc = sdl.SDL_UpdateTexture(tex, ctypes.byref(rect), ctypes.c_void_p(ptr + row * pitch), pitch)
+                failed = rc != 0
+            except (AttributeError, OSError, ValueError, TypeError):
+                failed = True
+            item[4] += rows
+            budget -= rows * w
+            if failed:
+                self._subpixel_pending.pop(0)
+                self._subpixel_uploading.discard(key)
+                entry = self._subpixel_textures.get(key)
+                if entry is not None and entry[1] == tex:
+                    self._subpixel_textures.pop(key, None)
+                try:
+                    sdl.SDL_DestroyTexture(tex)
+                except (AttributeError, OSError, ValueError, TypeError):
+                    pass
+            elif item[4] >= h:
+                self._subpixel_pending.pop(0)
+                self._subpixel_uploading.discard(key)
+                self._warm_geometry(tex)
+
+    def _warm_geometry(self, tex: int) -> None:
+        """Run the geometry pipeline once for a new texture mid-slide, so its first visible draw doesn't hitch."""
+        sdl = self._subpixel_sdl
+        if sdl is None:
+            return
+        verts = (_GeomVertex * 4)(
+            _GeomVertex(_FPoint(0.0, 0.0), _SdlColor(255, 255, 255, 0), _FPoint(0.0, 0.0)),
+            _GeomVertex(_FPoint(1.0, 0.0), _SdlColor(255, 255, 255, 0), _FPoint(1.0, 0.0)),
+            _GeomVertex(_FPoint(1.0, 1.0), _SdlColor(255, 255, 255, 0), _FPoint(1.0, 1.0)),
+            _GeomVertex(_FPoint(0.0, 1.0), _SdlColor(255, 255, 255, 0), _FPoint(0.0, 1.0)),
+        )
+        indices = (ctypes.c_int * 6)(0, 1, 2, 2, 3, 0)
+        try:
+            sdl.SDL_RenderGeometry(self._subpixel_renderer, tex, verts, 4, indices, 6)
+        except (AttributeError, OSError, ValueError, TypeError):
+            pass
+
+    def blit_attract(self, source: pygame.Surface, sx: float, sy: float, alpha: float) -> bool:
+        """Draw the viewport-sized window of `source` at fractional (sx, sy) with linear filtering."""
+        key = id(source)
+        if key in self._subpixel_uploading:
+            return False
+        entry = self._subpixel_textures.get(key)
+        if entry is None or entry[0] is not source:
+            return False
+        tex = entry[1]
+        self._subpixel_textures.move_to_end(key)
+        sw, sh = source.get_size()
+        vw, vh = self.get_size()
+        if sw < vw or sh < vh or vw <= 0 or vh <= 0:
+            return False
+        sx = max(0.0, min(float(sw - vw), sx))
+        sy = max(0.0, min(float(sh - vh), sy))
+        u0, v0 = sx / sw, sy / sh
+        u1, v1 = (sx + vw) / sw, (sy + vh) / sh
+        a = max(0, min(255, round(255 * alpha)))
+        verts = (_GeomVertex * 4)(
+            _GeomVertex(_FPoint(0.0, 0.0), _SdlColor(255, 255, 255, a), _FPoint(u0, v0)),
+            _GeomVertex(_FPoint(float(vw), 0.0), _SdlColor(255, 255, 255, a), _FPoint(u1, v0)),
+            _GeomVertex(_FPoint(float(vw), float(vh)), _SdlColor(255, 255, 255, a), _FPoint(u1, v1)),
+            _GeomVertex(_FPoint(0.0, float(vh)), _SdlColor(255, 255, 255, a), _FPoint(u0, v1)),
+        )
+        indices = (ctypes.c_int * 6)(0, 1, 2, 2, 3, 0)
+        try:
+            return self._subpixel_sdl.SDL_RenderGeometry(self._subpixel_renderer, tex, verts, 4, indices, 6) == 0
+        except (AttributeError, OSError, ValueError, TypeError):
+            return False
 
     def blit(self, source: pygame.Surface, dest, area=None, special_flags: int = 0) -> pygame.Rect:
         if special_flags:

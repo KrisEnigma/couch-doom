@@ -12,7 +12,7 @@ from types import ModuleType
 from .. import shortcuts
 from ..i18n import Message, OrList
 from ..options import Options, OptionsError
-from . import doomlauncher, doomlauncher667, doomrunner, gzdoom, zdl
+from . import classic, doomlauncher, doomlauncher667, doomrunner, gzdoom, zdl
 
 
 @dataclass(frozen=True)
@@ -28,7 +28,7 @@ class Source:
 # Auto-detection order: the first launcher whose settings file exists wins. A bare source port comes last:
 # its "settings file" is the port itself, listing the IWADs it would offer.
 SOURCES = [Source("doomrunner", doomrunner), Source("zdl", zdl), Source("doomlauncher", doomlauncher),
-           Source("doomlauncher667", doomlauncher667), Source("gzdoom", gzdoom)]
+           Source("doomlauncher667", doomlauncher667), Source("gzdoom", gzdoom), Source("classic", classic)]
 KEYS = [s.key for s in SOURCES]
 BY_KEY = {s.key: s for s in SOURCES}
 

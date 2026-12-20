@@ -16,6 +16,13 @@ LANGUAGES = [
     ("pt_BR", "lang.pt_BR"),
     ("fr", "lang.fr"),
     ("de", "lang.de"),
+    ("it", "lang.it"),
+    ("pl", "lang.pl"),
+    ("nl", "lang.nl"),
+    ("sv", "lang.sv"),
+    ("cs", "lang.cs"),
+    ("tr", "lang.tr"),
+    ("hu", "lang.hu"),
 ]
 LANGUAGE_CODES = {code for code, _ in LANGUAGES}
 
@@ -102,7 +109,11 @@ class OrList:
 
 
 # Windows' getlocale() reports names like "Spanish_Chile" rather than "es_CL".
-_ENGLISH_NAMES = {"english": "en", "spanish": "es", "portuguese": "pt_BR", "french": "fr", "german": "de"}
+_ENGLISH_NAMES = {
+    "english": "en", "spanish": "es", "portuguese": "pt_BR", "french": "fr",
+    "german": "de", "italian": "it", "polish": "pl", "dutch": "nl",
+    "swedish": "sv", "czech": "cs", "turkish": "tr", "hungarian": "hu",
+}
 
 
 def normalize_language_tag(tag: str | None) -> str:

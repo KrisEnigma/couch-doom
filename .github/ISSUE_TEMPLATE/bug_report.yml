@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a problem with CouchDoom
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please search existing issues first and remove any personal file paths from logs before pasting.
+
+  - type: input
+    id: version
+    attributes:
+      label: CouchDoom version
+      placeholder: e.g. 1.3.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system / device
+      options:
+        - Windows
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Steam Deck (SteamOS)
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: launcher
+    attributes:
+      label: Launcher / source port
+      description: Which launcher settings or standalone port are you using?
+      placeholder: e.g. DoomRunner + UZDoom, ZDL, Doom Launcher, GZDoom, DSDA-Doom
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, what you expected, and what actually happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log excerpt (optional)
+      description: Relevant lines from state/couch-doom.log (remove personal paths first).
+      render: text

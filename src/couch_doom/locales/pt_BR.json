@@ -15,13 +15,11 @@
   "warm.progress": "Guardando {done}/{total}",
   "menu.on": "Sim",
   "menu.off": "Não",
-
   "lang.en": "English",
   "lang.es": "Español",
   "lang.pt_BR": "Português (Brasil)",
   "lang.fr": "Français",
   "lang.de": "Deutsch",
-
   "group.favorites": "Favoritos",
   "group.recent": "Jogados recentemente",
   "group.in_this": "NESTE GRUPO",
@@ -31,7 +29,6 @@
   "group.n_presets_plural": "{count} presets",
   "group.state_collapsed": "Recolhida — selecione para abrir",
   "group.state_open": "Aberta — selecione para recolher",
-
   "hint.play": "Jogar",
   "hint.menu": "Menu",
   "hint.help": "Ajuda",
@@ -62,7 +59,6 @@
   "hint.update": "Atualizar",
   "hint.all_files": "Todos os arquivos",
   "hint.doom_files": "Arquivos Doom",
-
   "toast.clear_search_fold": "Limpe a busca antes de recolher grupos",
   "toast.loaded": "Carregados {count} presets{source}",
   "toast.loaded_from": "Carregados {count} presets do {launcher}",
@@ -78,13 +74,11 @@
   "toast.back_from": "De volta de {name}",
   "toast.updated": "Atualizado para {version}",
   "toast.update_failed": "A atualização não foi instalada. Os detalhes estão em couch-doom.log",
-
   "browser.parent": "Pasta superior",
   "browser.drives_home": "Unidades e início",
   "browser.choose_root": "Escolha uma unidade ou a pasta inicial",
   "browser.empty": "Nenhum arquivo ou pasta correspondente aqui",
   "browser.home": "Início - {path}",
-
   "picker.title": "Onde ficam seus presets?",
   "picker.find_myself": "Procurar eu mesmo…",
   "picker.find_sub": "Escolha um launcher ({program}) ou o arquivo de configurações dele",
@@ -93,7 +87,6 @@
   "picker.n_presets": "{count} preset",
   "picker.n_presets_plural": "{count} presets",
   "picker.not_listed": "Não está na lista? Arraste o launcher ({program}) ou o arquivo de configurações dele para esta janela.",
-
   "palette.auto": "Automático",
   "palette.red": "Vermelho",
   "palette.orange": "Laranja",
@@ -103,7 +96,6 @@
   "palette.blue": "Azul",
   "palette.violet": "Violeta",
   "palette.magenta": "Magenta",
-
   "empty.filter": "Nenhum preset corresponde a esse filtro.",
   "empty.no_presets_title": "Ainda sem presets",
   "empty.no_presets_detail": "{who} não tem presets nas configurações:",
@@ -113,7 +105,6 @@
   "empty.the_launcher": "seu launcher",
   "empty.the_launcher_cap": "Seu launcher",
   "empty.the_launcher_in": "seu launcher",
-
   "header.filter": "Filtro",
   "header.from_launcher": "De {launcher}",
   "header.couch_launcher": "Launcher de sofá",
@@ -149,12 +140,9 @@
   "problem.no_iwads_hint": "Coloque doom.wad, doom2.wad ou freedoom2.wad em uma delas, ou adicione uma pasta em [IWADSearch.Directories] no {ini}.",
   "list.or": "{first} ou {last}",
   "egg.doomception": "Doomception! Eu já estou aberto.",
-
   "picker.current": "Atual",
-
   "info.readme": "Readme",
   "info.endoom": "ENDOOM",
-
   "update.out": "CouchDoom {version} já saiu",
   "update.native": "Mudar para a versão {kind}",
   "update.native_sub": "Esta cópia é a de {other}, então demora para abrir neste Mac",
@@ -185,7 +173,6 @@
   "whats_new.version": "Versão {version}",
   "whats_new.more": "Há mais mudanças em CHANGELOG.txt.",
   "whats_new.continue": "Continuar",
-
   "help.how_to": "Como usar o CouchDoom",
   "help.feedback": "GITHUB",
   "help.update": "ATUALIZAR PARA v{version}",
@@ -212,7 +199,6 @@
   "info.no_readme": "Nenhum readme junto aos arquivos deste preset nem dentro deles.",
   "osk.space": "Espaço",
   "osk.clear": "Limpar",
-
   "stats.summary": "Jogado por {time} · última vez {when}",
   "stats.under_minute": "menos de um minuto",
   "stats.minutes": "{m} min",
@@ -220,5 +206,14 @@
   "stats.hours_even": "{h} h",
   "stats.today": "hoje",
   "stats.yesterday": "ontem",
-  "stats.days_ago": "há {n} dias"
+  "stats.days_ago": "há {n} dias",
+  "lang.it": "Italiano",
+  "lang.pl": "Polski",
+  "lang.nl": "Nederlands",
+  "problem.classic_no_iwads_hint": "Coloque doom.wad, doom2.wad ou freedoom2.wad ao lado do port ou em DOOMWADDIR.",
+  "attract.press_any": "Pressione qualquer botão",
+  "lang.sv": "Svenska",
+  "lang.cs": "Čeština",
+  "lang.tr": "Türkçe",
+  "lang.hu": "Magyar"
 }

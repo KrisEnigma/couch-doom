@@ -22,6 +22,13 @@ def test_detect_maps_es_family():
     assert i18n.normalize_language_tag("pt_BR") == "pt_BR"
     assert i18n.normalize_language_tag("pt_PT") == "pt_BR"  # only BR catalog; map pt* → pt_BR
     assert i18n.normalize_language_tag("de_DE") == "de"
+    assert i18n.normalize_language_tag("it_IT") == "it"
+    assert i18n.normalize_language_tag("pl_PL") == "pl"
+    assert i18n.normalize_language_tag("nl_NL") == "nl"
+    assert i18n.normalize_language_tag("sv_SE") == "sv"
+    assert i18n.normalize_language_tag("cs_CZ") == "cs"
+    assert i18n.normalize_language_tag("tr_TR") == "tr"
+    assert i18n.normalize_language_tag("hu_HU") == "hu"
     assert i18n.normalize_language_tag("ja_JP") == "en"
 
 

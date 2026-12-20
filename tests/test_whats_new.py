@@ -67,3 +67,45 @@ def test_state_remembers_the_seen_version(tmp_path):
     first.set_seen_version("1.2.4")
     again = State(path)
     assert again.seen_version == "1.2.4" and again.returning
+
+
+def test_whats_new_screen_shows_all_notes_and_scrolls():
+    from types import SimpleNamespace
+    import pygame
+    from couch_doom.gamepad import Action
+    from couch_doom.ui import App
+
+    pygame.init()
+    app = App.__new__(App)
+    app.w, app.h, app.s = 1280, 720, 720 / 1080
+    app.margin, app.footer_h = int(56 * app.s), int(64 * app.s)
+    app._fonts = {}
+    app.mode = "whatsnew"
+    app.whats_new_scroll = 0.0
+    app.whats_new_view = 0.0
+    app.input = SimpleNamespace(pad_mode=False, left_y=0.0, right_y=0.0)
+    app.whats_new = {
+        "version": "1.4.0",
+        "previous": "1.2.0",
+        "sections": [
+            ("1.4.0", [f"Feature {i} in 1.4.0 with enough text to wrap nicely." for i in range(1, 13)]),
+            ("1.3.0", [f"Fix {i} in 1.3.0." for i in range(1, 11)]),
+        ],
+    }
+
+    _, body, rows, heights, total = app._whats_new_metrics()
+    note_rows = [text for kind, text in rows if kind == "note"]
+    assert len(note_rows) >= 22  # far past the old 5-note cap
+    assert any("Feature 12 in 1.4.0" in line for line in note_rows)
+    assert any("Fix 10 in 1.3.0" in line for line in note_rows)
+    assert total == sum(heights)
+    assert total > body.height
+
+    max_scroll = app._whats_new_max_scroll()
+    assert max_scroll == total - body.height
+    app._on_whats_new_action(Action.DOWN)
+    assert app.whats_new_scroll > 0
+    app._on_whats_new_action(Action.PAGE_DOWN)
+    assert app.whats_new_scroll <= max_scroll
+    app._on_whats_new_action(Action.UP)
+    assert app.whats_new_scroll < max_scroll

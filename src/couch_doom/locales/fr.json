@@ -15,13 +15,11 @@
   "warm.progress": "Mise en cache {done}/{total}",
   "menu.on": "Oui",
   "menu.off": "Non",
-
   "lang.en": "English",
   "lang.es": "Español",
   "lang.pt_BR": "Português (Brasil)",
   "lang.fr": "Français",
   "lang.de": "Deutsch",
-
   "group.favorites": "Favoris",
   "group.recent": "Joués récemment",
   "group.in_this": "DANS CE GROUPE",
@@ -31,7 +29,6 @@
   "group.n_presets_plural": "{count} presets",
   "group.state_collapsed": "Repliée — sélectionnez pour ouvrir",
   "group.state_open": "Ouverte — sélectionnez pour replier",
-
   "hint.play": "Jouer",
   "hint.menu": "Menu",
   "hint.help": "Aide",
@@ -62,7 +59,6 @@
   "hint.update": "Mettre à jour",
   "hint.all_files": "Tous les fichiers",
   "hint.doom_files": "Fichiers Doom",
-
   "toast.clear_search_fold": "Effacez la recherche avant de replier les groupes",
   "toast.loaded": "{count} presets chargés{source}",
   "toast.loaded_from": "{count} presets chargés depuis {launcher}",
@@ -78,13 +74,11 @@
   "toast.back_from": "De retour de {name}",
   "toast.updated": "Mis à jour vers {version}",
   "toast.update_failed": "La mise à jour ne s'est pas installée. Détails dans couch-doom.log",
-
   "browser.parent": "Dossier parent",
   "browser.drives_home": "Disques et accueil",
   "browser.choose_root": "Choisissez un disque ou le dossier Accueil",
   "browser.empty": "Aucun fichier ou dossier correspondant ici",
   "browser.home": "Accueil - {path}",
-
   "picker.title": "Où sont vos presets ?",
   "picker.find_myself": "Le trouver moi-même…",
   "picker.find_sub": "Choisissez un lanceur ({program}) ou son fichier de réglages",
@@ -93,7 +87,6 @@
   "picker.n_presets": "{count} preset",
   "picker.n_presets_plural": "{count} presets",
   "picker.not_listed": "Absent de la liste ? Glissez le lanceur ({program}) ou son fichier de réglages sur cette fenêtre.",
-
   "palette.auto": "Automatique",
   "palette.red": "Rouge",
   "palette.orange": "Orange",
@@ -103,7 +96,6 @@
   "palette.blue": "Bleu",
   "palette.violet": "Violet",
   "palette.magenta": "Magenta",
-
   "empty.filter": "Aucun preset ne correspond à ce filtre.",
   "empty.no_presets_title": "Pas encore de presets",
   "empty.no_presets_detail": "{who} n'a aucun preset dans ses réglages :",
@@ -113,7 +105,6 @@
   "empty.the_launcher": "le lanceur",
   "empty.the_launcher_cap": "Le lanceur",
   "empty.the_launcher_in": "le lanceur",
-
   "header.filter": "Filtre",
   "header.from_launcher": "Depuis {launcher}",
   "header.couch_launcher": "Lanceur de canapé",
@@ -149,12 +140,9 @@
   "problem.no_iwads_hint": "Placez doom.wad, doom2.wad ou freedoom2.wad dans l'un d'eux, ou ajoutez un dossier à [IWADSearch.Directories] dans {ini}.",
   "list.or": "{first} ou {last}",
   "egg.doomception": "Doomception ! Je suis déjà lancé.",
-
   "picker.current": "Actuel",
-
   "info.readme": "Readme",
   "info.endoom": "ENDOOM",
-
   "update.out": "CouchDoom {version} est sorti",
   "update.native": "Passer à la version {kind}",
   "update.native_sub": "Cette copie est la version {other}, donc elle met du temps à s'ouvrir sur ce Mac",
@@ -185,7 +173,6 @@
   "whats_new.version": "Version {version}",
   "whats_new.more": "D'autres changements sont listés dans CHANGELOG.txt.",
   "whats_new.continue": "Continuer",
-
   "help.how_to": "Utiliser CouchDoom",
   "help.feedback": "GITHUB",
   "help.update": "METTRE À JOUR VERS v{version}",
@@ -212,7 +199,6 @@
   "info.no_readme": "Aucun readme à côté ou à l'intérieur des fichiers de ce preset.",
   "osk.space": "Espace",
   "osk.clear": "Vider",
-
   "stats.summary": "Joué {time} · dernière fois {when}",
   "stats.under_minute": "moins d'une minute",
   "stats.minutes": "{m} min",
@@ -220,5 +206,14 @@
   "stats.hours_even": "{h} h",
   "stats.today": "aujourd'hui",
   "stats.yesterday": "hier",
-  "stats.days_ago": "il y a {n} jours"
+  "stats.days_ago": "il y a {n} jours",
+  "lang.it": "Italiano",
+  "lang.pl": "Polski",
+  "lang.nl": "Nederlands",
+  "problem.classic_no_iwads_hint": "Placez doom.wad, doom2.wad ou freedoom2.wad à côté du port ou dans DOOMWADDIR.",
+  "attract.press_any": "Appuyez sur un bouton",
+  "lang.sv": "Svenska",
+  "lang.cs": "Čeština",
+  "lang.tr": "Türkçe",
+  "lang.hu": "Magyar"
 }

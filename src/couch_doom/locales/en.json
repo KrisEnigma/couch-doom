@@ -15,13 +15,11 @@
   "warm.progress": "Caching {done}/{total}",
   "menu.on": "On",
   "menu.off": "Off",
-
   "lang.en": "English",
   "lang.es": "Español",
   "lang.pt_BR": "Português (Brasil)",
   "lang.fr": "Français",
   "lang.de": "Deutsch",
-
   "group.favorites": "Favorites",
   "group.recent": "Recently Played",
   "group.in_this": "IN THIS GROUP",
@@ -31,7 +29,6 @@
   "group.n_presets_plural": "{count} presets",
   "group.state_collapsed": "Collapsed — select to open",
   "group.state_open": "Open — select to collapse",
-
   "hint.play": "Play",
   "hint.menu": "Menu",
   "hint.help": "Help",
@@ -62,7 +59,6 @@
   "hint.update": "Update",
   "hint.all_files": "All files",
   "hint.doom_files": "Doom files",
-
   "toast.clear_search_fold": "Clear search before folding groups",
   "toast.loaded": "Loaded {count} presets{source}",
   "toast.loaded_from": "Loaded {count} presets from {launcher}",
@@ -78,13 +74,11 @@
   "toast.back_from": "Back from {name}",
   "toast.updated": "Updated to {version}",
   "toast.update_failed": "The update didn't install. Details are in couch-doom.log",
-
   "browser.parent": "Parent folder",
   "browser.drives_home": "Drives & home",
   "browser.choose_root": "Choose a drive or home location",
   "browser.empty": "No matching files or folders here",
   "browser.home": "Home - {path}",
-
   "picker.title": "Where do your presets live?",
   "picker.find_myself": "Find it myself…",
   "picker.find_sub": "Pick a launcher's {program} or its settings file",
@@ -93,7 +87,6 @@
   "picker.n_presets": "{count} preset",
   "picker.n_presets_plural": "{count} presets",
   "picker.not_listed": "Not listed? Drag its {program} or settings file onto this window.",
-
   "palette.auto": "Automatic",
   "palette.red": "Red",
   "palette.orange": "Orange",
@@ -103,7 +96,6 @@
   "palette.blue": "Blue",
   "palette.violet": "Violet",
   "palette.magenta": "Magenta",
-
   "empty.filter": "No presets match that filter.",
   "empty.no_presets_title": "No presets yet",
   "empty.no_presets_detail": "{who}'s settings have no presets in them:",
@@ -113,7 +105,6 @@
   "empty.the_launcher": "the launcher",
   "empty.the_launcher_cap": "The launcher",
   "empty.the_launcher_in": "the launcher",
-
   "header.filter": "Filter",
   "header.from_launcher": "From {launcher}",
   "header.couch_launcher": "Couch launcher",
@@ -149,12 +140,9 @@
   "problem.no_iwads_hint": "Put doom.wad, doom2.wad or freedoom2.wad in one of them, or add a folder to [IWADSearch.Directories] in {ini}.",
   "list.or": "{first} or {last}",
   "egg.doomception": "Doomception! I’m already running.",
-
   "picker.current": "Current",
-
   "info.readme": "Readme",
   "info.endoom": "ENDOOM",
-
   "update.out": "CouchDoom {version} is out",
   "update.native": "Switch to the {kind} build",
   "update.native_sub": "This copy is the {other} build, so it is slow to open on this Mac",
@@ -185,7 +173,6 @@
   "whats_new.version": "Version {version}",
   "whats_new.more": "More changes are listed in CHANGELOG.txt.",
   "whats_new.continue": "Continue",
-
   "help.how_to": "How to use CouchDoom",
   "help.feedback": "GITHUB",
   "help.update": "UPDATE TO v{version}",
@@ -212,7 +199,6 @@
   "info.no_readme": "No readme beside or inside this preset's files.",
   "osk.space": "Space",
   "osk.clear": "Clear",
-
   "stats.summary": "Played {time} · last played {when}",
   "stats.under_minute": "under a minute",
   "stats.minutes": "{m} min",
@@ -220,5 +206,14 @@
   "stats.hours_even": "{h} h",
   "stats.today": "today",
   "stats.yesterday": "yesterday",
-  "stats.days_ago": "{n} days ago"
+  "stats.days_ago": "{n} days ago",
+  "lang.it": "Italiano",
+  "lang.pl": "Polski",
+  "lang.nl": "Nederlands",
+  "problem.classic_no_iwads_hint": "Put doom.wad, doom2.wad or freedoom2.wad next to the port or in DOOMWADDIR.",
+  "attract.press_any": "Press any button",
+  "lang.sv": "Svenska",
+  "lang.cs": "Čeština",
+  "lang.tr": "Türkçe",
+  "lang.hu": "Magyar"
 }

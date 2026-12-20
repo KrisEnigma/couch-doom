@@ -10,6 +10,15 @@ from .theme import MANUAL_PALETTE_KEYS
 
 HISTORY_LIMIT = 10
 
+_GENERAL_KEYS = (
+    "last_played", "music", "menu_sounds", "recent_group", "windowed",
+    "window_width", "window_height", "color_palette", "language", "language_source",
+    "update_check", "update_skip", "seen_version", "cache_dir",
+    "attract_seconds", "attract_music", "idle_fps", "renderer", "show_fps",
+)
+RENDERER_CHOICES = ("auto", "gpu", "software")
+ATTRACT_MUSIC_CHOICES = ("slide", "keep", "off")
+
 # Hand-edited settings. Comments are rewritten on every save so they stay up to date.
 _INI_HEADER = """\
 ; CouchDoom settings. Lines that start with ; are comments.
@@ -37,6 +46,11 @@ class State:
         self.update_skip: str | None = None  # a release the player said not to be reminded about
         self.seen_version: str | None = None  # the last CouchDoom version that ran with this file
         self.cache_dir: str | None = None  # optional art/music cache root; None uses the platform default
+        self.attract_seconds = 120  # idle showcase after this many seconds on the list; 0 turns it off
+        self.attract_music = "slide"  # "slide" (ambient slide track), "keep" (current track), or "off" (silent)
+        self.idle_fps = 30  # present rate once the list has settled; 0 keeps every vblank
+        self.renderer = "auto"  # "auto" (default, GPU canvas), "gpu", or "software"
+        self.show_fps = False  # top-right FPS / Hz / renderer overlay
         self.returning = False  # a settings file already existed: not a first run
         self._load()
 
@@ -79,6 +93,12 @@ class State:
             self.seen_version = seen if isinstance(seen, str) and seen else None
             cache = data.get("cache_dir")
             self.cache_dir = cache if isinstance(cache, str) and cache.strip() else None
+            self.attract_seconds = _non_negative_int(data.get("attract_seconds"), 120)
+            self.attract_music = _attract_music(data.get("attract_music"))
+            self.idle_fps = _non_negative_int(data.get("idle_fps"), 30)
+            self.renderer = _renderer(data.get("renderer"))
+            self.show_fps = bool(data.get("show_fps", False))
+        needs_backfill = text is not None and not unreadable and _ini_missing_general_keys(text)
         lang = data.get("language")
         source = data.get("language_source")
         if source in ("auto", "menu"):
@@ -87,8 +107,12 @@ class State:
         # treat that one value as undecided so those players get detected properly once.
         if isinstance(lang, str) and lang in LANGUAGE_CODES and (source in ("auto", "menu") or lang != "en"):
             self.language = lang
+            if needs_backfill:
+                self._save()
         elif "language" in data and lang != "en":
             self.language = "en"  # an unknown code typed into the file; English until they pick one
+            if needs_backfill:
+                self._save()
         else:
             # First run, a pre-1.2 file, or 1.2.0's undecided "en": stick the OS locale so the menu starts there.
             # A damaged file is left for the player to recover until they change a setting.
@@ -177,6 +201,11 @@ class State:
             "update_skip": self.update_skip,
             "seen_version": self.seen_version,
             "cache_dir": self.cache_dir,
+            "attract_seconds": self.attract_seconds,
+            "attract_music": self.attract_music,
+            "idle_fps": self.idle_fps,
+            "renderer": self.renderer,
+            "show_fps": self.show_fps,
         }
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -223,7 +252,8 @@ def dumps_settings(data: dict) -> str:
         + _field(None, "window_height", height)
         + _field('Colors: "auto" follows each game\'s art, or lock one named palette.',
                  "color_palette", data.get("color_palette") or "auto")
-        + _field("Interface language code (en, es, pt-BR, fr, de).", "language", data.get("language") or "en")
+        + _field("Interface language code (en, es, pt-BR, fr, de, it, pl, nl, sv, cs, tr, hu).",
+                 "language", data.get("language") or "en")
         + _field('"auto" = detected from the OS; "menu" = you picked it.',
                  "language_source", data.get("language_source") or "auto")
         + _field("Set to false to never check GitHub for updates.", "update_check",
@@ -235,6 +265,26 @@ def dumps_settings(data: dict) -> str:
             "Art and music cache folder. Leave blank for the default in your user folder, "
             "or set a path (relative to the CouchDoom folder, or absolute anywhere).",
             "cache_dir", data.get("cache_dir") or "")
+        + _field(
+            "Seconds of no input on the list before the idle showcase starts (default: 120; 0 turns it off). "
+            "COUCHDOOM_ATTRACT_SECONDS overrides this.",
+            "attract_seconds", _non_negative_int(data.get("attract_seconds"), 120))
+        + _field(
+            'Music during the idle showcase: "slide" (default, each slide\'s title music softly), '
+            '"keep" (keep current track), or "off" (fade out). COUCHDOOM_ATTRACT_MUSIC overrides this.',
+            "attract_music", _attract_music(data.get("attract_music")))
+        + _field(
+            "Frame rate once nothing on screen is moving (default: 30; 0 keeps full display refresh). "
+            "COUCHDOOM_IDLE_FPS overrides this.",
+            "idle_fps", _non_negative_int(data.get("idle_fps"), 30))
+        + _field(
+            'Drawing backend: "auto" (default, GPU canvas), "gpu", or "software". '
+            "COUCHDOOM_RENDERER overrides this.",
+            "renderer", _renderer(data.get("renderer")))
+        + _field(
+            "Show a small FPS / Hz / renderer overlay in the top-right corner (default: false). "
+            "COUCHDOOM_SHOW_FPS=1 overrides this.",
+            "show_fps", _bool(data.get("show_fps", False)))
         + "\n[history]\n"
         + _field("Recent games, newest first. One name per line.", "items", history)
         + "\n[favorites]\n"
@@ -249,11 +299,20 @@ def dumps_settings(data: dict) -> str:
 
 def _parse_settings(text: str) -> dict:
     stripped = text.lstrip()
-    if stripped.startswith("{") or stripped.startswith("["):
+    if stripped.startswith("{"):
         data = json.loads(text)
         if not isinstance(data, dict):
             raise ValueError("settings JSON was not an object")
         return _normalize_loaded(data)
+    if stripped.startswith("["):
+        try:
+            data = json.loads(text)
+        except ValueError:
+            pass  # INI section header such as [general]
+        else:
+            if not isinstance(data, dict):
+                raise ValueError("settings JSON was not an object")
+            return _normalize_loaded(data)
     parser = ConfigParser(interpolation=None)
     parser.optionxform = str  # keep key case
     try:
@@ -299,6 +358,11 @@ def _parse_settings(text: str) -> dict:
         "update_skip": general.get("update_skip", "").strip() or None,
         "seen_version": general.get("seen_version", "").strip() or None,
         "cache_dir": general.get("cache_dir", "").strip() or None,
+        "attract_seconds": _non_negative_int(general.get("attract_seconds", "").strip(), 120),
+        "attract_music": _attract_music(general.get("attract_music", "").strip()),
+        "idle_fps": _non_negative_int(general.get("idle_fps", "").strip(), 30),
+        "renderer": _renderer(general.get("renderer", "").strip()),
+        "show_fps": _read_bool(general.get("show_fps", "false"), False),
     })
 
 
@@ -323,6 +387,11 @@ def _normalize_loaded(data: dict) -> dict:
         "update_skip": data.get("update_skip") if isinstance(data.get("update_skip"), str) else None,
         "seen_version": data.get("seen_version") if isinstance(data.get("seen_version"), str) else None,
         "cache_dir": data.get("cache_dir") if isinstance(data.get("cache_dir"), str) else None,
+        "attract_seconds": _non_negative_int(data.get("attract_seconds"), 120),
+        "attract_music": _attract_music(data.get("attract_music")),
+        "idle_fps": _non_negative_int(data.get("idle_fps"), 30),
+        "renderer": _renderer(data.get("renderer")),
+        "show_fps": bool(data.get("show_fps", False)),
     }
 
 
@@ -351,6 +420,42 @@ def _split_lines(value: str) -> list[str]:
 
 def _bool(value: bool) -> str:
     return "true" if value else "false"
+
+
+def _renderer(value) -> str:
+    text = (value or "").strip().lower() if isinstance(value, str) else ""
+    return text if text in RENDERER_CHOICES else "auto"
+
+
+def _attract_music(value) -> str:
+    text = (value or "").strip().lower() if isinstance(value, str) else ""
+    return text if text in ATTRACT_MUSIC_CHOICES else "slide"
+
+
+def _ini_missing_general_keys(text: str) -> bool:
+    stripped = text.lstrip()
+    if not stripped or stripped.startswith("{"):
+        return False
+    parser = ConfigParser(interpolation=None)
+    parser.optionxform = str
+    try:
+        parser.read_string(text)
+    except Exception:
+        return False
+    if not parser.has_section("general"):
+        return True
+    general = parser["general"]
+    return any(key not in general for key in _GENERAL_KEYS)
+
+
+def _non_negative_int(value, default: int) -> int:
+    if isinstance(value, bool) or value is None or value == "":
+        return default
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return parsed if parsed >= 0 else default
 
 
 def _read_bool(value: str, default: bool) -> bool:

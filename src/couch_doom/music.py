@@ -441,7 +441,7 @@ class MidiRenderer:
             self._synth = synth
         return self._synth
 
-    def render(self, midi: bytes, cancel: threading.Event) -> tuple[bytes, float, float] | None:
+    def render(self, midi: bytes, cancel: threading.Event) -> tuple[array, float, float] | None:
         """Float32 stereo PCM plus its peak and RMS. The synth's float output isn't clipped, so the
         caller can normalize with channel volume (SDL scales before it clamps)."""
         lower_current_thread_priority()
@@ -465,28 +465,28 @@ class MidiRenderer:
             log.write("music: MIDI parse failed", f"tinysoundfont could not parse MIDI ({len(midi)} bytes):\n{traceback.format_exc()}")
             return None
 
-        out = bytearray()
-        chunk = RATE // 2
+        samples = array("f")
+        chunk = RATE // 2  # chunks stay under a couple of ms of work; yield after each so the UI keeps cadence
         tail = 0.0
         cut = True
-        while len(out) < MAX_SECONDS * RATE * 8:
+        limit = MAX_SECONDS * RATE * 8
+        while len(samples) * 4 < limit:
             if cancel.is_set():
                 return None
-            out += synth.generate(chunk)
+            samples.frombytes(synth.generate(chunk))
+            time.sleep(0.0002)  # a real yield: sleep(0) lets this thread grab the GIL straight back on Windows
             if seq.is_empty():
                 tail += chunk / RATE
                 if tail >= TAIL_SECONDS:
                     cut = False
                     break
-        samples = array("f", out)
         if cut:
             fade = min(len(samples), int(CUT_FADE_SECONDS * RATE) * 2)
             start = len(samples) - fade
             # One C-level pass instead of a quarter-million Python multiplies holding the GIL.
             samples[start:] = array("f", map(operator.mul, samples[start:], _fade_ramp(fade)))
-            out = samples.tobytes()
         peak, rms = _pcm_stats(samples)
-        return bytes(out), peak, rms
+        return samples, peak, rms
 
 
 # ---------- playback ----------
@@ -498,6 +498,53 @@ class Prepared:
     volume: float
     sig: str = ""  # identifies the track itself, so presets sharing one can keep it playing
     format: str = ""
+
+
+MIDI_TARGET_DB = -20.0  # matches typical mastered OGG/MP3 streams played at VOLUME (0.55)
+MIDI_LIMIT_KNEE = 0.80  # soft-limit only rare peaks above this so transients never crush track loudness
+MIDI_LIMIT_HEADROOM = 0.16  # tanh ceiling: 0.80 + 0.16 = 0.96 (< 1.0)
+
+
+def _normalize_pcm(pcm: bytes | array, rms: float, chunk_size: int = 16_384) -> tuple[bytes, float, float, float]:
+    """Normalize float32 stereo PCM directly to MIDI_TARGET_DB with a gentle soft-knee limiter on peaks.
+
+    Normalizing with channel volume alone crushed spiky tracks like Doom II's D_DM2TTL down to vol=0.32 while
+    leaving quiet sparse MIDIs clamped at vol=1.00 (>10 dB swing). Scaling in float with soft-limiting brings
+    every track into a tight, consistent range without clipping.
+    """
+    if rms <= 0.0:
+        return pcm, 1.0, 0.0, 0.0
+    target_rms = 10 ** (MIDI_TARGET_DB / 20)
+    gain = min(4.0, max(0.1, target_rms / rms))
+    if isinstance(pcm, array):
+        samples = pcm  # render already returns the float array: normalize in place, no copy
+    else:
+        samples = array("f")
+        samples.frombytes(pcm)
+    knee = MIDI_LIMIT_KNEE
+    head = MIDI_LIMIT_HEADROOM
+    out_peak = 0.0
+    squares = 0.0
+    count = len(samples)
+    for start in range(0, count, chunk_size):
+        end = min(count, start + chunk_size)
+        chunk = samples[start:end]
+        scaled = [x * gain for x in chunk]
+        hi = max(scaled)
+        lo = min(scaled)
+        if hi > knee or lo < -knee:
+            scaled = [
+                math.copysign(knee + head * math.tanh((abs(x) - knee) / head), x) if abs(x) > knee else x
+                for x in scaled
+            ]
+            hi = max(scaled)
+            lo = min(scaled)
+        out_peak = max(out_peak, hi, -lo)
+        samples[start:end] = array("f", scaled)
+        squares += _sum_squares(scaled, scaled)
+        time.sleep(0.0002)
+    out_rms = math.sqrt(squares / count) if count else 0.0
+    return samples.tobytes(), gain, out_peak, out_rms
 
 
 def midi_volume(peak: float, rms: float) -> float:
@@ -516,7 +563,7 @@ def _fade_ramp(length: int) -> array:
 _sum_squares = getattr(math, "sumprod", None) or (lambda a, b: sum(map(operator.mul, a, b)))  # sumprod: 3.12+
 
 
-def _pcm_stats(samples: array, chunk_size: int = 16_384) -> tuple[float, float]:
+def _pcm_stats(samples: array, chunk_size: int = 32_768) -> tuple[float, float]:
     """Measure float PCM in bounded chunks so MIDI analysis yields to the UI thread.
 
     Each chunk is measured by C loops (max, min, a sum of products): a Python loop over 2.6 million samples took a
@@ -528,7 +575,7 @@ def _pcm_stats(samples: array, chunk_size: int = 16_384) -> tuple[float, float]:
         chunk = samples[start : start + chunk_size]
         peak = max(peak, max(chunk), -min(chunk))
         squares += _sum_squares(chunk, chunk)
-        time.sleep(0)  # give foreground Python threads a chance to run
+        time.sleep(0.0002)  # give foreground Python threads a chance to run
     rms = math.sqrt(squares / count) if count else 0.0
     return peak, rms
 
@@ -623,9 +670,10 @@ def _prepare(
             if not cancel.is_set():
                 log.write("music: MIDI render failed", f"Track '{track.name}' produced no output after {elapsed:.2f}s")
             return None
-        pcm, peak, rms = result
-        vol = midi_volume(peak, rms)
-        log.write("music: MIDI rendered", f"Track '{track.name}': {len(track.midi_data or b'')} bytes MIDI -> {len(pcm)} bytes PCM in {elapsed:.2f}s (peak={peak:.3f}, rms={rms:.3f}, vol={vol:.2f})")
+        samples, peak, rms = result
+        pcm, gain, out_peak, out_rms = _normalize_pcm(samples, rms)
+        vol = 1.0 if out_rms > 0 else VOLUME
+        log.write("music: MIDI rendered", f"Track '{track.name}': {len(track.midi_data or b'')} bytes MIDI -> {len(pcm)} bytes PCM in {elapsed:.2f}s (raw peak={peak:.3f} rms={rms:.3f} -> gain={gain:.2f}, out peak={out_peak:.3f} rms={out_rms:.3f}, vol={vol:.2f})")
         return Prepared("pcm", pcm, vol, sig)
     if track.source is None:
         return None
@@ -727,8 +775,56 @@ class MusicPlayer:
         self.playing: str | None = None  # sig of the track currently audible (not fading out)
         self.streaming = False
         self.stream_path: Path | None = None
+        self.volume_scale = 1.0
+        self._playing_base_volume = 1.0
+        self._volume_fade: tuple[float, float, float, float] | None = None  # (from, to, started, duration)
         self._prune_needed = False
         self.prune_job: Future | None = None
+
+    def set_volume_scale(self, scale: float, fade_ms: int = 0) -> None:
+        """Scale music playback volume (e.g. softer ambient music during idle attract mode).
+
+        When fade_ms > 0, volume ramps smoothly (used for attract mode transitions).
+        """
+        clamped = max(0.0, min(1.0, float(scale)))
+        if fade_ms > 0:
+            if self._volume_fade is not None and abs(self._volume_fade[1] - clamped) < 0.005:
+                return  # already fading toward this target
+            if abs(clamped - self.volume_scale) < 0.005 and self._volume_fade is None:
+                return
+            if abs(clamped - self.volume_scale) < 0.005:
+                self._volume_fade = None
+                self._apply_volume_scale(clamped)
+                return
+            self._volume_fade = (self.volume_scale, clamped, time.monotonic(), max(0.05, fade_ms / 1000.0))
+            return
+        if abs(clamped - self.volume_scale) < 0.005 and self._volume_fade is None:
+            return
+        self._volume_fade = None
+        self._apply_volume_scale(clamped)
+
+    def _apply_volume_scale(self, scale: float) -> None:
+        self.volume_scale = max(0.0, min(1.0, float(scale)))
+        target = self._playing_base_volume * self.volume_scale
+        try:
+            if self.streaming and pygame.mixer.music.get_busy():
+                pygame.mixer.music.set_volume(target)
+            elif self.sounds[self.active] is not None and self.channels[self.active].get_busy():
+                self.sounds[self.active].set_volume(target)
+        except Exception:
+            pass
+
+    def _update_volume_fade(self) -> None:
+        fade = getattr(self, "_volume_fade", None)
+        if fade is None:
+            return
+        src, dst, started, duration = fade
+        p = min(1.0, max(0.0, (time.monotonic() - started) / max(0.001, duration)))
+        # Smoothstep for a less abrupt start/end.
+        eased = p * p * (3.0 - 2.0 * p)
+        self._apply_volume_scale(src + (dst - src) * eased)
+        if p >= 1.0:
+            self._volume_fade = None
 
     def request(
         self, key: object, iwad: Path | None = None, files: list[Path] | None = None,
@@ -889,6 +985,7 @@ class MusicPlayer:
 
     def update(self) -> None:
         self._update_peek()
+        self._update_volume_fade()
         if self.prune_job and self.prune_job.done():
             self.prune_job = None
         if self.job and self.job[2].done():
@@ -930,17 +1027,19 @@ class MusicPlayer:
                     self.stream_path = prepared.data
                 else:
                     pygame.mixer.music.load(io.BytesIO(prepared.data), prepared.format)
-                pygame.mixer.music.set_volume(prepared.volume)
+                pygame.mixer.music.set_volume(prepared.volume * self.volume_scale)
                 pygame.mixer.music.play(fade_ms=FADE_IN_MS)
                 self.streaming = True
-                log.write("music: playback started", f"stream, volume={prepared.volume:.2f}")
+                self._playing_base_volume = prepared.volume
+                log.write("music: playback started", f"stream, volume={prepared.volume * self.volume_scale:.2f}")
             else:
                 self.active ^= 1
                 snd = pygame.mixer.Sound(buffer=prepared.data)
-                snd.set_volume(prepared.volume)
+                snd.set_volume(prepared.volume * self.volume_scale)
                 self.sounds[self.active] = snd
                 self.channels[self.active].play(snd, fade_ms=FADE_IN_MS)
-                log.write("music: playback started", f"pcm on channel {self.active}, volume={prepared.volume:.2f}")
+                self._playing_base_volume = prepared.volume
+                log.write("music: playback started", f"pcm on channel {self.active}, volume={prepared.volume * self.volume_scale:.2f}")
             self.playing = prepared.sig
         except Exception:
             import traceback

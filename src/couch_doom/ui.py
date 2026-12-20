@@ -7,6 +7,7 @@ import gc
 import io
 import math
 import os
+import random
 import sys
 import threading
 import time
@@ -79,6 +80,28 @@ HIDDEN_FPS = 10
 # 30 presents a second look the same. A laptop or a Steam Deck parked on the list stops working its GPU for nothing.
 IDLE_FPS = 30
 IDLE_AFTER_SECONDS = 1.5
+ATTRACT_AFTER_SECONDS = 120.0
+ATTRACT_FADE_SECONDS = 1.0
+ATTRACT_SLIDE_SECONDS = 8.0
+ATTRACT_CROSSFADE_SECONDS = 1.2
+ATTRACT_PREFETCH_DELAY = 0.4  # wait until the crossfade is over before the next slide's heavy work starts
+ATTRACT_DIM = 0.72  # gentle TV / OLED darkening over full-bleed art
+ATTRACT_PAN_FRACTION = 0.08  # pan travel as a fraction of min(screen w, h); same speed on every image
+ATTRACT_MUSIC_MODES = ("slide", "keep", "off")
+ATTRACT_MUSIC_VOLUME = 0.40  # softer/ambient while the idle showcase cycles normalized tracks
+# (zoom_start, zoom_end, pan_x_start, pan_x_end, pan_y_start, pan_y_end), pan in [-1, 1] of overscan margin
+# Constant zoom (no scale change) avoids nearest-neighbor shimmer/crawl; motion comes from panning.
+# 1.0 = cover-fit (no zoom-in). Pan only moves when the cover crop leaves margin (depends on aspect).
+ATTRACT_MOTIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
+    (1.0, 1.0, -0.55, 0.55, 0.0, 0.0),    # pan left -> right
+    (1.0, 1.0, 0.55, -0.55, 0.0, 0.0),    # pan right -> left
+    (1.0, 1.0, 0.0, 0.0, -0.45, 0.45),    # tilt top -> bottom
+    (1.0, 1.0, 0.0, 0.0, 0.45, -0.45),    # tilt bottom -> top
+    (1.0, 1.0, -0.40, 0.40, 0.35, -0.35), # diagonal
+    (1.0, 1.0, 0.40, -0.40, -0.35, 0.35), # diagonal other way
+    (1.0, 1.0, -0.30, 0.30, -0.20, 0.20), # gentle diagonal
+    (1.0, 1.0, 0.20, -0.30, 0.15, -0.15), # gentle drift
+)
 LOADING_FPS = 30  # the loading screen only ticks its dots; the engine starting up behind it gets the time instead
 VSYNC_MARGIN = 0.002  # wake this long before the vblank; Windows' sleep overshoots by up to ~1 ms
 WINDOWED_SIZE = (1440, 810)  # first window, until the player drags or snaps one
@@ -89,6 +112,33 @@ WINDOW_EVENTS = {
     pygame.QUIT, pygame.WINDOWCLOSE, pygame.WINDOWMINIMIZED, pygame.WINDOWHIDDEN, pygame.WINDOWRESTORED,
     pygame.WINDOWSHOWN, pygame.WINDOWEXPOSED, pygame.WINDOWDISPLAYCHANGED, pygame.WINDOWMOVED,
     pygame.RENDER_DEVICE_RESET, pygame.WINDOWRESIZED, pygame.WINDOWSIZECHANGED,
+}
+ATTRACT_IGNORE_EVENTS = {
+    *WINDOW_EVENTS,
+    pygame.MOUSEMOTION,
+    pygame.KEYUP,
+    pygame.MOUSEBUTTONUP,
+    pygame.CONTROLLERBUTTONUP,
+    pygame.JOYBUTTONUP,
+    pygame.TEXTINPUT,
+    pygame.TEXTEDITING,
+    *(getattr(pygame, n) for n in (
+        "WINDOWFOCUSGAINED", "WINDOWFOCUSLOST", "WINDOWENTER", "WINDOWLEAVE", "WINDOWTAKEFOCUS",
+        "ACTIVEEVENT", "VIDEOEXPOSE", "VIDEORESIZE", "AUDIODEVICEADDED", "AUDIODEVICEREMOVED",
+        "CONTROLLERDEVICEADDED", "CONTROLLERDEVICEREMOVED", "CONTROLLERDEVICEREMAPPED",
+        "JOYDEVICEADDED", "JOYDEVICEREMOVED", "DROPFILE",
+    ) if hasattr(pygame, n)),
+}
+FOCUS_GAINED_EVENTS = {
+    t for t in (getattr(pygame, n) for n in ("WINDOWFOCUSGAINED", "WINDOWTAKEFOCUS")) if t is not None
+}
+FOCUS_LOST_EVENTS = {
+    t for t in (getattr(pygame, n) for n in ("WINDOWFOCUSLOST",)) if t is not None
+}
+ATTRACT_MODIFIER_KEYS = {
+    pygame.K_LALT, pygame.K_RALT, pygame.K_LCTRL, pygame.K_RCTRL,
+    pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LGUI, pygame.K_RGUI,
+    pygame.K_CAPSLOCK, pygame.K_NUMLOCK, pygame.K_SCROLLLOCK, pygame.K_MODE,
 }
 ART_FADE_SECONDS = 0.15
 ART_CACHE_SIZE = 24
@@ -161,6 +211,16 @@ class Row:
 
 def _header_key(row: Row) -> str:
     return row.group_id or row.text
+
+
+@dataclass
+class _AttractSlide:
+    idx: int
+    kind: str  # "art"
+    surf: pygame.Surface
+    caption_surf: pygame.Surface | None
+    born: float
+    motion: tuple[float, float, float, float, float, float]
 
 
 @dataclass
@@ -271,7 +331,7 @@ def use_gpu() -> bool:
     return True
 
 
-def idle_fps() -> int:
+def idle_fps(default: int = IDLE_FPS) -> int:
     """Present rate once the screen has settled. COUCHDOOM_IDLE_FPS overrides it; 0 keeps every vblank."""
     raw = os.environ.get("COUCHDOOM_IDLE_FPS", "").strip()
     if raw:
@@ -279,7 +339,27 @@ def idle_fps() -> int:
             return max(0, int(raw))
         except ValueError:
             pass
-    return IDLE_FPS
+    return max(0, int(default))
+
+
+def attract_seconds(default: float = ATTRACT_AFTER_SECONDS) -> float:
+    """Seconds of no input on the list before the idle showcase starts; 0 turns it off."""
+    raw = os.environ.get("COUCHDOOM_ATTRACT_SECONDS", "").strip()
+    if raw:
+        try:
+            return max(0.0, float(raw))
+        except ValueError:
+            pass
+    return max(0.0, float(default))
+
+
+def attract_music(default: str = "slide") -> str:
+    """Music mode during idle attract: 'slide' (default), 'keep', or 'off'. COUCHDOOM_ATTRACT_MUSIC overrides."""
+    raw = os.environ.get("COUCHDOOM_ATTRACT_MUSIC", "").strip().lower()
+    if raw in ATTRACT_MUSIC_MODES:
+        return raw
+    norm = (default or "").strip().lower() if isinstance(default, str) else ""
+    return norm if norm in ATTRACT_MUSIC_MODES else "slide"
 
 
 def _wakes(event) -> bool:
@@ -291,9 +371,42 @@ def _wakes(event) -> bool:
     return True
 
 
-def show_fps() -> bool:
-    """Dev overlay. A release stays clean unless the process was started with COUCHDOOM_SHOW_FPS=1."""
-    return os.environ.get("COUCHDOOM_SHOW_FPS") == "1"
+def _attract_wakes(event) -> bool:
+    """Whether an event should exit idle attract mode.
+
+    Mouse motion, window focus changes, Alt+Tab, modifier keys, and releases are ignored so brushing
+    the desk or alt-tabbing back into CouchDoom leaves the showcase running.
+    """
+    if event.type in ATTRACT_IGNORE_EVENTS:
+        return False
+    if event.type == pygame.KEYDOWN:
+        if event.key in ATTRACT_MODIFIER_KEYS:
+            return False
+        if event.key == pygame.K_TAB and (getattr(event, "mod", 0) & pygame.KMOD_ALT):
+            return False
+        return True
+    if event.type == pygame.CONTROLLERAXISMOTION:
+        return abs(event.value) / 32767 >= gamepad.ANALOG_DEADZONE
+    if event.type == pygame.JOYAXISMOTION:
+        return abs(event.value) >= gamepad.ANALOG_DEADZONE
+    return True
+
+
+def show_fps(default: bool = False) -> bool:
+    """Dev overlay. COUCHDOOM_SHOW_FPS=1/0 overrides state.show_fps."""
+    raw = os.environ.get("COUCHDOOM_SHOW_FPS", "").strip().lower()
+    if raw:
+        return raw in ("1", "true", "yes", "on")
+    return bool(default)
+
+
+def _effective_use_gpu(setting: str = "auto") -> bool:
+    """COUCHDOOM_RENDERER overrides state.renderer; keep 0-arg use_gpu() compatible with tests."""
+    if os.environ.get("COUCHDOOM_RENDERER", "").strip():
+        return use_gpu()
+    if setting in ("gpu", "software"):
+        return setting == "gpu"
+    return use_gpu()
 
 
 def _mb(size: int) -> str:
@@ -461,7 +574,7 @@ def _load_extras(preset: Preset) -> tuple[Art | None, Readme | None, Endoom | No
         key = None
     art, readme, logo = _card(preset, iwad, shown, files)
     try:
-        endoom = find_endoom(files)
+        endoom = find_endoom(files, iwad)
     except Exception:
         endoom = None
     try:
@@ -596,6 +709,18 @@ def _release_keyboard() -> None:
         sdl.SDL_ResetKeyboard()
     except (AttributeError, OSError, TypeError, ValueError):
         pass
+
+
+def _foreground_is(handle: int | None) -> bool | None:
+    """Windows: whether `handle` is the foreground window; None when unknown or not on Windows."""
+    if sys.platform != "win32" or not handle:
+        return None
+    try:
+        user32 = ctypes.windll.user32
+        user32.GetForegroundWindow.restype = ctypes.c_void_p
+        return int(user32.GetForegroundWindow() or 0) == int(handle)
+    except (AttributeError, OSError, ValueError, TypeError):
+        return None
 
 
 def _force_foreground(handle: int | None = None) -> None:
@@ -825,7 +950,8 @@ class App:
         self.browser_scroll = 0
         # A newer release, shown once as a notice: {"version", "current", "notes": [str], "url"}.
         self.update: dict | None = None
-        self.update_offer: dict | None = None  # a release the player asked not to be reminded about; Help can still install it
+        self.update_offer: dict | None = None  # latest available release; kept visible in Help even after Later/Open/Skip
+        self._update_pending_prompt: dict | None = None
         self.update_sel = 1
         self.update_opened = 0.0
         self.update_choice: str | None = None
@@ -840,6 +966,8 @@ class App:
         # After an update, the notes for every release since the last one that ran: {"version", "previous", "sections"}.
         self.whats_new = whats_new.pending(state.seen_version, state.returning, __version__)
         self.whats_new_opened = 0.0
+        self.whats_new_scroll = 0.0
+        self.whats_new_view = 0.0
         if state.seen_version != __version__:
             state.set_seen_version(__version__)
         self.force_update = force_update
@@ -903,8 +1031,23 @@ class App:
         self._fps_hz = 0
         self._presented_at = 0.0
         self._frame_period = 0.0  # learned vblank spacing; 0 until present() has shown what this window actually does
-        self._idle_fps = idle_fps()
+        self._idle_fps = idle_fps(getattr(self.state, "idle_fps", IDLE_FPS))
         self._last_activity = time.monotonic()  # last input, or anything else that starts motion on screen
+        self._attract_after = attract_seconds(getattr(self.state, "attract_seconds", ATTRACT_AFTER_SECONDS))
+        self._attract_music_mode = attract_music(getattr(self.state, "attract_music", "slide"))
+        self._attract_active = False
+        self._attract_started = 0.0
+        self._attract_fade_out: float | None = None
+        self._attract_deck: list[int] = []
+        self._attract_ineligible: set[int] = set()
+        self._attract_last_idx: int | None = None
+        self._attract_last_motion: int = -1
+        self._attract_prev: _AttractSlide | None = None
+        self._attract_curr: _AttractSlide | None = None
+        self._attract_next_ready: tuple[int, pygame.Surface, pygame.Surface | None] | None = None
+        self._attract_art_job: tuple[int, Future] | None = None
+        self._attract_cache: OrderedDict[int, tuple[pygame.Surface | None, pygame.Surface | None]] = OrderedDict()
+        self._focused = True  # updated from window focus events; used to ignore clicks outside the app
         self._carried: list = []  # events gathered while sleeping in an idle frame, handled at the next one
         self.row_offset: dict[tuple[str, int], float] = {}
 
@@ -994,8 +1137,19 @@ class App:
             job.cancel()
         for job in self.logo_render_jobs.values():
             job.cancel()
-        for cache in (self.art_jobs, self.art_render_jobs, self.logo_render_jobs, self.art_cache, self.readmes, self.endooms, self.logos, self.themes, self.row_offset):
+        for cache in (self.art_jobs, self.art_render_jobs, self.logo_render_jobs, self.art_cache, self.readmes, self.endooms, self.logos, self.themes, self.row_offset, self._attract_cache):
             cache.clear()
+        self._attract_active = False
+        self._attract_fade_out = None
+        self._attract_deck.clear()
+        self._attract_ineligible.clear()
+        self._attract_last_idx = None
+        self._attract_prev = None
+        self._attract_curr = None
+        self._attract_next_ready = None
+        if self._attract_art_job is not None:
+            self._attract_art_job[1].cancel()
+            self._attract_art_job = None
         self.art_layers.clear()
         self.opts, self.problem = opts, None
         self.commands = build_commands(opts)
@@ -1076,16 +1230,19 @@ class App:
         if self.blocked or now < self.ignore_until:
             return
         self.whats_new_opened = now
+        self.whats_new_scroll = self.whats_new_view = 0.0
         self.mode = "whatsnew"
         self._sound("open")
 
     def _close_whats_new(self) -> None:
         self.whats_new = None
+        self.whats_new_scroll = self.whats_new_view = 0.0
         self._close_overlay()
 
     # ---------- update notice ----------
 
     def _open_update(self, info: dict) -> None:
+        self._update_pending_prompt = None
         self.update = info
         packaged = bool(getattr(sys, "frozen", False))
         choices = update_choices(info, packaged)
@@ -1213,25 +1370,28 @@ class App:
                     self.update_error = str(exc)
                     self._sound("error")
         job = self.update_job
-        if job is None or not job.done() or now - self.update_started < UPDATE_DELAY_SECONDS:
-            return
-        try:
-            info = job.result()
-        except Exception:
-            info = None
-        # A skipped release can be stored while Help is open. A startup notice waits for the list.
-        quiet = bool(info) and not info.get("remind", True) and not self.force_update
-        if not quiet and (self.mode != "list" or now < self.ignore_until):
-            return
-        self.update_job = None
-        self._accept_update(info)
+        if job is not None and job.done():
+            self.update_job = None
+            try:
+                info = job.result()
+            except Exception:
+                info = None
+            if info:
+                self.update_offer = info
+                if info.get("remind", True) or self.force_update:
+                    self._update_pending_prompt = info
+        pending = getattr(self, "_update_pending_prompt", None)
+        if pending is not None and now - self.update_started >= UPDATE_DELAY_SECONDS:
+            if self.mode == "list" and now >= self.ignore_until:
+                self._update_pending_prompt = None
+                self._open_update(pending)
 
     def _accept_update(self, info: dict | None) -> None:
-        if info and (info.get("remind", True) or self.force_update):
-            self.update_offer = None
+        if not info:
+            return
+        self.update_offer = info
+        if info.get("remind", True) or self.force_update:
             self._open_update(info)
-        elif info:
-            self.update_offer = info
 
     def _report_update_result(self) -> None:
         result = self_update.take_result(config.STATE_DIR / self_update.RESULT_FILE)
@@ -1395,14 +1555,54 @@ class App:
             return self.sfx.play(name)
         return False
 
+    def _set_music_volume_scale(self, scale: float, fade_ms: int = 0) -> None:
+        setter = getattr(getattr(self, "music", None), "set_volume_scale", None)
+        if setter is None:
+            return
+        try:
+            setter(scale, fade_ms=fade_ms)
+        except TypeError:
+            setter(scale)
+
     def _update_music(self, now: float) -> None:
         if not self.music:
             return
         self.music.update()
+        if not self.state.music:
+            self._set_music_volume_scale(1.0)
+            self.music.request(None)
+            return
+        if getattr(self, "_attract_active", False):
+            mode = getattr(self, "_attract_music_mode", "slide")
+            if mode == "off":
+                self._set_music_volume_scale(1.0)
+                self.music.request(None)
+                return
+            if mode == "slide":
+                # Fade down after normalization so tracks stay level but quieter in attract mode.
+                self._set_music_volume_scale(ATTRACT_MUSIC_VOLUME, fade_ms=1200)
+                curr = getattr(self, "_attract_curr", None)
+                if curr is not None and 0 <= curr.idx < len(self.opts.presets):
+                    p = self.opts.presets[curr.idx]
+                    self.music.request(("attract", curr.idx), soundfont=self._music_font(p), preset=p)
+                    # Render the next slide's track during this slide, not on the transition frame.
+                    if now - curr.born >= ATTRACT_CROSSFADE_SECONDS + ATTRACT_PREFETCH_DELAY:
+                        nxt = getattr(self, "_attract_next_ready", None)
+                        warm = getattr(self.music, "warm", None)
+                        if nxt is not None and warm is not None:
+                            nidx = nxt[0]
+                            if 0 <= nidx < len(self.opts.presets) and nidx != curr.idx:
+                                pn = self.opts.presets[nidx]
+                                warm(("attract", nidx), soundfont=self._music_font(pn), preset=pn)
+                return
+            # "keep": leave whatever was playing before attract mode started untouched.
+            self._set_music_volume_scale(1.0)
+            return
+        self._set_music_volume_scale(1.0, fade_ms=800)
         moved = self.current != self._music_sel
         if moved:
             self._music_sel, self._music_since = self.current, now
-        if not self.state.music or not self.rows or self._category_selected():
+        if not self.rows or self._category_selected():
             self.music.request(None)
         elif self.music.want == self.current:
             # Playing, loading, or finished; title tracks play once, like on the engine's title screen.
@@ -1521,7 +1721,7 @@ class App:
             self._arm_window_resize()
             if self.windowed:
                 _macos_apply_windowed_style(self.window)  # creation can still omit the resize bit on Tahoe
-            self.screen = self._window_target(self.window)
+            self.screen = self._pick_window_target(self.window)
             self.dpi = self.screen.get_width() / self.window.size[0]
             _set_window_icon(self.window)  # Window() just installed pygame's Dock icon
         else:
@@ -1532,7 +1732,7 @@ class App:
                                         resizable=self.windowed,
                                         position=pygame.WINDOWPOS_UNDEFINED if self.windowed else (0, 0))
             self._arm_window_resize()
-            self.screen = self._window_target(self.window)
+            self.screen = self._pick_window_target(self.window)
             self.dpi = self.screen.get_width() / self.window.size[0]
             _set_window_icon(self.window)  # the taskbar shows pygame's logo otherwise
         self.refresh_hz = display_refresh_rate()  # per window: get_current_refresh_rate needs the window to exist
@@ -1727,10 +1927,16 @@ class App:
         if save is not None:
             save(self.windowed)
 
+    def _pick_window_target(self, window: pygame.Window) -> canvas.Canvas | pygame.Surface:
+        renderer = getattr(getattr(self, "state", None), "renderer", "auto")
+        if renderer in ("gpu", "software") and self._window_target == App._window_target:
+            return self._window_target(window, renderer)
+        return self._window_target(window)
+
     @staticmethod
-    def _window_target(window: pygame.Window) -> canvas.Canvas | pygame.Surface:
+    def _window_target(window: pygame.Window, renderer: str = "auto") -> canvas.Canvas | pygame.Surface:
         """The GPU canvas when the system has one, else the window's own software surface."""
-        if use_gpu():
+        if _effective_use_gpu(renderer):
             try:
                 target = canvas.Canvas(window)
             except canvas.ERRORS as exc:
@@ -1774,6 +1980,7 @@ class App:
             pygame.display.init()
             pygame.display.set_caption("CouchDoom")
             self._open_window()
+            self._forget_keys_lost_with_the_window()
             self.hidden = False
         else:
             return False
@@ -1786,6 +1993,9 @@ class App:
 
     def _sleep_until_vblank(self) -> bool:
         """Release the GIL until just before the next vblank. False when this frame is already late."""
+        if getattr(self, "_attract_active", False) or getattr(self, "_attract_fade_out", None) is not None:
+            time.sleep(0.001)  # brief GIL release; let present() pace to the real vblank (no cadence guessing)
+            return False
         if not self._presented_at:
             return False
         delay = self._presented_at + self._vblank_period() - VSYNC_MARGIN - time.perf_counter()
@@ -1797,14 +2007,17 @@ class App:
     def _learn_vblank(self, slept: bool, blocked: float) -> None:
         """Steer the wait so present() blocks for about `VSYNC_MARGIN` and no longer.
 
-        A long block means we woke early, which is what a too-fast guess does on a 60 Hz panel. Waking late
-        because a frame hitched must not stretch the period, or the next frames sleep through a vblank.
+        A small long block means we woke early, which is what a too-fast guess does on a 60 Hz panel. A large
+        one is a compositor/GPU hitch, not vblank spacing: stretching the period for it would make the next
+        dozen frames sleep through vblanks. Keep the learned spacing near the reported refresh rate.
         """
         if not slept:
             return
         period = self._vblank_period()
         if blocked < 0.0005:
             period -= VSYNC_MARGIN
+        elif blocked > 0.020:
+            return  # a compositor/GPU hitch, not the panel's vblank spacing: don't stretch the cadence
         else:
             period += 0.5 * (blocked - VSYNC_MARGIN)
         self._frame_period = min(1 / 24, max(1 / 360, period))
@@ -1861,6 +2074,15 @@ class App:
         self._theme_bgs.clear()
         self._theme_bars.clear()
         self._theme_layers.clear()
+        self._attract_cache.clear()
+        self._attract_scrim = None
+        self._attract_scrim_full = None
+        self._attract_prev = None
+        self._attract_curr = None
+        self._attract_next_ready = None
+        if self._attract_art_job is not None:
+            self._attract_art_job[1].cancel()
+            self._attract_art_job = None
         self.theme_from = None
         self._masks = self._make_masks()
         self.bar_surface = self._bar_for(self.theme)
@@ -2721,6 +2943,436 @@ class App:
         if self._category_selected() and self.rows:
             self._draw_category_mural(self.rows[self._sel_row()])
 
+    def _attract_eligible(self, *, allow_hidden: bool = False) -> bool:
+        if getattr(self, "_attract_after", 0) <= 0:
+            return False
+        if (self.hidden and not allow_hidden) or self.blocked or self.quit_at is not None or self.mode != "list":
+            return False
+        if not self.opts or not self.opts.presets:
+            return False
+        if self.drag is not None:
+            return False
+        if getattr(self.input, "_held", None) or getattr(self.input, "left_y", 0) or getattr(self.input, "right_y", 0):
+            return False
+        return True
+
+    def _attract_refill_deck(self) -> None:
+        total = len(self.opts.presets) if self.opts and self.opts.presets else 0
+        candidates = [i for i in range(total) if i not in self._attract_ineligible]
+        if not candidates:
+            self._attract_deck = []
+            return
+        random.shuffle(candidates)
+        last = getattr(self, "_attract_last_idx", None)
+        avoid = set()
+        if last is not None:
+            avoid.add(last)
+        if 0 <= self.current < total:
+            avoid.add(self.current)  # the selected preset can appear later, but never as the first slide
+        if len(candidates) > 1 and candidates[0] in avoid:
+            choices = [j for j in range(1, len(candidates)) if candidates[j] not in avoid] or list(range(1, len(candidates)))
+            swap = random.choice(choices)
+            candidates[0], candidates[swap] = candidates[swap], candidates[0]
+        self._attract_deck = candidates
+
+    def _attract_pop_next(self) -> int | None:
+        if not self._attract_deck:
+            self._attract_refill_deck()
+        while self._attract_deck:
+            idx = self._attract_deck.pop(0)
+            if idx not in self._attract_ineligible and 0 <= idx < len(self.opts.presets):
+                return idx
+        return None
+
+    def _pick_attract_motion(self, kind: str, *, can_pan_x: bool = True, can_pan_y: bool = True) -> tuple[float, float, float, float, float, float]:
+        raw: list[tuple[int, float, float, float, float]] = []
+        for i, motion in enumerate(ATTRACT_MOTIONS):
+            z0, z1, px0, px1, py0, py1 = motion
+            dx, dy = px1 - px0, py1 - py0
+            if not can_pan_x:
+                dx = 0.0
+            if not can_pan_y:
+                dy = 0.0
+            if max(abs(dx), abs(dy)) <= 1e-6:
+                continue
+            raw.append((i, z0, z1, dx, dy))
+        # Where both axes have room, prefer diagonal movement; where only one does, use that axis.
+        diagonals = [r for r in raw if abs(r[3]) > 1e-6 and abs(r[4]) > 1e-6]
+        if can_pan_x and can_pan_y and diagonals:
+            raw = diagonals
+        candidates: list[tuple[int, tuple[float, float, float, float, float, float]]] = []
+        seen: set[tuple[float, float]] = set()
+        for i, z0, z1, dx, dy in raw:
+            scale = max(abs(dx), abs(dy))
+            dx, dy = dx / scale, dy / scale  # same pixels/second along every active axis
+            key = (round(dx, 3), round(dy, 3))
+            if key in seen:
+                continue
+            seen.add(key)
+            candidates.append((i, (z0, z1, -dx / 2, dx / 2, -dy / 2, dy / 2)))
+        if not candidates:
+            candidates = [(0, (1.0, 1.0, 0.0, 0.0, 0.0, 0.0))]
+        last = getattr(self, "_attract_last_motion", -1)
+        pool = [(i, m) for i, m in candidates if i != last] or candidates
+        pick_i, motion = random.choice(pool)
+        self._attract_last_motion = pick_i
+        return motion
+
+    def _enter_attract(self, now: float) -> None:
+        self._attract_refill_deck()
+        if not self._attract_deck:
+            return
+        self._attract_active = True
+        self._attract_started = now
+        self._attract_fade_out = None
+        self._attract_prev = None
+        self._attract_curr = None
+        self._attract_next_ready = None
+        mode = getattr(self, "_attract_music_mode", "slide")
+        if mode == "slide":
+            self._set_music_volume_scale(ATTRACT_MUSIC_VOLUME, fade_ms=1200)
+        self._attract_prefetch_next(now)
+
+    def _exit_attract(self, now: float, reason: str = "") -> None:
+        if not self._attract_active:
+            return
+        if reason:
+            log.write("attract: exit", reason)
+        self._attract_active = False
+        self._attract_fade_out = now
+        self._attract_next_ready = None
+        if self._attract_art_job is not None:
+            self._attract_art_job[1].cancel()
+            self._attract_art_job = None
+
+    def _attract_click_blocked(self, event) -> bool:
+        """Clicks outside the app (taskbar, another window) must not wake attract mode; clicks on it do."""
+        if event.type != pygame.MOUSEBUTTONDOWN:
+            return False
+        if not getattr(self, "_focused", True):
+            return True
+        window = getattr(self, "window", None)
+        foreground = _foreground_is(getattr(window, "handle", None) if window is not None else None)
+        if foreground is False:
+            return True
+        if foreground is None:
+            try:
+                if not pygame.key.get_focused():
+                    return True
+            except pygame.error:
+                pass
+        pos = getattr(event, "pos", None)
+        if isinstance(pos, (tuple, list)) and len(pos) >= 2:
+            if not (0 <= pos[0] < self.w and 0 <= pos[1] < self.h):
+                return True
+        return False
+
+    def _attract_render(self, idx: int) -> tuple[pygame.Surface | None, pygame.Surface | None]:
+        lower_current_thread_priority()
+        preset = self.opts.presets[idx]
+        iwad, files = presented_files(preset)
+        art = logo = None
+        try:
+            from . import asset_cache
+            key = asset_cache.key_for(preset, iwad, load_order(preset))
+            assets = asset_cache.get(key)
+            if assets is not None:
+                art, logo = assets.art, assets.logo
+        except Exception:
+            pass
+        time.sleep(0.001)
+        if art is None or art.fallback:
+            return None, None
+        art_surf = None
+        decoded = self._art_image(art)
+        time.sleep(0.001)  # yield the GIL between pixel work so the attract animation stays on cadence
+        if decoded is not None:
+            img, aspect = decoded
+            w, h = img.get_size()
+            # Cover-fit by default (no zoom-in).
+            base_scale = max(self.w / max(1, w), self.h / max(1, h * aspect))
+            mult = None
+            if base_scale > 1.0:
+                mult = max(1, int(math.ceil(base_scale)))
+                # Cap by pixel budget (~12M px) so widescreen 200px-tall Doom art still gets enough height.
+                src_area = max(1, w) * max(1, int(math.ceil(h * aspect)))
+                max_by_area = max(1, int((12_000_000 / src_area) ** 0.5))
+                mult = max(1, min(mult, max_by_area))
+                cover_w, cover_h = max(1, w * mult), max(1, int(math.ceil(h * aspect * mult)))
+                if cover_w < self.w or cover_h < self.h:
+                    # Capped: scale up to exact cover with nearest (still crisp, not bilinear).
+                    scale = max(self.w / max(1, w), self.h / max(1, h * aspect))
+                    cover_w, cover_h = max(1, math.ceil(w * scale)), max(1, math.ceil(h * aspect * scale))
+                    mult = None
+            else:
+                # Source already large enough: downscale (nearest) to the cover size. Keeping its full
+                # resolution would make the 1:1 crop show only the centre (a 4K source would look 2x zoomed).
+                cover_w = max(1, int(math.ceil(w * base_scale)))
+                cover_h = max(1, int(math.ceil(h * aspect * base_scale)))
+            # If neither axis has enough margin for the fixed pan travel (ATTRACT_PAN_FRACTION), zoom
+            # minimally so the cheaper axis gets exactly that room. Images with a roomy axis (e.g. 4:3
+            # art's vertical overscan, or wider art's horizontal overscan) need no extra zoom.
+            min_pan = math.ceil(min(self.w, self.h) * ATTRACT_PAN_FRACTION) + 1
+            if cover_w - self.w < min_pan and cover_h - self.h < min_pan:
+                zoom = min((self.w + min_pan) / max(1, cover_w), (self.h + min_pan) / max(1, cover_h))
+                cover_w = max(1, int(math.ceil(cover_w * zoom)))
+                cover_h = max(1, int(math.ceil(cover_h * zoom)))
+            exact_up = (mult is not None and cover_w == w * mult
+                        and abs(cover_h - h * aspect * mult) < 1e-6)
+            if exact_up:
+                # Scale in small source-row strips with GIL yields: an integer nearest upscale otherwise
+                # holds the GIL for a whole frame's worth mid-slide and makes the pan hitch.
+                time.sleep(0.001)
+                art_surf = pygame.Surface((cover_w, cover_h), 0, 32)  # skip convert(): it copies 10+ MB under the GIL
+                step = 10 if abs(aspect - 1.0) > 0.01 else 16  # keep strip dest height integral
+                prev_dy = 0
+                for y in range(0, h, step):
+                    sy = min(h, y + step)
+                    dy = cover_h if sy == h else int(round(sy * aspect * mult))
+                    strip = img.subsurface(pygame.Rect(0, y, w, sy - y))
+                    piece = pygame.transform.scale(strip, (cover_w, max(1, dy - prev_dy)))
+                    art_surf.blit(piece, (0, prev_dy))
+                    prev_dy = dy
+                    time.sleep(0.001)
+            else:
+                if cover_w == w and cover_h == h and abs(aspect - 1.0) <= 0.01:
+                    scaled = img
+                else:
+                    scaled = pygame.transform.scale(img, (cover_w, cover_h))
+                time.sleep(0.001)
+                art_surf = pygame.Surface((cover_w, cover_h), 0, 32)
+                art_surf.blit(scaled, (0, 0))
+                time.sleep(0.001)
+        if art_surf is None:
+            return None, None
+        logo_surf = self._logo_surface(logo) if logo is not None else None
+        return art_surf, logo_surf
+
+    def _build_attract_caption(self, idx: int, logo_surf: pygame.Surface | None) -> pygame.Surface | None:
+        if logo_surf is not None:
+            lw, lh = logo_surf.get_size()
+            scale = min(1.0, (self.w * 0.42) / max(1, lw), (self.h * 0.16) / max(1, lh))
+            if scale < 1.0:
+                return pygame.transform.smoothscale(logo_surf, (max(1, round(lw * scale)), max(1, round(lh * scale))))
+            return logo_surf
+        if 0 <= idx < len(self.opts.presets):
+            return self._shadowed(self.opts.presets[idx].name, self._font(52, bold=True), TEXT)
+        return None
+
+    def _promote_attract_slide(self, payload: tuple[int, pygame.Surface, pygame.Surface | None], now: float) -> None:
+        idx, surf, caption_surf = payload
+        min_margin = math.ceil(min(self.w, self.h) * ATTRACT_PAN_FRACTION) + 1
+        can_pan_x = surf.get_width() - self.w >= min_margin
+        can_pan_y = surf.get_height() - self.h >= min_margin
+        motion = self._pick_attract_motion("art", can_pan_x=can_pan_x, can_pan_y=can_pan_y)
+        if self._attract_curr is not None:
+            self._attract_prev = self._attract_curr
+        self._attract_curr = _AttractSlide(idx=idx, kind="art", surf=surf, caption_surf=caption_surf, born=now,
+                                           motion=motion)
+        self._attract_last_idx = idx
+
+    def _queue_attract_next(self, idx: int, art_surf: pygame.Surface, logo_surf: pygame.Surface | None) -> None:
+        """Prepare the next slide away from the crossfade: build its caption and upload its GPU textures once."""
+        caption = self._build_attract_caption(idx, logo_surf)
+        self._attract_next_ready = (idx, art_surf, caption)
+        screen = getattr(self, "screen", None)
+        if isinstance(screen, canvas.Canvas):
+            for surface in (art_surf, caption):
+                if surface is not None:
+                    try:
+                        screen.prepare_subpixel(surface)  # upload now; no texture creation hitch on transition
+                    except Exception:
+                        pass
+
+    def _attract_prefetch_next(self, now: float) -> None:
+        if self._attract_art_job is not None or self._attract_next_ready is not None:
+            return
+        while True:
+            idx = self._attract_pop_next()
+            if idx is None:
+                return
+            if idx in self._attract_cache:
+                art_surf, logo_surf = self._attract_cache[idx]
+                self._attract_cache.move_to_end(idx)
+                if art_surf is not None:
+                    self._queue_attract_next(idx, art_surf, logo_surf)
+                    return
+                self._attract_ineligible.add(idx)
+                continue
+            self._attract_art_job = (idx, self.art_pool.submit(self._attract_render, idx))
+            return
+
+    def _update_attract(self, now: float) -> None:
+        if self._attract_fade_out is not None and now - self._attract_fade_out >= ATTRACT_FADE_SECONDS * 0.4:
+            self._attract_fade_out = None
+        if not self._attract_active:
+            if self._attract_eligible() and now - getattr(self, "_last_activity", now) >= self._attract_after:
+                self._enter_attract(now)
+            return
+        if not self._attract_eligible(allow_hidden=True):
+            why = []
+            if getattr(self, "_attract_after", 0) <= 0:
+                why.append("disabled")
+            if self.blocked:
+                why.append("blocked")
+            if self.quit_at is not None:
+                why.append("quit_at")
+            if self.mode != "list":
+                why.append(f"mode={self.mode}")
+            if self.drag is not None:
+                why.append("drag")
+            if getattr(self.input, "_held", None) or getattr(self.input, "left_y", 0) or getattr(self.input, "right_y", 0):
+                why.append("input")
+            self._exit_attract(now, ", ".join(why) or "ineligible")
+            return
+        if self._attract_art_job is not None and self._attract_art_job[1].done():
+            idx, job = self._attract_art_job
+            self._attract_art_job = None
+            try:
+                art_surf, logo_surf = job.result()
+            except Exception:
+                art_surf, logo_surf = None, None
+            self._attract_cache[idx] = (art_surf, logo_surf)
+            while len(self._attract_cache) > 12:
+                self._attract_cache.popitem(last=False)
+            if art_surf is not None:
+                self._queue_attract_next(idx, art_surf, logo_surf)
+            else:
+                self._attract_ineligible.add(idx)
+                if self._attract_curr is None and len(self._attract_ineligible) >= len(self.opts.presets):
+                    self._exit_attract(now)
+                    return
+                self._attract_prefetch_next(now)
+        if self._attract_curr is None:
+            if self._attract_next_ready is not None:
+                payload, self._attract_next_ready = self._attract_next_ready, None
+                self._promote_attract_slide(payload, now)
+            elif self._attract_art_job is None:
+                self._attract_prefetch_next(now)
+            return
+        # Let the crossfade finish before starting the next slide's render/upload, so its GIL time and texture
+        # upload don't land on the transition frames.
+        if now - self._attract_curr.born >= ATTRACT_CROSSFADE_SECONDS + ATTRACT_PREFETCH_DELAY:
+            if self._attract_next_ready is None and self._attract_art_job is None:
+                self._attract_prefetch_next(now)
+        if now - self._attract_curr.born >= ATTRACT_SLIDE_SECONDS and self._attract_next_ready is not None:
+            payload, self._attract_next_ready = self._attract_next_ready, None
+            self._promote_attract_slide(payload, now)
+
+    def _blit_attract_slide(self, slide: _AttractSlide, now: float, alpha: float) -> None:
+        if alpha <= 0.004:
+            return
+        sw, sh = slide.surf.get_size()
+        if not sw or not sh:
+            return
+        total_life = ATTRACT_SLIDE_SECONDS + ATTRACT_CROSSFADE_SECONDS
+        p = min(1.0, max(0.0, (now - slide.born) / max(0.1, total_life)))
+        _z0, _z1, px0, px1, py0, py1 = slide.motion
+        px = _lerp(px0, px1, p)
+        py = _lerp(py0, py1, p)
+        # Fixed screen-space pan amplitude (independent of image/source size) with sub-pixel GPU positioning:
+        # smooth pacing, and linear sampling at 1:1 only softens ~1 screen pixel at art-pixel edges.
+        pan = min(self.w, self.h) * ATTRACT_PAN_FRACTION
+        mx = max(0, sw - self.w)
+        my = max(0, sh - self.h)
+        sx = min(float(mx), max(0.0, mx * 0.5 + px * pan))
+        sy = min(float(my), max(0.0, my * 0.5 + py * pan))
+        if isinstance(self.screen, canvas.Canvas):
+            if self.screen.blit_attract(slide.surf, sx, sy, alpha):
+                return
+            if self.screen.subpixel_supported():
+                return  # texture still uploading in strips; skip this layer this frame instead of a slow copy
+        ix = max(0, min(mx, int(round(sx))))
+        iy = max(0, min(my, int(round(sy))))
+        src = pygame.Rect(ix, iy, min(self.w, sw - ix), min(self.h, sh - iy))
+        dest_pos = (max(0, (self.w - src.w) // 2), max(0, (self.h - src.h) // 2))
+        slide.surf.set_alpha(max(0, min(255, round(255 * alpha))))
+        self.screen.blit(slide.surf, dest_pos, src)
+        _reset_alpha(slide.surf)
+
+    def _blit_attract_caption(self, slide: _AttractSlide | None, alpha: float) -> None:
+        if slide is None or slide.caption_surf is None or alpha <= 0.004:
+            return
+        s = self.s
+        pad_x = int(64 * s)
+        pad_y = int(52 * s)
+        cap = slide.caption_surf
+        cap.set_alpha(max(0, min(255, round(255 * alpha))))
+        self.screen.blit(cap, (pad_x, self.h - pad_y - cap.get_height()))
+        _reset_alpha(cap)
+
+    def _draw_attract(self, now: float) -> None:
+        if self._attract_active:
+            fade = _smoothstep((now - self._attract_started) / ATTRACT_FADE_SECONDS)
+        elif self._attract_fade_out is not None:
+            fade = 1.0 - _smoothstep((now - self._attract_fade_out) / (ATTRACT_FADE_SECONDS * 0.4))
+        else:
+            return
+        if fade <= 0.004:
+            return
+        scrim = getattr(self, "_attract_scrim", None)
+        if scrim is None or scrim.get_height() != max(1, self.h):
+            h = max(1, self.h)
+            scrim = pygame.Surface((1, h), pygame.SRCALPHA)  # 1-px column stretched horizontally on draw
+            for y in range(h):
+                t = y / max(1, h - 1)
+                band = 0.0 if t < 0.55 else ((t - 0.55) / 0.45) ** 1.4 * 0.78
+                scrim.set_at((0, y), (8, 6, 6, round(255 * band)))
+            self._attract_scrim = scrim
+            self._attract_scrim_full = None
+
+        base = getattr(self, "_attract_base", None)
+        if base is None:
+            base = pygame.Surface((1, 1))
+            base.fill((8, 6, 6))
+            self._attract_base = base
+        if isinstance(self.screen, canvas.Canvas):
+            self.screen.blit_scaled(base, base.get_rect(), pygame.Rect(0, 0, self.w, self.h), fade)
+        else:
+            scaled_base = pygame.transform.scale(base, (max(1, self.w), max(1, self.h)))
+            scaled_base.set_alpha(round(255 * fade))
+            self.screen.blit(scaled_base, (0, 0))
+
+        curr = self._attract_curr
+        prev = self._attract_prev
+        if curr is not None:
+            age = max(0.0, now - curr.born)
+            cross = _smoothstep(age / ATTRACT_CROSSFADE_SECONDS) if prev is not None else 1.0
+        else:
+            cross = 0.0
+        dim = ATTRACT_DIM * fade
+
+        if prev is not None and cross < 1.0:
+            self._blit_attract_slide(prev, now, dim * (1.0 - cross))
+        if curr is not None:
+            self._blit_attract_slide(curr, now, dim * cross)
+
+        if isinstance(self.screen, canvas.Canvas):
+            self.screen.blit_scaled(scrim, scrim.get_rect(), pygame.Rect(0, 0, self.w, self.h), fade)
+        else:
+            full = getattr(self, "_attract_scrim_full", None)
+            if full is None or full.get_size() != (self.w, self.h):
+                full = pygame.transform.scale(scrim, (max(1, self.w), max(1, self.h)))
+                self._attract_scrim_full = full
+            full.set_alpha(round(255 * fade))
+            self.screen.blit(full, (0, 0))
+            _reset_alpha(full)
+
+        if prev is not None and cross < 1.0:
+            self._blit_attract_caption(prev, fade * (1.0 - cross))
+        if curr is not None:
+            self._blit_attract_caption(curr, fade * cross)
+
+        if curr is not None or prev is not None:
+            s = self.s
+            pad_x = int(64 * s)
+            pad_y = int(52 * s)
+            pulse = 0.35 + 0.50 * (0.5 + 0.5 * math.sin(now * 2.0))
+            hint = self._text(tr("attract.press_any"), self._font(20), MUTED)
+            hint.set_alpha(max(0, min(255, round(255 * fade * pulse))))
+            self.screen.blit(hint, (self.w - pad_x - hint.get_width(), self.h - pad_y - hint.get_height()))
+            _reset_alpha(hint)
+
     def _category_count_label(self, row: Row) -> str:
         key = "group.n_presets" if row.count == 1 else "group.n_presets_plural"
         return tr(key, count=row.count)
@@ -2780,8 +3432,7 @@ class App:
             self._on_picker_action(Action.BACK if action == Action.MENU else action, repeat=repeat)
             return
         if self.mode == "whatsnew":
-            if action in (Action.CONFIRM, Action.BACK, Action.MENU):
-                self._close_whats_new()
+            self._on_whats_new_action(action)
             return
         if self.mode == "update":
             self._on_update_action(Action.BACK if action == Action.MENU else action)
@@ -3024,6 +3675,20 @@ class App:
         buttons.append(("Y" if pad else "KEY:F5", tr("help.feedback"), lambda: webbrowser.open(ISSUE_URL)))
         return buttons
 
+    def _on_whats_new_action(self, action: Action) -> None:
+        if action in (Action.CONFIRM, Action.BACK, Action.MENU):
+            self._close_whats_new()
+            return
+        if action in (Action.UP, Action.DOWN) and self.input.left_y:
+            return
+        if action in (Action.UP, Action.DOWN):
+            step = self._whats_new_line_h() * (-3 if action == Action.UP else 3)
+            self.whats_new_scroll = max(0.0, min(self._whats_new_max_scroll(), self.whats_new_scroll + step))
+        elif action in (Action.PAGE_UP, Action.PAGE_DOWN):
+            _, body, _, _, _ = self._whats_new_metrics()
+            page = max(self._whats_new_line_h(), body.height - 2 * self._whats_new_line_h())
+            self.whats_new_scroll = max(0.0, min(self._whats_new_max_scroll(), self.whats_new_scroll + (-page if action == Action.PAGE_UP else page)))
+
     def _on_help_action(self, action: Action) -> None:
         if action in (Action.UP, Action.DOWN) and self.input.left_y:
             return  # analog scrolling is handled smoothly in tick()
@@ -3134,6 +3799,8 @@ class App:
                 self.info_scroll = max(0.0, min(self._info_max_scroll(), self.info_scroll + 3 * notches))
             elif self.mode == "help":
                 self.help_scroll = max(0, min(self._help_max_scroll(), self.help_scroll + 3 * self._help_line_h() * notches))
+            elif self.mode == "whatsnew":
+                self.whats_new_scroll = max(0.0, min(self._whats_new_max_scroll(), self.whats_new_scroll + 3 * self._whats_new_line_h() * notches))
             elif self.mode == "browse" and self.file_browser:
                 self._browser_action(Action.UP if notches < 0 else Action.DOWN, wrap=False)
         elif t == pygame.MOUSEBUTTONDOWN:
@@ -3157,6 +3824,8 @@ class App:
             return self.scroll
         if kind == "browser":
             return float(self.browser_scroll)
+        if kind == "whatsnew":
+            return getattr(self, "whats_new_view", 0.0)
         return self.help_view if kind == "help" else self.info_view
 
     def _start_drag(self, kind: str) -> None:
@@ -3182,6 +3851,8 @@ class App:
             self.browser_scroll = int(round(value))
         elif kind == "help":
             self.help_scroll = self.help_view = value
+        elif kind == "whatsnew":
+            self.whats_new_scroll = self.whats_new_view = value
         else:
             self.info_scroll = self.info_view = value
 
@@ -3454,9 +4125,14 @@ class App:
         self.hidden = False
         self._audio_up()
         self.input.resume()
-        pygame.event.clear()
-        self.input.reset()
-        self.ignore_until = time.monotonic() + INPUT_COOLDOWN
+        pygame.event.clear()  # drop everything queued while the game was up
+        # The replacement window never gets key-ups for keys held across the game: SDL would keep them down,
+        # repeating their key-downs forever (and refreshing idle time so attract never starts). Clear only the
+        # reset's synthetic key-ups afterwards so real input arriving now isn't lost.
+        self._forget_keys_lost_with_the_window()
+        pygame.event.clear(pygame.KEYUP)
+        self._last_activity = time.monotonic()  # returning from a game is not idle time: start the attract clock fresh
+        self.ignore_until = self._last_activity + INPUT_COOLDOWN
         self.scroll = self._target_scroll()
         self.bar_y = self.row_y[self._sel_row()]
         if closed_early(code, elapsed):
@@ -3863,6 +4539,14 @@ class App:
     # ---------- drawing ----------
 
     def _draw(self, now: float) -> None:
+        if self._attract_active and now - self._attract_started >= ATTRACT_FADE_SECONDS:
+            # The attract screen is fully opaque; skip painting the hidden list/detail behind it so the
+            # frame has headroom at high refresh rates.
+            self.hits = []
+            self.scrollbars = {}
+            self._draw_attract(now)
+            self._draw_fps()
+            return
         self.hits = []
         self.scrollbars = {}
         self.glyphs.family = self.input.family
@@ -3894,6 +4578,8 @@ class App:
         elif self.mode == "whatsnew":
             self._draw_whats_new(now)
         self._draw_toast(now)
+        if self._attract_active or self._attract_fade_out is not None:
+            self._draw_attract(now)
         self._draw_fps()
 
     def _draw_fps(self) -> None:
@@ -4306,7 +4992,12 @@ class App:
         if self.mode == "launcher":
             return [(("A",) if pad else ("KEY:ENTER",), tr("hint.choose"), (A.CONFIRM,)), (("B",) if pad else ("KEY:ESC",), tr("hint.close"), (A.BACK,))]
         if self.mode == "whatsnew":
-            return [(("A",) if pad else ("KEY:ENTER",), tr("hint.continue"), (A.CONFIRM,))]
+            scrolls = self._whats_new_max_scroll() > 0
+            if pad:
+                scroll = [(("RS",), tr("hint.scroll"), ())] if scrolls else []
+                return [(("A",), tr("hint.continue"), (A.CONFIRM,)), *scroll]
+            scroll = [(("KEY:UP", "KEY:DOWN"), tr("hint.scroll"), (A.UP, A.DOWN))] if scrolls else []
+            return [(("KEY:ENTER",), tr("hint.continue"), (A.CONFIRM,)), *scroll]
         if self.mode == "update":
             if self.update_install_job is not None:
                 return [(("B",) if pad else ("KEY:ESC",), tr("hint.cancel"), (A.BACK,))] if self._update_cancellable() else []
@@ -4742,48 +5433,67 @@ class App:
             self.screen.blit(self._text(self._fit(sub, sub_font, inner), sub_font, MUTED), (x, rect.y + int(52 * s)))
             y += row_h
 
-    def _draw_whats_new(self, now: float) -> None:
+    def _whats_new_line_h(self) -> int:
+        return max(1, int(32 * self.s))
+
+    def _whats_new_metrics(self) -> tuple[pygame.Rect, pygame.Rect, list[tuple[str, str]], list[int], int]:
         s = self.s
         info = self.whats_new or {}
         sections = info.get("sections", [])
-        t = _ease_out((now - self.whats_new_opened) / 0.25)
         pad, head_h, row_h = int(34 * s), int(112 * s), int(84 * s)
-        label_h, line_h, gap_h, more_h = int(34 * s), int(32 * s), int(14 * s), int(28 * s)
+        label_h, line_h, gap_h = int(34 * s), int(32 * s), int(14 * s)
         width = min(self.w - 2 * self.margin, int(980 * s))
         inner = width - 2 * pad
         notes_font = self._font(23)
 
-        # Newest release first. Each bullet is shown whole. Only how many fit is limited: five,
-        # and whatever still doesn't fit the screen is left to CHANGELOG.txt rather than scrolled.
-        room = self.h - self.footer_h - 2 * self.margin - 2 * pad - head_h - row_h - more_h
         labelled = len(sections) > 1
         rows: list[tuple[str, str]] = []  # ("label" | "note" | "gap", text)
-        used = hidden = shown = 0
+        heights: list[int] = []
         for version, notes in sections:
-            block: list[tuple[str, str]] = [("label", tr("whats_new.version", version=version))] if labelled else []
-            block_h = label_h if labelled else 0
+            if not notes:
+                continue
+            if labelled:
+                rows.append(("label", tr("whats_new.version", version=version)))
+                heights.append(label_h)
             for note in notes:
-                if shown >= updates.MAX_NOTES or hidden:
-                    hidden += 1
-                    continue
                 wrapped = self._wrap(note, notes_font, inner - int(26 * s), None)
-                lines = [("note", ("•  " if i == 0 else "    ") + line) for i, line in enumerate(wrapped)]
-                if used + block_h + len(lines) * line_h > room:
-                    hidden += 1
-                    continue
-                block += lines
-                block_h += len(lines) * line_h
-                shown += 1
-            if any(kind == "note" for kind, _ in block):
-                rows += [*block, ("gap", "")]
-                used += block_h + gap_h
+                for i, line in enumerate(wrapped):
+                    rows.append(("note", ("•  " if i == 0 else "    ") + line))
+                    heights.append(line_h)
+            rows.append(("gap", ""))
+            heights.append(gap_h)
         if rows and rows[-1][0] == "gap":
             rows.pop()
-            used -= gap_h
+            heights.pop()
+        total = sum(heights)
 
-        box_h = 2 * pad + head_h + used + (more_h if hidden else 0) + gap_h + row_h
+        max_body_h = max(line_h, self.h - self.footer_h - 2 * self.margin - 2 * pad - head_h - gap_h - row_h)
+        body_h = min(total, max_body_h)
+        box_h = 2 * pad + head_h + body_h + gap_h + row_h
         box = pygame.Rect(0, 0, width, box_h)
-        box.center = (self.w // 2, (self.h - self.footer_h) // 2 + int(24 * s * (1 - t)))
+        box.center = (self.w // 2, (self.h - self.footer_h) // 2)
+        body = pygame.Rect(box.x + pad, box.y + pad + head_h, inner, body_h)
+        return box, body, rows, heights, total
+
+    def _whats_new_max_scroll(self) -> int:
+        if not hasattr(self, "s") or not getattr(self, "whats_new", None):
+            return 0
+        _, body, _, _, total = self._whats_new_metrics()
+        return max(0, total - body.height)
+
+    def _draw_whats_new(self, now: float) -> None:
+        s = self.s
+        info = self.whats_new or {}
+        t = _ease_out((now - self.whats_new_opened) / 0.25)
+        pad, row_h, gap_h = int(34 * s), int(84 * s), int(14 * s)
+        notes_font = self._font(23)
+
+        box, body, rows, heights, total = self._whats_new_metrics()
+        box = box.move(0, int(24 * s * (1 - t)))
+        body = body.move(0, int(24 * s * (1 - t)))
+        max_scroll = max(0, total - body.height)
+        view = max(0.0, min(float(max_scroll), getattr(self, "whats_new_view", 0.0)))
+
         shade = self._dim_backdrop(int(150 * t))
         self.screen.blit(draw.rounded_rect(box.width, box.height, 18 * s, (*PANEL, 248), (78, 62, 55), 1.5 * s), box)
         self.hits.append(Hit(shade, self._close_whats_new))
@@ -4794,24 +5504,30 @@ class App:
         previous = info.get("previous")
         sub = tr("whats_new.from", previous=previous) if previous else tr("whats_new.updated")
         self.screen.blit(self._text(sub, self._font(22), MUTED), (x, y + int(52 * s)))
-        y += head_h
 
-        for kind, text in rows:
-            if kind == "label":
-                self.screen.blit(self._tracked(text, 15, self.theme.label, tracking=0.25), (x, y))
-                y += label_h
-            elif kind == "note":
-                self.screen.blit(self._text(text, notes_font, MUTED), (x, y))
-                y += line_h
-            else:
-                y += gap_h
-        if hidden:
-            more_font = self._font(18)
-            self.screen.blit(self._text(tr("whats_new.more"), more_font, self.theme.label), (x, y + int(8 * s)))
-            y += more_h
-        y += gap_h
+        old_clip = self.screen.get_clip()
+        self.screen.set_clip(body)
+        line_y = body.y - int(view)
+        for (kind, text), rh in zip(rows, heights):
+            if line_y + rh >= body.y and line_y <= body.bottom:
+                if kind == "label":
+                    self.screen.blit(self._tracked(text, 15, self.theme.label, tracking=0.25), (body.x, line_y))
+                elif kind == "note":
+                    self.screen.blit(self._text(text, notes_font, MUTED), (body.x, line_y))
+            line_y += rh
+        self.screen.set_clip(old_clip)
 
-        rect = pygame.Rect(box.x + int(12 * s), y, box.width - int(24 * s), row_h - int(6 * s))
+        if max_scroll > 0:
+            track_x = body.right + int(12 * s)
+            tw = max(2, int(4 * s))
+            thumb_h = max(int(40 * s), int(body.height * body.height / total))
+            thumb_y = body.y + int((body.height - thumb_h) * min(1.0, view / max_scroll))
+            self.screen.blit(draw.rounded_rect(tw, body.height, 2 * s, (255, 255, 255, 18)), (track_x, body.y))
+            self.screen.blit(draw.rounded_rect(tw, thumb_h, 2 * s, MUTED), (track_x, thumb_y))
+            self._scrollbar("whatsnew", pygame.Rect(track_x, body.y, tw, body.height), thumb_h, max_scroll)
+
+        btn_y = body.bottom + gap_h
+        rect = pygame.Rect(box.x + int(12 * s), btn_y, box.width - int(24 * s), row_h - int(6 * s))
         self.screen.blit(draw.rounded_rect(rect.width, rect.height, 10 * s, (255, 255, 255, 16)), rect)
         canvas.rect(self.screen, self.theme.accent, (rect.x, rect.y + int(10 * s), int(5 * s), rect.height - int(20 * s)))
         self.hits.append(Hit(rect, self._close_whats_new))
@@ -5182,8 +5898,14 @@ class App:
 
     def run(self) -> int:
         clock = pygame.time.Clock()
-        self._fps_clock = clock if show_fps() else None
+        self._fps_clock = clock if show_fps(getattr(getattr(self, "state", None), "show_fps", False)) else None
         self._fps_hz = 0
+        if sys.getswitchinterval() > 0.001:
+            sys.setswitchinterval(0.001)  # quick GIL handoff so background music/art work never delays a frame
+        try:
+            self._focused = bool(pygame.key.get_focused())
+        except pygame.error:
+            self._focused = True
         last = time.monotonic()
         try:
             while self.running:
@@ -5197,6 +5919,24 @@ class App:
 
                 events, self._carried = [*getattr(self, "_carried", ()), *pygame.event.get()], []
                 for event in events:
+                    if event.type in FOCUS_GAINED_EVENTS:
+                        self._focused = True
+                    elif event.type in FOCUS_LOST_EVENTS:
+                        self._focused = False
+                    if getattr(self, "_attract_active", False):
+                        if self._on_window_event(event):
+                            continue
+                        if _attract_wakes(event) and not self._attract_click_blocked(event):
+                            self._last_activity = now
+                            self._exit_attract(now, f"wake event {pygame.event.event_name(event.type)}")
+                            continue  # swallow the wake press so waking the TV never launches a game
+                        if event.type == pygame.DROPFILE:
+                            self._exit_attract(now, "drop file")
+                            self._on_drop(Path(event.file))
+                            continue
+                        if event.type not in MOUSE_EVENTS and event.type != pygame.KEYDOWN:
+                            self.input.handle(event, now)
+                        continue
                     if _wakes(event):
                         self._last_activity = now
                     if self._on_window_event(event):
@@ -5242,7 +5982,9 @@ class App:
                 self._note_fps_target(self.refresh_hz)  # as many presents as the display takes; motion is in dt
                 self._draw(now)
                 self._flip()
-                if self._settled(now):
+                if self._attract_active:
+                    clock.tick(self._frame_cap())
+                elif self._settled(now):
                     self._idle_wait(now)
                 else:
                     clock.tick(self._frame_cap())
@@ -5263,6 +6005,8 @@ class App:
         """Nothing on screen is moving, nothing was touched for a moment, and nothing is about to change."""
         if not getattr(self, "_idle_fps", 0) or self.hidden or self.quit_at is not None:
             return False
+        if getattr(self, "_attract_active", False) or getattr(self, "_attract_fade_out", None) is not None:
+            return False
         if now - getattr(self, "_last_activity", now) < IDLE_AFTER_SECONDS:
             return False
         if getattr(self.input, "_held", None) or getattr(self.input, "left_y", 0) or getattr(self.input, "right_y", 0):
@@ -5281,6 +6025,8 @@ class App:
         if self.mode == "info" and abs(self.info_view - self.info_scroll) > 0.01:
             return False
         if self.mode == "help" and abs(self.help_view - self.help_scroll) > 0.5:
+            return False
+        if self.mode == "whatsnew" and abs(getattr(self, "whats_new_view", 0.0) - getattr(self, "whats_new_scroll", 0.0)) > 0.5:
             return False
         return True
 
@@ -5301,10 +6047,14 @@ class App:
 
     def tick(self, now: float, dt: float) -> None:
         self.dt = dt  # draws read this; the present rate never feeds a motion
+        screen = getattr(self, "screen", None)
+        if isinstance(screen, canvas.Canvas):
+            screen.pump_uploads()  # spread texture uploads across frames so they never hitch motion
         self._flush_window_size(now)
         self._poll_whats_new(now)
         self._poll_update(now)
         self._update_art(now)
+        self._update_attract(now)
         self._update_music(now)
         if self.mode == "info":
             stick = max(self.input.right_y, self.input.left_y, key=abs) if now >= self.ignore_until else 0.0
@@ -5316,6 +6066,15 @@ class App:
                 self.info_view = self.info_scroll
             else:
                 self.info_view = _approach(self.info_view, self.info_scroll, 18, dt)
+        elif self.mode == "whatsnew":
+            stick = max(self.input.right_y, self.input.left_y, key=abs) if now >= self.ignore_until else 0.0
+            if stick:
+                self.whats_new_scroll += stick * abs(stick) * INFO_STICK_LINES_PER_SEC * self._whats_new_line_h() * dt
+            self.whats_new_scroll = max(0.0, min(self._whats_new_max_scroll(), self.whats_new_scroll))
+            if stick:
+                self.whats_new_view = self.whats_new_scroll
+            else:
+                self.whats_new_view = _approach(self.whats_new_view, self.whats_new_scroll, 18, dt)
         elif self.mode == "help":
             stick = max(self.input.right_y, self.input.left_y, key=abs) if now >= self.ignore_until else 0.0
             if stick:

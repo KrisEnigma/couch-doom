@@ -44,14 +44,14 @@ jobs:
           cache-dependency-path: requirements.txt
 
       # The patched tinysoundfont wheel compiles from source. Keep the wheel; the cache key changes with the patch.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: ${{ !matrix.image }}
         with:
           path: .ci/wheels
           key: tsf-${{ matrix.target }}-${{ matrix.deploy || 'none' }}-${{ hashFiles('packaging/install_tinysoundfont.py') }}
 
       # Linux compiles inside a container that cannot see the host pip cache. .ci/cache is on the mounted workspace.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: ${{ matrix.image }}
         with:
           path: .ci/cache
@@ -118,6 +118,9 @@ jobs:
             linux-*)
               cp -R dist/CouchDoom/. stage/CouchDoom/
               cp "packaging/How to use.txt" LICENSE stage/CouchDoom/
+              mkdir -p stage/CouchDoom/steam-deck
+              cp packaging/linux/add-to-steam.sh packaging/linux/couch-doom.desktop stage/CouchDoom/steam-deck/
+              cp packaging/steam/*.png stage/CouchDoom/steam-deck/
               tar -C stage -czf "$name.tar.gz" CouchDoom
               ;;
           esac
