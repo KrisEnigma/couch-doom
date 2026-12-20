@@ -2,14 +2,16 @@ CouchDoom
 =========
 
 Play your Doom launcher setups with a gamepad, on the TV or a Steam Deck.
+Runs on Windows, macOS and Linux.
 Made by KrisEnigma: https://github.com/KrisEnigma/couch-doom
 
 GETTING STARTED
 ---------------
 
 1. Set up presets in DoomRunner, ZDL, Doom Launcher or Doom Launcher 667. You can
-   also use GZDoom, UZDoom or VKDoom by itself; CouchDoom lists one preset for
-   each IWAD it finds.
+   also use GZDoom, UZDoom or VKDoom by itself, or a classic source port such as
+   DSDA-Doom, Woof!, Nugget Doom, Crispy/Chocolate Doom, PrBoom+, Doom Retro or
+   Eternity Engine; CouchDoom lists one preset for each compatible IWAD it finds.
 2. Start CouchDoom:
    Windows: Run CouchDoom.exe.
    macOS: Open the DMG, drag CouchDoom.app to Applications, then open it there.
@@ -18,12 +20,17 @@ GETTING STARTED
 STEAM DECK
 ----------
 
-Use the Linux x64 download. In Desktop Mode, extract it, then in Steam choose
-"Add a Non-Steam Game" and browse to CouchDoom. It then starts from Game Mode
-like any other game. GZDoom and DoomRunner from Discover are detected
-automatically.
+Use the Linux x64 download. In Desktop Mode, extract it, then run
+steam-deck/add-to-steam.sh. It installs a menu entry and icon and opens Steam's
+"Add a Non-Steam Game" dialog. You can also add CouchDoom by hand with "Add a
+Non-Steam Game" and browse to it. It then starts from Game Mode like any other
+game. GZDoom and DoomRunner from Discover are detected automatically.
 
-Library art:
+Optional library art is included in the steam-deck folder:
+  capsule.png (600x900)   wide.png (920x430)   hero.png (1920x620)
+  logo.png (1291x213)     icon.png (256x256)
+
+The same art lives at:
 https://github.com/KrisEnigma/couch-doom/tree/main/packaging/steam
 
 FINDING YOUR PRESETS
@@ -33,6 +40,9 @@ CouchDoom finds launcher settings automatically, including portable installs
 with a Start Menu, Desktop or taskbar shortcut. You can also put the CouchDoom
 folder inside a portable launcher's folder. It never changes your launcher
 setups.
+
+Classic source ports look for IWADs beside the port and in DOOMWADDIR and
+DOOMWADPATH, and list only the games the port supports.
 
 If it finds more than one launcher, it asks which one to use and remembers your
 answer. Open the menu (Start on a controller, Esc on a keyboard) and choose
@@ -79,9 +89,31 @@ Start or Esc opens the menu: return to the list, refresh launcher data, choose a
 launcher, toggle title music or menu sounds, cycle Colors and Language, turn the
 optional Recently played group on or off, open Help, or quit.
 
-Language follows your system on first run when CouchDoom supports it (English,
-Spanish, Brazilian Portuguese, French, German). Colors can follow each preset's
-art or lock one look for the whole app.
+Language follows your system on first run when CouchDoom supports it (29
+languages including English, Spanish, Portuguese, French, German, Italian,
+Polish, Dutch, Russian, Ukrainian, Greek, Japanese, Korean, Chinese and Arabic).
+Change it anytime from the menu. Colors can follow each preset's art or lock
+one look for the whole app.
+
+IDLE ATTRACT MODE
+-----------------
+
+After 120 seconds without input on the game list, CouchDoom starts a full-bleed
+slideshow of your presets' title art with gentle panning, logos and each slide's
+title music. Any button, key or click wakes it without launching anything.
+Mouse motion and Alt-Tabbing do not wake it.
+
+Set attract_seconds in state/settings.ini to change the wait (0 turns it off),
+and attract_music to "slide" (default), "keep" or "off".
+
+SETTINGS
+--------
+
+state/settings.ini holds the player options, with a short comment on each one:
+attract_seconds, attract_music, idle_fps, renderer (auto, gpu or software),
+show_fps, cache_dir, update_check, language, colors and more. New options are
+added automatically when a version introduces them. Each option also notes its
+COUCHDOOM_* environment override where one exists.
 
 FIRST LAUNCH
 ------------

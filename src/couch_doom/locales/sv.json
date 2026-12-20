@@ -215,5 +215,22 @@
   "stats.today": "idag",
   "stats.yesterday": "igår",
   "stats.days_ago": "för {n} dagar sedan",
-  "attract.press_any": "Tryck på valfri knapp"
+  "attract.press_any": "Tryck på valfri knapp",
+  "lang.ru": "Русский",
+  "lang.uk": "Українська",
+  "lang.bg": "Български",
+  "lang.el": "Ελληνικά",
+  "lang.da": "Dansk",
+  "lang.fi": "Suomi",
+  "lang.nb": "Norsk bokmål",
+  "lang.ro": "Română",
+  "lang.sk": "Slovenčina",
+  "lang.id": "Bahasa Indonesia",
+  "lang.vi": "Tiếng Việt",
+  "lang.th": "ไทย",
+  "lang.ja": "日本語",
+  "lang.ko": "한국어",
+  "lang.zh_CN": "简体中文",
+  "lang.zh_TW": "繁體中文",
+  "lang.ar": "العربية"
 }

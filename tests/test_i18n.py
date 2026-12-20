@@ -29,7 +29,27 @@ def test_detect_maps_es_family():
     assert i18n.normalize_language_tag("cs_CZ") == "cs"
     assert i18n.normalize_language_tag("tr_TR") == "tr"
     assert i18n.normalize_language_tag("hu_HU") == "hu"
-    assert i18n.normalize_language_tag("ja_JP") == "en"
+    assert i18n.normalize_language_tag("ru_RU") == "ru"
+    assert i18n.normalize_language_tag("uk_UA") == "uk"
+    assert i18n.normalize_language_tag("bg_BG") == "bg"
+    assert i18n.normalize_language_tag("el_GR") == "el"
+    assert i18n.normalize_language_tag("da_DK") == "da"
+    assert i18n.normalize_language_tag("fi_FI") == "fi"
+    assert i18n.normalize_language_tag("nb_NO") == "nb"
+    assert i18n.normalize_language_tag("no_NO") == "nb"
+    assert i18n.normalize_language_tag("ro_RO") == "ro"
+    assert i18n.normalize_language_tag("sk_SK") == "sk"
+    assert i18n.normalize_language_tag("id_ID") == "id"
+    assert i18n.normalize_language_tag("vi_VN") == "vi"
+    assert i18n.normalize_language_tag("th_TH") == "th"
+    assert i18n.normalize_language_tag("ja_JP") == "ja"
+    assert i18n.normalize_language_tag("ko_KR") == "ko"
+    assert i18n.normalize_language_tag("zh_CN") == "zh_CN"
+    assert i18n.normalize_language_tag("zh-Hans-CN") == "zh_CN"
+    assert i18n.normalize_language_tag("zh_TW") == "zh_TW"
+    assert i18n.normalize_language_tag("zh_HK") == "zh_TW"
+    assert i18n.normalize_language_tag("ar_SA") == "ar"
+    assert i18n.normalize_language_tag("eo") == "en"
 
 
 def test_detect_maps_windows_locale_names():
@@ -37,7 +57,11 @@ def test_detect_maps_windows_locale_names():
     assert i18n.normalize_language_tag("German_Germany") == "de"
     assert i18n.normalize_language_tag("French_France") == "fr"
     assert i18n.normalize_language_tag("Portuguese_Brazil") == "pt_BR"
-    assert i18n.normalize_language_tag("Japanese_Japan") == "en"
+    assert i18n.normalize_language_tag("Japanese_Japan") == "ja"
+    assert i18n.normalize_language_tag("Russian_Russia") == "ru"
+    assert i18n.normalize_language_tag("Arabic_Saudi Arabia") == "ar"
+    assert i18n.normalize_language_tag("Chinese (Simplified)_China") == "zh_CN"
+    assert i18n.normalize_language_tag("Chinese (Traditional)_Taiwan") == "zh_TW"
 
 
 def test_detect_prefers_the_windows_display_language(monkeypatch):
@@ -124,7 +148,7 @@ def test_state_survives_a_non_object_file(tmp_path):
 
 
 def test_set_language_unknown_falls_back_to_en():
-    assert i18n.set_language("ja") == "en"
+    assert i18n.set_language("eo") == "en"
     assert i18n.current_language() == "en"
 
 
@@ -138,7 +162,7 @@ def test_state_language_round_trip(tmp_path):
 
 def test_state_rejects_unknown_language(tmp_path):
     path = tmp_path / "state.json"
-    path.write_text('{"language": "ja"}', encoding="utf-8")
+    path.write_text('{"language": "eo"}', encoding="utf-8")
     assert State(path).language == "en"
 
 

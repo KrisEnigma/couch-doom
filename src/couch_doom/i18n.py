@@ -23,6 +23,23 @@ LANGUAGES = [
     ("cs", "lang.cs"),
     ("tr", "lang.tr"),
     ("hu", "lang.hu"),
+    ("ru", "lang.ru"),
+    ("uk", "lang.uk"),
+    ("bg", "lang.bg"),
+    ("el", "lang.el"),
+    ("da", "lang.da"),
+    ("fi", "lang.fi"),
+    ("nb", "lang.nb"),
+    ("ro", "lang.ro"),
+    ("sk", "lang.sk"),
+    ("id", "lang.id"),
+    ("vi", "lang.vi"),
+    ("th", "lang.th"),
+    ("ja", "lang.ja"),
+    ("ko", "lang.ko"),
+    ("zh_CN", "lang.zh_CN"),
+    ("zh_TW", "lang.zh_TW"),
+    ("ar", "lang.ar"),
 ]
 LANGUAGE_CODES = {code for code, _ in LANGUAGES}
 
@@ -113,6 +130,10 @@ _ENGLISH_NAMES = {
     "english": "en", "spanish": "es", "portuguese": "pt_BR", "french": "fr",
     "german": "de", "italian": "it", "polish": "pl", "dutch": "nl",
     "swedish": "sv", "czech": "cs", "turkish": "tr", "hungarian": "hu",
+    "russian": "ru", "ukrainian": "uk", "bulgarian": "bg", "greek": "el",
+    "danish": "da", "finnish": "fi", "norwegian": "nb", "romanian": "ro",
+    "slovak": "sk", "indonesian": "id", "vietnamese": "vi", "thai": "th",
+    "japanese": "ja", "korean": "ko", "arabic": "ar",
 }
 
 
@@ -122,7 +143,16 @@ def normalize_language_tag(tag: str | None) -> str:
     raw = tag.replace("-", "_").split(".")[0]
     if raw in LANGUAGE_CODES:
         return raw
-    primary = raw.split("_", 1)[0].lower()
+    lowered = raw.lower()
+    primary = lowered.split("_", 1)[0]
+    parts = lowered.split("_", 1)
+    region = parts[1] if len(parts) > 1 else ""
+    if primary in ("zh", "chinese") or lowered.startswith("chinese"):
+        if region in ("tw", "hk", "mo", "hant") or "hant" in lowered or "traditional" in lowered:
+            return "zh_TW"
+        return "zh_CN"
+    if primary in ("no", "nb", "nn", "norwegian"):
+        return "nb"
     if primary in _ENGLISH_NAMES:
         return _ENGLISH_NAMES[primary]
     if primary == "pt":

@@ -15,6 +15,9 @@ from couch_doom import __version__  # noqa: E402
 # MIDI title music is optional: a platform without a tinysoundfont wheel still builds, just without it.
 tsf_datas, tsf_binaries, tsf_hidden = collect_all("tinysoundfont") if importlib.util.find_spec("tinysoundfont") else ([], [], [])
 certifi_datas, certifi_binaries, certifi_hidden = collect_all("certifi")
+# Arabic shaping and bidi: python-bidi carries a compiled module, so collect both explicitly.
+bidi_datas, bidi_binaries, bidi_hidden = collect_all("bidi")
+reshaper_datas, reshaper_binaries, reshaper_hidden = collect_all("arabic_reshaper")
 mac = sys.platform == "darwin"
 
 datas = [
@@ -23,14 +26,16 @@ datas = [
     (str(root / "CHANGELOG.md"), "."),  # the after-update "What's new" screen reads every release's notes
     *tsf_datas,
     *certifi_datas,
+    *bidi_datas,
+    *reshaper_datas,
 ]
 
 a = Analysis(
     [str(root / "packaging" / "couch_doom_entry.py")],
     pathex=[str(root / "src")],
-    binaries=[*tsf_binaries, *certifi_binaries],
+    binaries=[*tsf_binaries, *certifi_binaries, *bidi_binaries, *reshaper_binaries],
     datas=datas,
-    hiddenimports=[*tsf_hidden, *certifi_hidden],
+    hiddenimports=[*tsf_hidden, *certifi_hidden, *bidi_hidden, *reshaper_hidden],
     excludes=["tkinter", "unittest", "pydoc", "pyaudio"],
 )
 pyz = PYZ(a.pure)

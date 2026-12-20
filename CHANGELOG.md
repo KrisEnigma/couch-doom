@@ -2,6 +2,16 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it.
 
+**New in 1.4.0**
+
+- Idle attract mode: after 120 seconds without input on the list, CouchDoom cycles full-bleed title art with gentle panning, logos and each slide's title music. Any button, key or click wakes it; mouse motion and Alt-Tabbing leave it running. Tune `attract_seconds` (0 turns it off) and `attract_music` (`slide`, `keep` or `off`) in `state/settings.ini`.
+- Classic source ports: CouchDoom can list one preset per compatible IWAD for DSDA-Doom, Woof!, Nugget Doom, Crispy/Chocolate Doom, PrBoom+, Doom Retro and Eternity Engine directly, without a launcher. It reads `DOOMWADDIR` and `DOOMWADPATH`.
+- 24 more interface languages: Italian, Polish, Dutch, Swedish, Czech, Turkish, Hungarian, Russian, Ukrainian, Bulgarian, Greek, Danish, Finnish, Norwegian, Romanian, Slovak, Indonesian, Vietnamese, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese and Arabic, for 29 in total. Bundled fonts cover every script, including right-to-left Arabic.
+- Steam Deck: the Linux download includes a `steam-deck` folder with an Add to Steam helper, desktop entry and optional library art.
+- `state/settings.ini` adds `attract_seconds`, `attract_music`, `idle_fps`, `renderer` and `show_fps`, with comments for each; missing options are filled in automatically on startup.
+- MIDI title tracks are leveled to a consistent loudness, with smooth volume fades when attract mode starts and ends.
+- Fixes: mods that ship the base game's stock ENDOOM no longer show it; the post-update What's New screen shows every note and scrolls; Help keeps its Update button after Later; returning from a game no longer triggers attract early or blocks it with a stuck key repeat; high-refresh motion is smoother with sub-pixel GPU panning and chunked texture uploads.
+
 **New in 1.3.0**
 
 - Big libraries load much faster. With hundreds of games in one folder, opening CouchDoom and Refresh list take seconds instead of minutes, and scrolling and search do far less work per frame.

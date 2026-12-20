@@ -215,5 +215,22 @@
   "stats.today": "ma",
   "stats.yesterday": "tegnap",
   "stats.days_ago": "{n} napja",
-  "attract.press_any": "Nyomj meg egy gombot"
+  "attract.press_any": "Nyomj meg egy gombot",
+  "lang.ru": "Русский",
+  "lang.uk": "Українська",
+  "lang.bg": "Български",
+  "lang.el": "Ελληνικά",
+  "lang.da": "Dansk",
+  "lang.fi": "Suomi",
+  "lang.nb": "Norsk bokmål",
+  "lang.ro": "Română",
+  "lang.sk": "Slovenčina",
+  "lang.id": "Bahasa Indonesia",
+  "lang.vi": "Tiếng Việt",
+  "lang.th": "ไทย",
+  "lang.ja": "日本語",
+  "lang.ko": "한국어",
+  "lang.zh_CN": "简体中文",
+  "lang.zh_TW": "繁體中文",
+  "lang.ar": "العربية"
 }

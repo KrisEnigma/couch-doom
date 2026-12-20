@@ -43,6 +43,7 @@ from .launchers import Launchers
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
 from .options import Options, OptionsError, Preset, unpack
 from .endoom import COLS, ROWS, Endoom, find_endoom
+from .scriptfont import ScriptFont, is_cjk, needs_complex_shaping
 from .readme import Readme, beside_stamp, find_readme, override_applies, stamp_needs_reread
 from .sfx import Sfx
 from .sources import SOURCES, Choice
@@ -2040,8 +2041,9 @@ class App:
         key = (px, bold, mono)
         if key not in self._fonts:
             # Bundled files with a real bold, so every OS looks the same; SDL_ttf's synthetic bold has jagged edges.
+            # ScriptFont falls back to the bundled Noto/DejaVu fonts for Greek, Cyrillic, Arabic, Thai and CJK.
             name = "JetBrainsMono-Regular.ttf" if mono else "Barlow-Bold.ttf" if bold else "Barlow-Regular.ttf"
-            self._fonts[key] = pygame.font.Font(str(FONTS / name), px)
+            self._fonts[key] = ScriptFont(name, px, bold=bold, mono=mono)
         return self._fonts[key]
 
     def _layout(self) -> None:
@@ -4429,6 +4431,10 @@ class App:
         surf = self._text_cache.get(key)
         if surf is None:
             font = self._font(size, bold=bold)
+            if needs_complex_shaping(text):
+                # Arabic joining and CJK/Thai runs can't be split into spaced single glyphs.
+                surf = self._text_cache[key] = font.render(text.upper(), True, color)
+                return surf
             chars = [font.render(ch, True, color) for ch in text.upper()]
             gap = size * self.s * tracking
             width = int(sum(c.get_width() for c in chars) + gap * max(0, len(chars) - 1)) + 1
@@ -4497,12 +4503,28 @@ class App:
             trial = f"{line} {word}".strip()
             if font.size(trial)[0] <= max_w:
                 line = trial
+                continue
+            if line:
+                lines.append(line)
+                if max_lines is not None and len(lines) == max_lines:
+                    lines[-1] = App._fit(lines[-1] + " …", font, max_w)
+                    return tuple(lines)
+                line = ""
+            if font.size(word)[0] <= max_w:
+                line = word
+                continue
+            if any(is_cjk(ch) for ch in word):
+                # Chinese/Japanese/Korean text has no spaces: wrap between characters.
+                for ch in word:
+                    if line and font.size(line + ch)[0] > max_w:
+                        lines.append(line)
+                        if max_lines is not None and len(lines) == max_lines:
+                            lines[-1] = App._fit(lines[-1] + " …", font, max_w)
+                            return tuple(lines)
+                        line = ch
+                    else:
+                        line += ch
             else:
-                if line:
-                    lines.append(line)
-                    if max_lines is not None and len(lines) == max_lines:
-                        lines[-1] = App._fit(lines[-1] + " …", font, max_w)
-                        return tuple(lines)
                 line = word
         if line:
             lines.append(line)
