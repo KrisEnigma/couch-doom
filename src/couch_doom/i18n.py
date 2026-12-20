@@ -40,6 +40,9 @@ LANGUAGES = [
     ("zh_CN", "lang.zh_CN"),
     ("zh_TW", "lang.zh_TW"),
     ("ar", "lang.ar"),
+    ("ca", "lang.ca"),
+    ("hr", "lang.hr"),
+    ("sl", "lang.sl"),
 ]
 LANGUAGE_CODES = {code for code, _ in LANGUAGES}
 
@@ -134,6 +137,7 @@ _ENGLISH_NAMES = {
     "danish": "da", "finnish": "fi", "norwegian": "nb", "romanian": "ro",
     "slovak": "sk", "indonesian": "id", "vietnamese": "vi", "thai": "th",
     "japanese": "ja", "korean": "ko", "arabic": "ar",
+    "catalan": "ca", "croatian": "hr", "slovenian": "sl",
 }
 
 

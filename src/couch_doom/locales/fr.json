@@ -232,5 +232,8 @@
   "lang.ko": "한국어",
   "lang.zh_CN": "简体中文",
   "lang.zh_TW": "繁體中文",
-  "lang.ar": "العربية"
+  "lang.ar": "العربية",
+  "lang.ca": "Català",
+  "lang.hr": "Hrvatski",
+  "lang.sl": "Slovenščina"
 }

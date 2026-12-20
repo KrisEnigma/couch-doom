@@ -49,6 +49,9 @@ def test_detect_maps_es_family():
     assert i18n.normalize_language_tag("zh_TW") == "zh_TW"
     assert i18n.normalize_language_tag("zh_HK") == "zh_TW"
     assert i18n.normalize_language_tag("ar_SA") == "ar"
+    assert i18n.normalize_language_tag("ca_ES") == "ca"
+    assert i18n.normalize_language_tag("hr_HR") == "hr"
+    assert i18n.normalize_language_tag("sl_SI") == "sl"
     assert i18n.normalize_language_tag("eo") == "en"
 
 
@@ -60,6 +63,9 @@ def test_detect_maps_windows_locale_names():
     assert i18n.normalize_language_tag("Japanese_Japan") == "ja"
     assert i18n.normalize_language_tag("Russian_Russia") == "ru"
     assert i18n.normalize_language_tag("Arabic_Saudi Arabia") == "ar"
+    assert i18n.normalize_language_tag("Catalan_Spain") == "ca"
+    assert i18n.normalize_language_tag("Croatian_Croatia") == "hr"
+    assert i18n.normalize_language_tag("Slovenian_Slovenia") == "sl"
     assert i18n.normalize_language_tag("Chinese (Simplified)_China") == "zh_CN"
     assert i18n.normalize_language_tag("Chinese (Traditional)_Taiwan") == "zh_TW"
 

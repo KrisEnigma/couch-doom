@@ -93,7 +93,7 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 
 Escape or Start opens the menu. From there you can return to the list, refresh launcher data, choose a launcher, toggle title music or menu sounds with Left/Right, switch between full screen and a window, cycle Colors and Language, turn the optional Recently Played group on or off, open Help, or quit.
 
-Language follows the OS on first run when CouchDoom supports it (29 languages: English, Spanish, Brazilian Portuguese, French, German, Italian, Polish, Dutch, Swedish, Czech, Turkish, Hungarian, Russian, Ukrainian, Bulgarian, Greek, Danish, Finnish, Norwegian, Romanian, Slovak, Indonesian, Vietnamese, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese, Arabic). Change it anytime from the menu. Colors can follow each preset's art or lock one look for the whole app.
+Language follows the OS on first run when CouchDoom supports it (32 languages: English, Spanish, Brazilian Portuguese, French, German, Italian, Polish, Dutch, Swedish, Czech, Turkish, Hungarian, Russian, Ukrainian, Bulgarian, Greek, Danish, Finnish, Norwegian, Romanian, Slovak, Indonesian, Vietnamese, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese, Arabic, Catalan, Croatian, Slovenian). Change it anytime from the menu. Colors can follow each preset's art or lock one look for the whole app.
 
 <p>
   <img src="docs/screenshots/menu.jpg" width="49%" alt="The menu open over Chex Quest 3">

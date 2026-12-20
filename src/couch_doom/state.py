@@ -253,7 +253,7 @@ def dumps_settings(data: dict) -> str:
         + _field('Colors: "auto" follows each game\'s art, or lock one named palette.',
                  "color_palette", data.get("color_palette") or "auto")
         + _field("Interface language code (en, es, pt_BR, fr, de, it, pl, nl, sv, cs, tr, hu, ru, uk, bg, el, "
-                 "da, fi, nb, ro, sk, id, vi, th, ja, ko, zh_CN, zh_TW, ar).",
+                 "da, fi, nb, ro, sk, id, vi, th, ja, ko, zh_CN, zh_TW, ar, ca, hr, sl).",
                  "language", data.get("language") or "en")
         + _field('"auto" = detected from the OS; "menu" = you picked it.',
                  "language_source", data.get("language_source") or "auto")

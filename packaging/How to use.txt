@@ -89,7 +89,7 @@ Start or Esc opens the menu: return to the list, refresh launcher data, choose a
 launcher, toggle title music or menu sounds, cycle Colors and Language, turn the
 optional Recently played group on or off, open Help, or quit.
 
-Language follows your system on first run when CouchDoom supports it (29
+Language follows your system on first run when CouchDoom supports it (32
 languages including English, Spanish, Portuguese, French, German, Italian,
 Polish, Dutch, Russian, Ukrainian, Greek, Japanese, Korean, Chinese and Arabic).
 Change it anytime from the menu. Colors can follow each preset's art or lock
