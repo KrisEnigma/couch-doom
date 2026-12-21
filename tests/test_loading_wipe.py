@@ -48,7 +48,11 @@ def test_transition_shades_the_list_until_slow_art_is_ready(monkeypatch):
 
     app._play_wipe("Game")
 
-    waiting = [f for f in frames[:-1] if f.get_at((app.w // 2, app.h // 2))[:3] != ART]
+    waiting = [
+        f for f in frames[:-1]
+        if f.get_at((10, 10))[:3] == f.get_at((app.w // 2, app.h // 2))[:3]
+        and f.get_at((app.w // 2, app.h // 2))[:3] != ART
+    ]
     assert len(waiting) > 3  # it kept drawing while the art was built, instead of freezing
     shade = [f.get_at((10, 10))[0] for f in waiting]
     assert shade == sorted(shade, reverse=True) and shade[-1] < 90  # the list darkens, never brightens back

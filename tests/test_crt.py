@@ -1,4 +1,4 @@
-"""Tests for the curved CRT / scanline filter in the ENDOOM viewer."""
+"""Tests for the retro CRT monitor housing and subtle curved glass filter in ENDOOM."""
 from __future__ import annotations
 
 import time
@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pygame
 
-from couch_doom.crt import apply_crt
+from couch_doom.crt import DEFAULT_CURVATURE, apply_crt, bezel_margins, inner_budget
 from couch_doom.endoom import COLS, ROWS, Endoom
 from couch_doom.gamepad import Action
 from couch_doom.state import State
@@ -21,27 +21,50 @@ def _sample_endoom() -> Endoom:
     return Endoom("TEST.WAD", bytes(buf))
 
 
-def test_apply_crt_preserves_size_curves_corners_and_adds_scanlines():
+def test_apply_crt_frames_glass_in_monitor_housing_within_budget():
+    pygame.init()
+    max_w, max_h = 800, 520
+    fit_w, fit_h = inner_budget(max_w, max_h)
+    src = pygame.Surface((fit_w, fit_h))
+    src.fill((180, 180, 180))
+
+    out = apply_crt(src)
+    ow, oh = out.get_size()
+    assert fit_w < ow <= max_w
+    assert fit_h < oh <= max_h
+    assert DEFAULT_CURVATURE <= 0.06  # subtle, not exaggerated
+
+    # Center is opaque CRT glass; chin has a glowing green power LED on the right
+    cx, cy = ow // 2, oh // 2
+    assert out.get_at((cx, cy)).a == 255
+    _, _, chin = bezel_margins(fit_w, fit_h)
+    chin_y = oh - chin // 2
+    green_pixels = [
+        out.get_at((x, chin_y))
+        for x in range(ow // 2, ow)
+        if out.get_at((x, chin_y)).g > 200 and out.get_at((x, chin_y)).r < 150
+    ]
+    assert len(green_pixels) >= 2
+
+    # Scanlines modulate adjacent rows near the center
+    row_luma = [out.get_at((cx, cy + dy))[0] for dy in range(-4, 5)]
+    assert max(row_luma) > min(row_luma)
+
+
+def test_apply_crt_glass_only_has_gentle_curvature_and_vignette():
     pygame.init()
     w, h = 640, 400
     src = pygame.Surface((w, h))
     src.fill((180, 180, 180))
 
-    out = apply_crt(src)
+    out = apply_crt(src, frame_monitor=False)
     assert out.get_size() == (w, h)
-    # Curved barrel warp leaves corners transparent and center opaque
+    # Corners curve gently inward (transparent at extreme corner, opaque well inside)
     assert out.get_at((0, 0)).a == 0
-    assert out.get_at((w - 1, h - 1)).a == 0
     assert out.get_at((w // 2, h // 2)).a == 255
-
-    # Scanlines modulate adjacent rows near the center
-    cx, cy = w // 2, h // 2
-    row_luma = [out.get_at((cx, cy + dy))[0] for dy in range(-4, 5)]
-    assert max(row_luma) > min(row_luma)
-
-    # Radial vignette darkens outer edge relative to center
-    center_luma = sum(out.get_at((cx, cy))[:3])
-    edge_luma = sum(out.get_at((cx, int(h * 0.90)))[:3])
+    # Vignette darkens outer edge relative to center
+    center_luma = sum(out.get_at((w // 2, h // 2))[:3])
+    edge_luma = sum(out.get_at((w // 2, int(h * 0.92)))[:3])
     assert edge_luma < center_luma
 
 
@@ -52,15 +75,15 @@ def test_apply_crt_adds_phosphor_bloom_around_bright_bar():
     src.fill((0, 0, 0))
     src.fill((255, 255, 255), pygame.Rect(140, 90, 40, 20))
 
-    out = apply_crt(src, curvature=0.0, bloom_strength=80)
-    # Neighboring black pixel just outside the white bar picks up phosphor halo
+    out = apply_crt(src, curvature=0.0, bloom_strength=80, frame_monitor=False)
     halo = out.get_at((135, 100))[:3]
     assert sum(halo) > 0
 
 
 def test_apply_crt_is_fast_at_typical_endoom_size():
     pygame.init()
-    src = pygame.Surface((960, 540))
+    fit_w, fit_h = inner_budget(960, 540)
+    src = pygame.Surface((fit_w, fit_h))
     src.fill((40, 120, 200))
 
     apply_crt(src)  # warm cached overlays
@@ -122,16 +145,13 @@ def test_info_toggle_crt_on_endoom_tab_via_button_and_key(tmp_path):
     app = _info_app(tmp_path, tab=ENDOOM_TAB, pad_mode=True)
     assert app.state.endoom_crt is False
 
-    # Gamepad Y (Action.SEARCH) toggles CRT on ENDOOM tab
     app._on_info_action(Action.SEARCH, 0.0)
     assert app.state.endoom_crt is True
 
-    # Keyboard C toggles CRT off
     ev = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_c, mod=0)
     assert app._on_key(ev) is True
     assert app.state.endoom_crt is False
 
-    # Switching to Readme tab ignores CRT toggle
     app.info_tab = 0
     app._on_info_action(Action.SEARCH, 0.0)
     assert app._on_key(ev) is False

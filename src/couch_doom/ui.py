@@ -39,7 +39,7 @@ from .i18n import t as tr  # not `t`: draw helpers bind local `t` to ease floats
 from .launch import LaunchCommand, build_commands, load_order, load_rows, presented_files, split_args
 from . import log
 from .log import closed_early, last_line, needs_extract_retry, spawn
-from .crt import apply_crt
+from .crt import apply_crt, inner_budget as crt_inner_budget
 from .launchers import Launchers
 from .melt import DoomMelt
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
@@ -5727,13 +5727,14 @@ class App:
         surf = self.endoom_cache.get(key)
         if surf is not None:
             return surf
-        flat_key = (id(endoom), max_w, max_h, False)
+        fit_w, fit_h = crt_inner_budget(max_w, max_h) if crt else (max_w, max_h)
+        flat_key = (id(endoom), fit_w, fit_h, False)
         flat = self.endoom_cache.get(flat_key)
         if flat is None:
             font = self._font(8, mono=True)
             for size in range(30, 7, -1):
                 f = self._font(size, mono=True)
-                if f.size("M")[0] * COLS <= max_w and f.get_linesize() * ROWS <= max_h:
+                if f.size("M")[0] * COLS <= fit_w and f.get_linesize() * ROWS <= fit_h:
                     font = f
                     break
             cw, ch = font.size("M")[0], font.get_linesize()

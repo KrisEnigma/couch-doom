@@ -1,9 +1,10 @@
-"""Lightweight curved CRT / scanline / phosphor glow filter for the ENDOOM viewer.
+"""Retro CRT monitor housing + subtle curved glass / scanline / phosphor filter for ENDOOM.
 
-Pure Python + Pygame (zero NumPy dependency): applies subtle phosphor bloom,
-two-pass separable barrel curvature via SDL smoothscale, VGA-style scanlines,
-radial vignette, and a soft top-left glass reflection. Intended to be run once
-when rendering a cached ENDOOM surface so per-frame display cost is zero.
+Pure Python + Pygame (zero NumPy dependency): frames the ANSI ENDOOM screen inside
+a dark molded CRT monitor bezel (recessed inner bevel, subtle chin trim, power button,
+and glowing green power LED) with gentle barrel curvature, soft phosphor bloom,
+VGA-style scanlines, radial vignette, and a faint upper-left glass reflection.
+Intended to run once per cached ENDOOM surface so per-frame display cost is zero.
 """
 from __future__ import annotations
 
@@ -12,18 +13,32 @@ from functools import lru_cache
 
 import pygame
 
-DEFAULT_CURVATURE = 0.12
-_WARP_STRIPS = 64
+DEFAULT_CURVATURE = 0.045
+_WARP_STRIPS = 48
 _LIGHT_GRID = (64, 48)
+
+
+def bezel_margins(max_w: int, max_h: int) -> tuple[int, int, int]:
+    """Return (side_pad, top_pad, chin_pad) in pixels for the CRT monitor housing."""
+    ref = max(120, min(int(max_w), int(max_h)))
+    side = max(14, round(ref * 0.055))
+    top = max(14, round(ref * 0.052))
+    chin = max(26, round(ref * 0.095))
+    return side, top, chin
+
+
+def inner_budget(max_w: int, max_h: int) -> tuple[int, int]:
+    """Return the maximum (width, height) available for the flat ENDOOM inside the monitor bezel."""
+    side, top, chin = bezel_margins(max_w, max_h)
+    overscan = max(6, round(min(max_w, max_h) * 0.018))
+    avail_w = max(80, int(max_w) - 2 * (side + overscan))
+    avail_h = max(50, int(max_h) - top - chin - 2 * overscan)
+    return avail_w, avail_h
 
 
 @lru_cache(maxsize=8)
 def _overlay_surfaces(width: int, height: int) -> tuple[pygame.Surface, pygame.Surface]:
-    """Cached (multiply_shade, additive_glare) overlays for a given CRT output size.
-
-    `multiply_shade` combines radial CRT vignette and horizontal scanlines.
-    `additive_glare` adds a subtle curved-glass reflection in the upper-left.
-    """
+    """Cached (multiply_shade, additive_glare) overlays for a given CRT glass size."""
     gw, gh = _LIGHT_GRID
     vig_small = pygame.Surface((gw, gh))
     glare_small = pygame.Surface((gw, gh))
@@ -32,35 +47,34 @@ def _overlay_surfaces(width: int, height: int) -> tuple[pygame.Surface, pygame.S
     for y in range(gh):
         ny = y * inv_gh - 1.0
         ny2 = ny * ny
-        gy = (ny + 0.65) * 2.1
+        gy = (ny + 0.62) * 2.1
         gy2 = gy * gy
         for x in range(gw):
             nx = x * inv_gw - 1.0
             r2 = nx * nx + ny2
-            vig = max(0.42, min(1.0, 1.0 - 0.32 * (r2 ** 1.3)))
+            vig = max(0.56, min(1.0, 1.0 - 0.24 * (r2 ** 1.35)))
             v = round(255 * vig)
             vig_small.set_at((x, y), (v, v, v))
 
-            gx = (nx + 0.55) * 1.4
-            glare = math.exp(-(gx * gx + gy2) * 2.6) * 22.0
+            gx = (nx + 0.55) * 1.45
+            glare = math.exp(-(gx * gx + gy2) * 2.8) * 18.0
             g = max(0, min(255, round(glare)))
             glare_small.set_at((x, y), (g, g, g))
 
     shade = pygame.transform.smoothscale(vig_small, (width, height))
     glare = pygame.transform.smoothscale(glare_small, (width, height))
 
-    # Crisp VGA-style scanlines (scaled gently with height so 1080p/4K stay clean).
     pitch = max(2, round(height / 200))
     scan = pygame.Surface((width, height))
     scan.fill((255, 255, 255))
-    dark_row = (192, 192, 192)
+    dark_row = (204, 204, 204)
     for y in range(0, height, pitch):
         pygame.draw.line(scan, dark_row, (0, y), (width - 1, y))
     shade.blit(scan, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
     return shade, glare
 
 
-def _add_phosphor_bloom(src: pygame.Surface, strength: int = 62) -> pygame.Surface:
+def _add_phosphor_bloom(src: pygame.Surface, strength: int = 54) -> pygame.Surface:
     """Soft phosphor halo around bright VGA text and ANSI blocks."""
     w, h = src.get_size()
     out = pygame.Surface((w, h))
@@ -69,7 +83,7 @@ def _add_phosphor_bloom(src: pygame.Surface, strength: int = 62) -> pygame.Surfa
         return out
     small = pygame.transform.smoothscale(out, (max(4, w // 4), max(4, h // 4)))
     if hasattr(pygame.transform, "gaussian_blur"):
-        small = pygame.transform.gaussian_blur(small, max(2, min(6, w // 160)))
+        small = pygame.transform.gaussian_blur(small, max(2, min(5, w // 180)))
     else:
         small = pygame.transform.smoothscale(small, (max(4, w // 8), max(4, h // 8)))
     glow = pygame.transform.smoothscale(small, (w, h))
@@ -80,14 +94,13 @@ def _add_phosphor_bloom(src: pygame.Surface, strength: int = 62) -> pygame.Surfa
 
 
 def _barrel_warp(src: pygame.Surface, curvature: float) -> pygame.Surface:
-    """Two-pass separable barrel pinch producing authentic curved CRT edges."""
+    """Subtle two-pass separable barrel pinch for realistic convex CRT glass."""
     w, h = src.get_size()
     if curvature <= 1e-4 or w < 8 or h < 8:
         out = pygame.Surface((w, h), pygame.SRCALPHA)
         out.blit(src, (0, 0))
         return out
 
-    # Pass 1: horizontal pinch per horizontal band (curves left & right edges inward).
     strips_y = min(h, _WARP_STRIPS)
     mid = pygame.Surface((w, h), pygame.SRCALPHA)
     for i in range(strips_y):
@@ -104,7 +117,6 @@ def _barrel_warp(src: pygame.Surface, curvature: float) -> pygame.Surface:
         scaled = pygame.transform.smoothscale(band, (dw, sh)) if dw != w else band
         mid.blit(scaled, (dx, y0))
 
-    # Pass 2: vertical pinch per vertical band (curves top & bottom edges inward).
     strips_x = min(w, _WARP_STRIPS)
     out = pygame.Surface((w, h), pygame.SRCALPHA)
     for i in range(strips_x):
@@ -124,19 +136,117 @@ def _barrel_warp(src: pygame.Surface, curvature: float) -> pygame.Surface:
     return out
 
 
+def _draw_monitor_housing(
+    glass: pygame.Surface,
+    side: int,
+    top: int,
+    chin: int,
+) -> pygame.Surface:
+    """Wrap the curved CRT glass inside a molded dark retro monitor bezel with power LED."""
+    gw, gh = glass.get_size()
+    total_w = gw + 2 * side
+    total_h = gh + top + chin
+    monitor = pygame.Surface((total_w, total_h), pygame.SRCALPHA)
+
+    outer_r = max(12, round(min(total_w, total_h) * 0.036))
+    inner_r = max(8, round(outer_r * 0.65))
+
+    # Outer molded charcoal-graphite CRT casing
+    outer_rect = pygame.Rect(0, 0, total_w, total_h)
+    pygame.draw.rect(monitor, (38, 40, 45, 255), outer_rect, border_radius=outer_r)
+    # Subtle top bevel highlight & dark outer rim for 3D plastic depth
+    pygame.draw.rect(monitor, (70, 74, 82, 255), outer_rect.inflate(-2, -2), width=max(1, side // 14), border_radius=max(4, outer_r - 1))
+    pygame.draw.rect(monitor, (18, 19, 22, 255), outer_rect, width=max(2, side // 10), border_radius=outer_r)
+
+    # Recessed CRT bezel slope surrounding the glass tube
+    bevel_pad = max(4, round(side * 0.34))
+    well_rect = pygame.Rect(
+        side - bevel_pad,
+        top - bevel_pad,
+        gw + 2 * bevel_pad,
+        gh + 2 * bevel_pad,
+    )
+    pygame.draw.rect(monitor, (22, 24, 28, 255), well_rect, border_radius=inner_r + 3)
+    # Catchlight on bottom/right inner bezel slope, deeper shadow on top/left
+    pygame.draw.rect(monitor, (56, 60, 68, 200), well_rect, width=max(1, bevel_pad // 4), border_radius=inner_r + 3)
+
+    # Dark tube recess behind the curved glass
+    tube_rect = pygame.Rect(side, top, gw, gh)
+    pygame.draw.rect(monitor, (6, 7, 10, 255), tube_rect, border_radius=inner_r)
+    monitor.blit(glass, (side, top))
+
+    # Subtle curved glass rim shadow over the tube perimeter
+    pygame.draw.rect(monitor, (10, 11, 14, 180), tube_rect, width=max(2, bevel_pad // 3), border_radius=inner_r)
+
+    # Bottom chin details: minimalist recessed badge bar + control pips + glowing green power LED
+    chin_cy = top + gh + chin // 2
+
+    # Center recessed badge plate
+    badge_w = max(36, round(total_w * 0.085))
+    badge_h = max(6, round(chin * 0.24))
+    badge_rect = pygame.Rect((total_w - badge_w) // 2, chin_cy - badge_h // 2, badge_w, badge_h)
+    pygame.draw.rect(monitor, (26, 28, 32, 255), badge_rect, border_radius=max(2, badge_h // 2))
+    pygame.draw.rect(monitor, (62, 66, 74, 220), badge_rect, width=1, border_radius=max(2, badge_h // 2))
+
+    # Bottom-right power button + glowing green power LED + two tiny adjustment pips
+    right_x = total_w - side - max(10, round(side * 0.45))
+    btn_w = max(14, round(chin * 0.42))
+    btn_h = max(8, round(chin * 0.26))
+    btn_rect = pygame.Rect(right_x - btn_w, chin_cy - btn_h // 2, btn_w, btn_h)
+    pygame.draw.rect(monitor, (24, 26, 30, 255), btn_rect, border_radius=max(2, btn_h // 3))
+    pygame.draw.rect(monitor, (66, 70, 78, 220), btn_rect, width=1, border_radius=max(2, btn_h // 3))
+
+    led_r = max(3, round(chin * 0.11))
+    led_cx = btn_rect.left - max(12, round(chin * 0.36))
+    # Soft green LED glow halo
+    halo_r = led_r * 3
+    halo = pygame.Surface((halo_r * 2, halo_r * 2), pygame.SRCALPHA)
+    pygame.draw.circle(halo, (64, 235, 115, 55), (halo_r, halo_r), halo_r)
+    pygame.draw.circle(halo, (88, 248, 136, 115), (halo_r, halo_r), max(2, int(led_r * 1.8)))
+    monitor.blit(halo, (led_cx - halo_r, chin_cy - halo_r))
+    pygame.draw.circle(monitor, (96, 255, 145, 255), (led_cx, chin_cy), led_r)
+    pygame.draw.circle(monitor, (220, 255, 230, 255), (led_cx - max(1, led_r // 3), chin_cy - max(1, led_r // 3)), max(1, led_r // 3))
+
+    # Two subtle brightness/contrast mini buttons to the left of the LED
+    pip_r = max(2, round(chin * 0.08))
+    for i in range(2):
+        px = led_cx - max(18, round(chin * 0.55)) - i * max(12, round(chin * 0.36))
+        pygame.draw.circle(monitor, (24, 26, 30, 255), (px, chin_cy), pip_r + 1)
+        pygame.draw.circle(monitor, (58, 62, 70, 220), (px, chin_cy), pip_r)
+
+    return monitor
+
+
 def apply_crt(
     src: pygame.Surface,
     *,
     curvature: float = DEFAULT_CURVATURE,
-    bloom_strength: int = 62,
+    bloom_strength: int = 54,
+    frame_monitor: bool = True,
 ) -> pygame.Surface:
-    """Return a new SRCALPHA surface with CRT phosphor bloom, scanlines, vignette, glare, and curvature."""
+    """Return a new SRCALPHA surface with subtle curved CRT glass inside a retro monitor bezel."""
     w, h = src.get_size()
     if w <= 0 or h <= 0:
         return pygame.Surface((max(1, w), max(1, h)), pygame.SRCALPHA)
 
-    lit = _add_phosphor_bloom(src, strength=bloom_strength)
-    shade, glare = _overlay_surfaces(w, h)
+    # Small dark overscan pad so outer ANSI characters never crowd the curved inner bezel
+    overscan = max(4, round(min(w, h) * 0.02)) if frame_monitor else 0
+    if overscan > 0:
+        padded = pygame.Surface((w + 2 * overscan, h + 2 * overscan))
+        padded.fill((6, 7, 10))
+        padded.blit(src, (overscan, overscan))
+    else:
+        padded = src
+
+    pw, ph = padded.get_size()
+    lit = _add_phosphor_bloom(padded, strength=bloom_strength)
+    shade, glare = _overlay_surfaces(pw, ph)
     lit.blit(shade, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
     lit.blit(glare, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
-    return _barrel_warp(lit, curvature)
+    glass = _barrel_warp(lit, curvature)
+
+    if not frame_monitor:
+        return glass
+
+    side, top, chin = bezel_margins(pw, ph)
+    return _draw_monitor_housing(glass, side, top, chin)
