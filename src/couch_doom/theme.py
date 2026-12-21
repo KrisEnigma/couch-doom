@@ -39,22 +39,79 @@ HOUSE_HUE = 8 / 360
 HOUSE_RANGE = 8 / 360  # keep near-red art on the house theme and its gold labels
 
 
+TEXT_REFERENCE: Color = (240, 232, 218)  # matches ui.TEXT for perceptual bar contrast
+
+
+def relative_luminance(color: Color) -> float:
+    """WCAG 2.1 relative luminance for an 8-bit sRGB colour."""
+    def _lin(channel: int) -> float:
+        c = channel / 255.0
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * _lin(color[0]) + 0.7152 * _lin(color[1]) + 0.0722 * _lin(color[2])
+
+
+def contrast_ratio(a: Color, b: Color) -> float:
+    """WCAG 2.1 contrast ratio between two sRGB colours (1.0 to 21.0)."""
+    la, lb = relative_luminance(a), relative_luminance(b)
+    hi, lo = (la, lb) if la >= lb else (lb, la)
+    return (hi + 0.05) / (lo + 0.05)
+
+
 def _hls(h: float, l: float, s: float) -> Color:
     return tuple(int(c * 255) for c in colorsys.hls_to_rgb(h, l, s))
+
+
+def _ensure_contrast(
+    h: float,
+    l: float,
+    s: float,
+    targets: tuple[tuple[Color, float], ...],
+    *,
+    lighter: bool,
+) -> tuple[float, Color]:
+    """Adjust HLS lightness (preserving hue and punchy saturation) until every target contrast ratio holds."""
+    def _ok(val: float) -> bool:
+        col = _hls(h, val, s)
+        return all(contrast_ratio(col, bg) >= req for bg, req in targets)
+
+    if _ok(l):
+        return l, _hls(h, l, s)
+    lo, hi = (l, 0.92) if lighter else (0.08, l)
+    for _ in range(18):
+        mid = (lo + hi) * 0.5
+        if _ok(mid):
+            if lighter:
+                hi = mid
+            else:
+                lo = mid
+        else:
+            if lighter:
+                lo = mid
+            else:
+                hi = mid
+    best = hi if lighter else lo
+    return best, _hls(h, best, s)
 
 
 def for_hue(hue: float) -> Theme:
     # Quantize only the cache key; derive the colors from the detected art hue itself.
     key = round(hue * 3600) % 3600
     h = key / 3600
-    # Same lightness/saturation ladder as the house colours, so contrast and legibility carry over.
+    bg_top = _hls(h, 0.08, 0.17)
+    bg_bottom = _hls(h, 0.12, 0.60)
+    # Perceptual contrast floors keep yellow/green/teal bars dark enough for TEXT and
+    # lift deep blue/indigo/violet accents and labels so every art hue stays crisp on dark TVs.
+    bar_l, bar_left = _ensure_contrast(h, 0.30, 0.62, ((TEXT_REFERENCE, 5.5),), lighter=False)
+    bar_right = _hls(h, min(0.21, bar_l * 0.70), 0.58)
+    _, accent = _ensure_contrast(h, 0.50, 0.78, ((bg_top, 4.5),), lighter=True)
+    _, label = _ensure_contrast(h, 0.62, 0.78, ((bg_bottom, 5.5), (bar_left, 4.0)), lighter=True)
     return Theme(
         key,
-        label=_hls(h, 0.62, 0.78),
-        accent=_hls(h, 0.50, 0.75),
-        bar=(_hls(h, 0.30, 0.62), _hls(h, 0.21, 0.58)),
-        bg_top=_hls(h, 0.08, 0.17),
-        bg_bottom=_hls(h, 0.12, 0.60),
+        label=label,
+        accent=accent,
+        bar=(bar_left, bar_right),
+        bg_top=bg_top,
+        bg_bottom=bg_bottom,
     )
 
 

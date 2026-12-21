@@ -2174,7 +2174,7 @@ class App:
         # Veil so the title art dissolves into the page at the bottom. Left and right stay crisp crop
         # edges: fading only one side made off-centre art look lopsided.
         def veil(u: float, v: float) -> float:
-            bottom = _smoothstep((v - 0.22) / 0.56)
+            bottom = _smoothstep((v - 0.16) / 0.50)
             top = 0.75 * (1 - _smoothstep(v / 0.16))
             return max(0.30, bottom, top)
 
@@ -3327,7 +3327,7 @@ class App:
             scrim = pygame.Surface((1, h), pygame.SRCALPHA)  # 1-px column stretched horizontally on draw
             for y in range(h):
                 t = y / max(1, h - 1)
-                band = 0.0 if t < 0.55 else ((t - 0.55) / 0.45) ** 1.4 * 0.78
+                band = 0.0 if t < 0.50 else _smoothstep((t - 0.50) / 0.42) * 0.90
                 scrim.set_at((0, y), (8, 6, 6, round(255 * band)))
             self._attract_scrim = scrim
             self._attract_scrim_full = None
@@ -4290,7 +4290,7 @@ class App:
         surf.blit(scaled, at)
 
         def scrim(u: float, v: float) -> float:
-            return max(0.15, 0.97 * _smoothstep((v - 0.42) / 0.5), 0.55 * (1 - _smoothstep(u / 0.6)) * _smoothstep((v - 0.25) / 0.5))
+            return max(0.15, 0.97 * _smoothstep((v - 0.36) / 0.48), 0.55 * (1 - _smoothstep(u / 0.6)) * _smoothstep((v - 0.25) / 0.5))
 
         surf.blit(self._bg_overlay(bg, pygame.Rect((0, 0), size), self._alpha_mask(size, scrim)), (0, 0))
         return surf, (w, h, aspect)

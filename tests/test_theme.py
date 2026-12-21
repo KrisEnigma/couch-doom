@@ -96,3 +96,54 @@ def test_invalid_global_color_palette_falls_back_to_automatic(tmp_path):
 
     path.write_text('{"color_palette":1}', encoding="utf-8")
     assert State(path).color_palette == "auto"
+
+
+def test_every_hue_and_palette_meets_living_room_contrast_floors():
+    from couch_doom.theme import contrast_ratio, for_hue
+    from couch_doom.ui import TEXT
+
+    themes = [HOUSE] + [theme_for_palette(k) for k, _ in PALETTES if k != "auto"]
+    themes += [for_hue(deg / 360) for deg in range(0, 360, 5)]
+
+    for t in themes:
+        assert contrast_ratio(t.label, t.bg_bottom) >= 5.5, f"label too dim for key={t.key}"
+        assert contrast_ratio(TEXT, t.bar[0]) >= 5.5, f"selection bar too bright for key={t.key}"
+        assert contrast_ratio(t.label, t.bar[0]) >= 4.0, f"label over bar too low for key={t.key}"
+        if t is not HOUSE:
+            assert contrast_ratio(t.accent, t.bg_top) >= 4.5, f"accent too dim for key={t.key}"
+        else:
+            assert contrast_ratio(t.accent, t.bg_top) >= 4.0
+
+
+def test_titlepic_veil_and_attract_scrim_protect_text_over_bright_art():
+    from couch_doom.theme import contrast_ratio
+    from couch_doom.ui import ATTRACT_DIM, App, MUTED, TEXT, _smoothstep
+
+    def _blend(top, bot, alpha):
+        return tuple(round(top[i] * alpha + bot[i] * (1.0 - alpha)) for i in range(3))
+
+    white = (255, 255, 255)
+    blurb = (206, 194, 178)
+
+    # Main menu veil over pure-white TITLEPIC: upper hero stays clear (<= 0.35),
+    # while lower detail-text zone (v >= 0.55) keeps blurb and title text WCAG AA+.
+    app = App.__new__(App)
+    app.s = 1.0
+    app.w, app.h = 1920, 1080
+    app.list_rect = pygame.Rect(72, 268, 850, 708)
+    app.list_edge = 960
+    app.art_rect = pygame.Rect(960, 0, 960, 778)
+    veil_mask = app._make_masks()["veil"][1]
+    hero_alpha = veil_mask.get_at((480, int(778 * 0.25))).a / 255.0
+    detail_alpha = veil_mask.get_at((480, int(778 * 0.55))).a / 255.0
+    assert hero_alpha <= 0.35
+    detail_bg = _blend(HOUSE.bg_bottom, white, detail_alpha)
+    assert contrast_ratio(TEXT, detail_bg) >= 7.0
+    assert contrast_ratio(blurb, detail_bg) >= 5.0
+
+    # Attract scrim over pure-white TITLEPIC: upper half untouched, bottom caption zone >= 4.5 for MUTED.
+    art_dimmed = _blend(white, (8, 6, 6), ATTRACT_DIM)
+    caption_band = _smoothstep((0.85 - 0.50) / 0.42) * 0.90
+    caption_bg = _blend((8, 6, 6), art_dimmed, caption_band)
+    assert contrast_ratio(TEXT, caption_bg) >= 10.0
+    assert contrast_ratio(MUTED, caption_bg) >= 4.5
