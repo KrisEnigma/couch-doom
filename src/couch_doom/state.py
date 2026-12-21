@@ -158,6 +158,10 @@ class State:
         self.color_palette = palette if palette in MANUAL_PALETTE_KEYS else "auto"
         self._save()
 
+    def set_attract_seconds(self, seconds: int) -> None:
+        self.attract_seconds = max(0, int(seconds))
+        self._save()
+
     def set_language(self, code: str) -> None:
         self.language = code if code in LANGUAGE_CODES else "en"
         self.language_source = "menu"

@@ -73,7 +73,7 @@ def _install_cached_wheel(python: str, wheel_dir: Path | None) -> bool:
     if wheel_dir is None:
         return False
     for wheel in cached_wheels(wheel_dir):
-        result = subprocess.run([python, "-m", "pip", "install", "--no-deps", str(wheel)], check=False)
+        result = subprocess.run([python, "-m", "pip", "install", "--no-deps", "--force-reinstall", str(wheel)], check=False)
         if result.returncode == 0:
             print(f"tinysoundfont: using cached {wheel.name}", flush=True)
             return True
@@ -94,7 +94,7 @@ def _store_wheel(python: str, source: Path, wheel_dir: Path) -> None:
             old.unlink()
         stored = wheel_dir / built.name
         shutil.copy2(built, stored)
-    _run([python, "-m", "pip", "install", "--no-deps", str(stored)])
+    _run([python, "-m", "pip", "install", "--no-deps", "--force-reinstall", str(stored)])
 
 
 def install(python: str = sys.executable, wheel_dir: Path | None = None) -> None:
@@ -128,7 +128,7 @@ def install(python: str = sys.executable, wheel_dir: Path | None = None) -> None
         if wheel_dir is not None:
             _store_wheel(python, source, wheel_dir)
         else:
-            _run([python, "-m", "pip", "install", "--no-deps", "--no-build-isolation", str(source)])
+            _run([python, "-m", "pip", "install", "--no-deps", "--no-build-isolation", "--force-reinstall", str(source)])
 
 
 def main() -> None:

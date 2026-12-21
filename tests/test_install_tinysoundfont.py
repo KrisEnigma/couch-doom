@@ -47,7 +47,7 @@ class TinysoundfontPatchTests(unittest.TestCase):
 
             with patch.object(install_tinysoundfont.subprocess, "run", run):
                 install_tinysoundfont.install(sys.executable, wheel_dir)
-        self.assertEqual(seen, [[sys.executable, "-m", "pip", "install", "--no-deps", str(wheel)]])
+        self.assertEqual(seen, [[sys.executable, "-m", "pip", "install", "--no-deps", "--force-reinstall", str(wheel)]])
 
     def test_store_wheel_compiles_copies_and_installs(self):
         import tempfile
@@ -75,5 +75,5 @@ class TinysoundfontPatchTests(unittest.TestCase):
             expected_stored = wheel_dir / f"tinysoundfont-{install_tinysoundfont.VERSION}-cp314-cp314-test.whl"
             self.assertTrue(expected_stored.is_file())
             self.assertFalse(old_wheel.exists())
-            self.assertEqual(seen[-1], [sys.executable, "-m", "pip", "install", "--no-deps", str(expected_stored)])
+            self.assertEqual(seen[-1], [sys.executable, "-m", "pip", "install", "--no-deps", "--force-reinstall", str(expected_stored)])
 

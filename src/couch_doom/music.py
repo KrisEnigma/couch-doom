@@ -485,7 +485,10 @@ class MidiRenderer:
             start = len(samples) - fade
             # One C-level pass instead of a quarter-million Python multiplies holding the GIL.
             samples[start:] = array("f", map(operator.mul, samples[start:], _fade_ramp(fade)))
-        peak, rms = _pcm_stats(samples)
+        stats = _pcm_stats(samples, cancel=cancel)
+        if stats is None:
+            return None
+        peak, rms = stats
         return samples, peak, rms
 
 
@@ -505,13 +508,18 @@ MIDI_LIMIT_KNEE = 0.80  # soft-limit only rare peaks above this so transients ne
 MIDI_LIMIT_HEADROOM = 0.16  # tanh ceiling: 0.80 + 0.16 = 0.96 (< 1.0)
 
 
-def _normalize_pcm(pcm: bytes | array, rms: float, chunk_size: int = 16_384) -> tuple[bytes, float, float, float]:
+def _normalize_pcm(
+    pcm: bytes | array, rms: float, chunk_size: int = 32_768,
+    cancel: threading.Event | None = None,
+) -> tuple[bytes, float, float, float] | None:
     """Normalize float32 stereo PCM directly to MIDI_TARGET_DB with a gentle soft-knee limiter on peaks.
 
     Normalizing with channel volume alone crushed spiky tracks like Doom II's D_DM2TTL down to vol=0.32 while
     leaving quiet sparse MIDIs clamped at vol=1.00 (>10 dB swing). Scaling in float with soft-limiting brings
     every track into a tight, consistent range without clipping.
     """
+    if cancel is not None and cancel.is_set():
+        return None
     if rms <= 0.0:
         return (pcm.tobytes() if isinstance(pcm, array) else pcm), 1.0, 0.0, 0.0
     target_rms = 10 ** (MIDI_TARGET_DB / 20)
@@ -527,6 +535,8 @@ def _normalize_pcm(pcm: bytes | array, rms: float, chunk_size: int = 16_384) -> 
     squares = 0.0
     count = len(samples)
     for start in range(0, count, chunk_size):
+        if cancel is not None and cancel.is_set():
+            return None
         end = min(count, start + chunk_size)
         chunk = samples[start:end]
         scaled = [x * gain for x in chunk]
@@ -563,7 +573,9 @@ def _fade_ramp(length: int) -> array:
 _sum_squares = getattr(math, "sumprod", None) or (lambda a, b: sum(map(operator.mul, a, b)))  # sumprod: 3.12+
 
 
-def _pcm_stats(samples: array, chunk_size: int = 32_768) -> tuple[float, float]:
+def _pcm_stats(
+    samples: array, chunk_size: int = 32_768, cancel: threading.Event | None = None,
+) -> tuple[float, float] | None:
     """Measure float PCM in bounded chunks so MIDI analysis yields to the UI thread.
 
     Each chunk is measured by C loops (max, min, a sum of products): a Python loop over 2.6 million samples took a
@@ -572,6 +584,8 @@ def _pcm_stats(samples: array, chunk_size: int = 32_768) -> tuple[float, float]:
     squares = 0.0
     count = len(samples)
     for start in range(0, count, chunk_size):
+        if cancel is not None and cancel.is_set():
+            return None
         chunk = samples[start : start + chunk_size]
         peak = max(peak, max(chunk), -min(chunk))
         squares += _sum_squares(chunk, chunk)
@@ -671,7 +685,10 @@ def _prepare(
                 log.write("music: MIDI render failed", f"Track '{track.name}' produced no output after {elapsed:.2f}s")
             return None
         samples, peak, rms = result
-        pcm, gain, out_peak, out_rms = _normalize_pcm(samples, rms)
+        normalized = _normalize_pcm(samples, rms, cancel=cancel)
+        if normalized is None:
+            return None
+        pcm, gain, out_peak, out_rms = normalized
         vol = 1.0 if out_rms > 0 else VOLUME
         log.write("music: MIDI rendered", f"Track '{track.name}': {len(track.midi_data or b'')} bytes MIDI -> {len(pcm)} bytes PCM in {elapsed:.2f}s (raw peak={peak:.3f} rms={rms:.3f} -> gain={gain:.2f}, out peak={out_peak:.3f} rms={out_rms:.3f}, vol={vol:.2f})")
         return Prepared("pcm", pcm, vol, sig)
@@ -723,6 +740,8 @@ def _identify_preset(preset, soundfont: Path | None, cancel: threading.Event) ->
     iwad, files = presented_files(preset)
     selection_key = music_cache.selection_key(asset_cache.key_for(preset, iwad, load_order(preset)), iwad, list(files))
     found = _find_track(iwad, list(files), soundfont, cancel, selection_key)
+    if cancel.is_set():
+        raise InterruptedError("track lookup cancelled")  # do not cache a cancelled peek as no-music
     return found[1] if found else None
 
 

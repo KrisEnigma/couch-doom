@@ -2036,14 +2036,21 @@ class App:
         else:
             pygame.display.flip()
 
-    def _font(self, size: float, bold: bool = False, mono: bool = False) -> pygame.font.Font:
+    def _font(self, size: float, bold: bool = False, mono: bool = False, brand: bool = False) -> pygame.font.Font:
         px = max(9, int(size * self.s))
-        key = (px, bold, mono)
+        key = (px, bold, mono, brand)
         if key not in self._fonts:
             # Bundled files with a real bold, so every OS looks the same; SDL_ttf's synthetic bold has jagged edges.
             # ScriptFont falls back to the bundled Noto/DejaVu fonts for Greek, Cyrillic, Arabic, Thai and CJK.
-            name = "JetBrainsMono-Regular.ttf" if mono else "Barlow-Bold.ttf" if bold else "Barlow-Regular.ttf"
-            self._fonts[key] = ScriptFont(name, px, bold=bold, mono=mono)
+            if brand:
+                name = "Oxanium-ExtraBold.ttf"
+            elif mono:
+                name = "JetBrainsMono-Regular.ttf"
+            elif bold:
+                name = "Barlow-Bold.ttf"
+            else:
+                name = "Barlow-Regular.ttf"
+            self._fonts[key] = ScriptFont(name, px, bold=bold or brand, mono=mono)
         return self._fonts[key]
 
     def _layout(self) -> None:
@@ -3370,7 +3377,7 @@ class App:
             pad_x = int(64 * s)
             pad_y = int(52 * s)
             pulse = 0.35 + 0.50 * (0.5 + 0.5 * math.sin(now * 2.0))
-            hint = self._text(tr("attract.press_any"), self._font(20), MUTED)
+            hint = self._text(tr("attract.press_any"), self._font(28), MUTED)
             hint.set_alpha(max(0, min(255, round(255 * fade * pulse))))
             self.screen.blit(hint, (self.w - pad_x - hint.get_width(), self.h - pad_y - hint.get_height()))
             _reset_alpha(hint)
@@ -3567,6 +3574,7 @@ class App:
             ("sounds", tr("menu.sounds")),
             ("recent", tr("menu.recent")),
             ("fullscreen", tr("menu.fullscreen")),
+            ("attract", tr("menu.attract")),
         ]
         items.append(("colors", tr("menu.colors")))
         items.append(("language", tr("menu.language")))
@@ -3574,6 +3582,20 @@ class App:
             items.append(("launcher", tr("menu.launcher")))
         items.extend((("help", tr("menu.help")), ("quit", tr("menu.quit"))))
         return items
+
+    def _cycle_attract(self, delta: int) -> None:
+        presets = (0, 30, 60, 120, 300)
+        cur = int(round(self._attract_after))
+        if cur in presets:
+            nxt = presets[(presets.index(cur) + delta) % len(presets)]
+        elif delta > 0:
+            nxt = next((p for p in presets if p > cur), presets[0])
+        else:
+            nxt = next((p for p in reversed(presets) if p < cur), presets[-1])
+        self.state.set_attract_seconds(nxt)
+        self._attract_after = float(nxt)
+        self._last_activity = time.monotonic()
+        self._sound("open")
 
     def _cycle_color_palette(self, delta: int) -> None:
         keys = [key for key, _ in PALETTES]
@@ -3608,6 +3630,8 @@ class App:
                 return  # one nudge is one toggle; a held key would flip it again every repeat
             self._toggle_window()
             self._sound("open")
+        elif key == "attract":
+            self._cycle_attract(delta)
         elif key == "colors":
             self._cycle_color_palette(delta)
         elif key == "language":
@@ -3634,6 +3658,8 @@ class App:
         elif key == "fullscreen":
             self._toggle_window()
             self._sound("open")
+        elif key == "attract":
+            self._cycle_attract(1)
         elif key == "colors":
             self._cycle_color_palette(1)
         elif key == "language":
@@ -3791,7 +3817,9 @@ class App:
                 hit.hover()
         elif t == pygame.MOUSEWHEEL:
             self._mouse_on()
-            notches = event.y if event.flipped else -event.y
+            # SDL already applies OS natural-scrolling direction to event.y; event.flipped only
+            # flags that SDL flipped it (for apps wanting raw physical wheel direction).
+            notches = -event.y
             if self.blocked or not notches:
                 return
             if self.mode == "list" and self.rows:
@@ -4626,19 +4654,23 @@ class App:
 
     def _draw_header(self, now: float) -> None:
         s, m = self.s, self.margin
-        brand_font = self._font(88, bold=True)
-        brand = self._shadowed("COUCH DOOM", brand_font, TEXT)  # brand stays English
+        brand_font = self._font(88, brand=True)
+        brand_couch = self._shadowed("Couch", brand_font, TEXT)  # brand stays English
+        brand_doom = self._shadowed("Doom", brand_font, self.theme.accent)
+        couch_w = brand_font.size("Couch")[0]
+        brand_w = couch_w + brand_doom.get_width()
+        brand_h = max(brand_couch.get_height(), brand_doom.get_height())
         brand_pos = (m - int(4 * s), m - int(18 * s))
-        self.screen.blit(brand, brand_pos)
+        self.screen.blit(brand_couch, brand_pos)
+        self.screen.blit(brand_doom, (brand_pos[0] + couch_w, brand_pos[1]))
         ver = self._tracked(f"v{__version__}", 18, MUTED, tracking=0.16)
         baseline = brand_pos[1] + brand_font.get_ascent()
-        self.screen.blit(ver, (brand_pos[0] + brand.get_width() + int(10 * s), baseline - self._font(18, bold=True).get_ascent()))
-        stripe_y = m + brand.get_height() - int(14 * s)
-        canvas.rect(self.screen, self.theme.accent, (m, stripe_y, int(150 * s), int(7 * s)))
+        self.screen.blit(ver, (brand_pos[0] + brand_w + int(10 * s), baseline - self._font(18, bold=True).get_ascent()))
+        tag_y = baseline + int(24 * s)
         tag = self._tracked(
             tr("header.from_launcher", launcher=self.opts.launcher) if self.opts.launcher else tr("header.couch_launcher"),
             18, self.theme.accent, tracking=0.3)
-        tag_pos = (m + int(168 * s), stripe_y + int(4 * s) - tag.get_height() // 2)
+        tag_pos = (m, tag_y - tag.get_height() // 2)
         self.screen.blit(tag, tag_pos)
         if self.launchers and self.mode == "list":
             self.hits.append(Hit(tag.get_rect(topleft=tag_pos).inflate(int(24 * s), int(20 * s)), self._open_picker))
@@ -5142,7 +5174,7 @@ class App:
         s = self.s
         t = _ease_out((now - self.menu_opened) / 0.2)
         items = self._menu_items()
-        pad, row_h, head_h = int(30 * s), int(60 * s), int(72 * s)
+        pad, row_h, head_h = int(26 * s), int(55 * s), int(64 * s)
         width = min(self.w - 2 * self.margin, int(760 * s))
         height = 2 * pad + head_h + len(items) * row_h
         box = pygame.Rect(0, 0, width, height)
@@ -5165,7 +5197,7 @@ class App:
             if selected:
                 self.screen.blit(draw.rounded_rect(rect.width, rect.height - int(5 * s), 9 * s, (255, 255, 255, 16)), rect)
                 canvas.rect(self.screen, self.theme.accent,
-                                 (rect.x, rect.y + int(12 * s), int(5 * s), rect.height - int(29 * s)))
+                                 (rect.x, rect.y + int(10 * s), int(5 * s), rect.height - int(25 * s)))
             self.hits.append(Hit(rect, lambda i=index: self._menu_pick(i), lambda i=index: self._menu_hover(i)))
             ink = TEXT if selected and enabled else MUTED if enabled else DIM
             row_font = selected_font if selected else font
@@ -5187,6 +5219,15 @@ class App:
                     "fullscreen": not self.windowed,
                 }[key]
                 value = tr("menu.on") if on else tr("menu.off")
+            elif key == "attract":
+                sec = int(round(self._attract_after))
+                on = sec > 0
+                if not on:
+                    value = tr("menu.off")
+                elif sec >= 60 and sec % 60 == 0:
+                    value = tr("menu.minutes", count=sec // 60)
+                else:
+                    value = tr("menu.seconds", count=sec)
             elif key == "colors":
                 palette = self._current_palette_key()
                 value = tr(f"palette.{palette}") if palette else tr("palette.auto")
