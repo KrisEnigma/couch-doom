@@ -9,6 +9,10 @@ Use it from the couch, at your desk or on a Steam Deck. Runs on Windows, macOS a
 ![CouchDoom showing an Eviternity II preset with its title art, logo and description](docs/screenshots/eviternity-2.jpg)
 
 <p>
+  <img src="docs/screenshots/heretic.jpg" width="49%" alt="Heretic with its title art, logo and description">
+  <img src="docs/screenshots/hexen.jpg" width="49%" alt="Hexen with its title art, logo and description">
+</p>
+<p>
   <img src="docs/screenshots/alien-vendetta.jpg" width="49%" alt="Alien Vendetta with its title art">
   <img src="docs/screenshots/valiant.jpg" width="49%" alt="Valiant with its title art and description">
 </p>
@@ -95,18 +99,17 @@ Escape or Start opens the menu. From there you can return to the list, refresh l
 
 Language follows the OS on first run when CouchDoom supports it (32 languages: English, Spanish, Brazilian Portuguese, French, German, Italian, Polish, Dutch, Swedish, Czech, Turkish, Hungarian, Russian, Ukrainian, Bulgarian, Greek, Danish, Finnish, Norwegian, Romanian, Slovak, Indonesian, Vietnamese, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese, Arabic, Catalan, Croatian, Slovenian). Change it anytime from the menu. Colors can follow each preset's art or lock one look for the whole app.
 
-<p>
-  <img src="docs/screenshots/menu.jpg" width="49%" alt="The menu open over Chex Quest 3">
-  <img src="docs/screenshots/search.jpg" width="49%" alt="Searching for doom 2 with the on-screen keyboard, matches listed beside it">
-</p>
+![The menu open over Chex Quest 3](docs/screenshots/menu.jpg)
 
 Fold a group heading when you want that section out of the way. Search still finds presets inside collapsed groups, and it matches the files a preset loads as well as its name, so `brutal` finds the preset that loads `brutalv22.pk3`. Favorites stay near the top.
+
+![Searching for myhouse with the on-screen keyboard, matching preset listed beside it](docs/screenshots/search.jpg)
 
 B closes an open panel and does nothing on the main selector. Mouse and keyboard prompts are available too. CouchDoom hides while a game runs and returns when it closes.
 
 ## What you'll see and hear
 
-- Each preset can show its title screen, logo, title music and readme. ENDOOM appears when the preset includes one, with an optional curved CRT shader toggle (`Y` / `C`) right inside the viewer. Title art and readmes are cached in a file named after the preset. Delete that file and refresh the list to rebuild one preset.
+- Each preset can show its title screen, logo, title music and readme. ENDOOM appears when the preset includes one, rendered on a curved CRT display. Title art and readmes are cached in a file named after the preset. Delete that file and refresh the list to rebuild one preset.
 - Launching a preset uses an authentic 160-column Doom screen-melt transition into the game's loading screen.
 - Mods without their own title art can use their loading screen instead.
 - Menu sounds come from a Doom-family IWAD when available, or from bundled Freedoom sounds when they aren't.
@@ -114,14 +117,13 @@ B closes an open panel and does nothing on the main selector. Mouse and keyboard
 - MIDI title tracks are leveled to a consistent loudness, with smooth volume fades when attract mode starts and ends.
 - WAD, PK3 and IPK3 files are supported; PK7 isn't.
 
-<p>
-  <img src="docs/screenshots/readme.jpg" width="49%" alt="Ancient Aliens' readme in the info sheet">
-  <img src="docs/screenshots/endoom.jpg" width="49%" alt="Ancient Aliens' ENDOOM screen in the info sheet with the CRT shader enabled">
-</p>
-<p>
-  <img src="docs/screenshots/attract.jpg" width="49%" alt="Idle attract mode showing Eviternity II full-bleed with its logo">
-  <img src="docs/screenshots/melt.jpg" width="49%" alt="Doom screen-melt transition launching Eviternity II">
-</p>
+![Ancient Aliens' readme in the info sheet](docs/screenshots/readme.jpg)
+
+![Ancient Aliens' ENDOOM screen rendered on a curved CRT display](docs/screenshots/endoom.jpg)
+
+![Idle attract mode showing Sunlust full-bleed with its logo](docs/screenshots/attract.jpg)
+
+![Doom screen-melt transition launching Going Down](docs/screenshots/melt.jpg)
 
 To write your own title, author, year, or description, add `descriptions.json` in the state folder. The key is the file name (`breach.wad`, `brutality.pk3`), and capitals don't matter. CouchDoom uses your text instead of that file's readme. Every field is optional. Refresh list picks up an edit here, and also a text file you change beside the game.
 
