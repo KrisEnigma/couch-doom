@@ -100,11 +100,11 @@ def for_hue(hue: float) -> Theme:
     bg_top = _hls(h, 0.08, 0.17)
     bg_bottom = _hls(h, 0.12, 0.60)
     # Perceptual contrast floors keep yellow/green/teal bars dark enough for TEXT and
-    # lift deep blue/indigo/violet accents and labels so every art hue stays crisp on dark TVs.
+    # lift deep blue/indigo/violet accents and labels without washing them out into pastels.
     bar_l, bar_left = _ensure_contrast(h, 0.30, 0.62, ((TEXT_REFERENCE, 5.5),), lighter=False)
     bar_right = _hls(h, min(0.21, bar_l * 0.70), 0.58)
-    _, accent = _ensure_contrast(h, 0.50, 0.78, ((bg_top, 4.5),), lighter=True)
-    _, label = _ensure_contrast(h, 0.62, 0.78, ((bg_bottom, 5.5), (bar_left, 4.0)), lighter=True)
+    _, accent = _ensure_contrast(h, 0.52, 0.90, ((bg_top, 3.3),), lighter=True)
+    _, label = _ensure_contrast(h, 0.62, 0.86, ((bg_bottom, 5.0), (bar_left, 3.8)), lighter=True)
     return Theme(
         key,
         label=label,
