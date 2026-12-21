@@ -40,6 +40,7 @@ from .launch import LaunchCommand, build_commands, load_order, load_rows, presen
 from . import log
 from .log import closed_early, last_line, needs_extract_retry, spawn
 from .launchers import Launchers
+from .melt import DoomMelt
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
 from .options import Options, OptionsError, Preset, unpack
 from .endoom import COLS, ROWS, Endoom, find_endoom
@@ -69,6 +70,7 @@ OSK_LABELS = {"SPACE": "osk.space", "DELETE": "hint.delete", "CLEAR": "osk.clear
 
 QUIT_CONFIRM_SECONDS = 2.0
 LAUNCH_WIPE_SECONDS = 0.6
+LAUNCH_MELT_SECONDS = 0.75
 LAUNCH_ART_WAIT_SECONDS = 1.2  # a cold unpack or a slow drive: open on the plain backdrop instead of waiting
 HANDOVER_TIMEOUT_SECONDS = handover.DEFAULT_TIMEOUT
 HANDOVER_GRACE_SECONDS = 4 / 60  # cover the engine's first paint; the frame count follows the display
@@ -3575,6 +3577,7 @@ class App:
             ("recent", tr("menu.recent")),
             ("fullscreen", tr("menu.fullscreen")),
             ("attract", tr("menu.attract")),
+            ("screen_melt", tr("menu.screen_melt")),
         ]
         items.append(("colors", tr("menu.colors")))
         items.append(("language", tr("menu.language")))
@@ -3632,6 +3635,9 @@ class App:
             self._sound("open")
         elif key == "attract":
             self._cycle_attract(delta)
+        elif key == "screen_melt":
+            self.state.set_screen_melt(not self.state.screen_melt)
+            self._sound("open")
         elif key == "colors":
             self._cycle_color_palette(delta)
         elif key == "language":
@@ -3660,6 +3666,9 @@ class App:
             self._sound("open")
         elif key == "attract":
             self._cycle_attract(1)
+        elif key == "screen_melt":
+            self.state.set_screen_melt(not self.state.screen_melt)
+            self._sound("open")
         elif key == "colors":
             self._cycle_color_palette(1)
         elif key == "language":
@@ -4114,7 +4123,8 @@ class App:
 
         self._sound("confirm")
         if self.music:
-            self.music.stop(int(LAUNCH_WIPE_SECONDS * 1000))
+            fade_s = LAUNCH_MELT_SECONDS if getattr(getattr(self, "state", None), "screen_melt", False) else LAUNCH_WIPE_SECONDS
+            self.music.stop(int(fade_s * 1000))
         self._play_wipe(preset.name)
         self._warm_allowed.clear()
         try:
@@ -4185,6 +4195,9 @@ class App:
         """The list sinks into shadow while the game's art zooms out of its panel to fill the window, then the
         loading text fades in. The zoom waits for the full-window art (a few frames, usually; the shadow starts
         at once) and begins exactly where the panel shows that art, so the two line up."""
+        if getattr(getattr(self, "state", None), "screen_melt", False):
+            self._play_screen_melt(name)
+            return
         clock = pygame.time.Clock()
         start = time.monotonic()
         poll = self._start_loading_backdrop()
@@ -4224,6 +4237,55 @@ class App:
                 final.set_alpha(int(255 * _smoothstep((t - 0.7) / 0.3)))
                 self.screen.blit(final, (0, 0))
                 _reset_alpha(final)
+            self._flip()
+            clock.tick(self._frame_cap())
+        self.screen.blit(final, (0, 0))
+        self._flip()
+
+    def _melt_cancelled(self) -> bool:
+        """Check for skip/cancel input during a screen-melt without blocking or dropping QUIT events."""
+        cancel_keys = (pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
+        for event in pygame.event.get((pygame.QUIT, pygame.KEYDOWN, pygame.JOYBUTTONDOWN, pygame.CONTROLLERBUTTONDOWN)):
+            if event.type == pygame.QUIT:
+                pygame.event.post(event)
+                return True
+            if event.type == pygame.KEYDOWN and event.key in cancel_keys:
+                return True
+            if event.type in (pygame.JOYBUTTONDOWN, pygame.CONTROLLERBUTTONDOWN):
+                return True
+        return False
+
+    def _play_screen_melt(self, name: str) -> None:
+        """Authentic 160-column Doom f_wipe.c screen-melt from the list into the loading screen."""
+        clock = pygame.time.Clock()
+        start = time.monotonic()
+        poll = self._start_loading_backdrop()
+        self._draw(start)
+        ui_shot = self.screen.copy()
+        melt = DoomMelt(self.w, self.h)
+        final = None
+        melt_at = 0.0
+        cancelled = False
+        while True:
+            now = time.monotonic()
+            pygame.event.pump()
+            if self._melt_cancelled():
+                cancelled = True
+            if final is None and ((ready := poll()) is not None or now - start >= LAUNCH_ART_WAIT_SECONDS or cancelled):
+                backdrop = ready[0] if ready is not None else self._plain_backdrop()
+                final = self._loading_screen(name, backdrop)[0]
+                melt_at = now
+            if cancelled and final is not None:
+                break
+            if final is None:
+                dim = 0.45 * _smoothstep((now - start) / LAUNCH_MELT_SECONDS)
+                self.screen.blit(ui_shot, (0, 0))
+                k = 255 - int(215 * dim)
+                self.screen.fill((k, k, k), special_flags=pygame.BLEND_MULT)
+            else:
+                progress = (now - melt_at) / max(1e-4, LAUNCH_MELT_SECONDS)
+                if melt.render(self.screen, ui_shot, final, progress):
+                    break
             self._flip()
             clock.tick(self._frame_cap())
         self.screen.blit(final, (0, 0))
@@ -5211,12 +5273,13 @@ class App:
                     status.set_alpha(int(255 * max(0.0, 1.0 - age / 2.0)))
                 self.screen.blit(status, (rect.right - status.get_width() - int(22 * s), rect.centery - status.get_height() // 2))
             value, on = None, False
-            if key in ("music", "sounds", "recent", "fullscreen"):
+            if key in ("music", "sounds", "recent", "fullscreen", "screen_melt"):
                 on = {
                     "music": self.state.music,
                     "sounds": self.state.menu_sounds,
                     "recent": self.state.recent_group,
                     "fullscreen": not self.windowed,
+                    "screen_melt": self.state.screen_melt,
                 }[key]
                 value = tr("menu.on") if on else tr("menu.off")
             elif key == "attract":

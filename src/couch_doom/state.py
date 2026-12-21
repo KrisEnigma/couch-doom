@@ -14,7 +14,7 @@ _GENERAL_KEYS = (
     "last_played", "music", "menu_sounds", "recent_group", "windowed",
     "window_width", "window_height", "color_palette", "language", "language_source",
     "update_check", "update_skip", "seen_version", "cache_dir",
-    "attract_seconds", "attract_music", "idle_fps", "renderer", "show_fps",
+    "attract_seconds", "attract_music", "screen_melt", "idle_fps", "renderer", "show_fps",
 )
 RENDERER_CHOICES = ("auto", "gpu", "software")
 ATTRACT_MUSIC_CHOICES = ("slide", "keep", "off")
@@ -48,6 +48,7 @@ class State:
         self.cache_dir: str | None = None  # optional art/music cache root; None uses the platform default
         self.attract_seconds = 120  # idle showcase after this many seconds on the list; 0 turns it off
         self.attract_music = "slide"  # "slide" (ambient slide track), "keep" (current track), or "off" (silent)
+        self.screen_melt = False  # optional classic Doom f_wipe.c screen-melt on game launch
         self.idle_fps = 30  # present rate once the list has settled; 0 keeps every vblank
         self.renderer = "auto"  # "auto" (default, GPU canvas), "gpu", or "software"
         self.show_fps = False  # top-right FPS / Hz / renderer overlay
@@ -95,6 +96,7 @@ class State:
             self.cache_dir = cache if isinstance(cache, str) and cache.strip() else None
             self.attract_seconds = _non_negative_int(data.get("attract_seconds"), 120)
             self.attract_music = _attract_music(data.get("attract_music"))
+            self.screen_melt = bool(data.get("screen_melt", False))
             self.idle_fps = _non_negative_int(data.get("idle_fps"), 30)
             self.renderer = _renderer(data.get("renderer"))
             self.show_fps = bool(data.get("show_fps", False))
@@ -162,6 +164,10 @@ class State:
         self.attract_seconds = max(0, int(seconds))
         self._save()
 
+    def set_screen_melt(self, on: bool) -> None:
+        self.screen_melt = bool(on)
+        self._save()
+
     def set_language(self, code: str) -> None:
         self.language = code if code in LANGUAGE_CODES else "en"
         self.language_source = "menu"
@@ -207,6 +213,7 @@ class State:
             "cache_dir": self.cache_dir,
             "attract_seconds": self.attract_seconds,
             "attract_music": self.attract_music,
+            "screen_melt": self.screen_melt,
             "idle_fps": self.idle_fps,
             "renderer": self.renderer,
             "show_fps": self.show_fps,
@@ -278,6 +285,9 @@ def dumps_settings(data: dict) -> str:
             'Music during the idle showcase: "slide" (default, each slide\'s title music softly), '
             '"keep" (keep current track), or "off" (fade out). COUCHDOOM_ATTRACT_MUSIC overrides this.',
             "attract_music", _attract_music(data.get("attract_music")))
+        + _field(
+            "Classic Doom screen-melt transition on game launch (default: false).",
+            "screen_melt", _bool(data.get("screen_melt", False)))
         + _field(
             "Frame rate once nothing on screen is moving (default: 30; 0 keeps full display refresh). "
             "COUCHDOOM_IDLE_FPS overrides this.",
@@ -365,6 +375,7 @@ def _parse_settings(text: str) -> dict:
         "cache_dir": general.get("cache_dir", "").strip() or None,
         "attract_seconds": _non_negative_int(general.get("attract_seconds", "").strip(), 120),
         "attract_music": _attract_music(general.get("attract_music", "").strip()),
+        "screen_melt": _read_bool(general.get("screen_melt", "false"), False),
         "idle_fps": _non_negative_int(general.get("idle_fps", "").strip(), 30),
         "renderer": _renderer(general.get("renderer", "").strip()),
         "show_fps": _read_bool(general.get("show_fps", "false"), False),
@@ -394,6 +405,7 @@ def _normalize_loaded(data: dict) -> dict:
         "cache_dir": data.get("cache_dir") if isinstance(data.get("cache_dir"), str) else None,
         "attract_seconds": _non_negative_int(data.get("attract_seconds"), 120),
         "attract_music": _attract_music(data.get("attract_music")),
+        "screen_melt": bool(data.get("screen_melt", False)),
         "idle_fps": _non_negative_int(data.get("idle_fps"), 30),
         "renderer": _renderer(data.get("renderer")),
         "show_fps": bool(data.get("show_fps", False)),
