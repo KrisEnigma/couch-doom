@@ -1,15 +1,13 @@
-"""Tests for the authentic 160-column Doom f_wipe.c screen-melt transition."""
+"""Tests for the built-in 160-column Doom f_wipe.c screen-melt launch transition."""
 from __future__ import annotations
 
 import time
-from types import SimpleNamespace
 
 import pygame
 import pytest
 
 from couch_doom import ui
 from couch_doom.melt import DEFAULT_COLUMNS, MAX_DELAY_FRACTION, DoomMelt, build_column_delays, build_column_spans
-from couch_doom.state import State
 from couch_doom.ui import App
 
 SRC_COLOR = (210, 40, 30)
@@ -94,40 +92,12 @@ def test_render_frame_time_is_fast_at_1080p():
     target = pygame.Surface((w, h))
     melt = DoomMelt(w, h, seed=1993)
 
-    # Warm up once, then time 10 mid-melt frames
     melt.render(target, src, dst, 0.4)
     t0 = time.perf_counter()
     for i in range(10):
         melt.render(target, src, dst, 0.1 + i * 0.08)
     avg_ms = (time.perf_counter() - t0) * 1000.0 / 10.0
-    assert avg_ms < 25.0  # easily smooth at 60+ fps even on software surface
-
-
-def test_state_screen_melt_round_trip_and_backfill(tmp_path):
-    path = tmp_path / "settings.ini"
-    path.write_text(
-        "[general]\n"
-        "language = en\n"
-        "language_source = menu\n"
-        "music = true\n",
-        encoding="utf-8",
-    )
-    s = State(path)
-    assert s.screen_melt is False
-    assert "screen_melt = false" in path.read_text(encoding="utf-8")
-
-    s.set_screen_melt(True)
-    assert State(path).screen_melt is True
-
-    # Invalid value falls back to False
-    path.write_text(
-        "[general]\n"
-        "language = en\n"
-        "language_source = menu\n"
-        "screen_melt = maybe\n",
-        encoding="utf-8",
-    )
-    assert State(path).screen_melt is False
+    assert avg_ms < 25.0
 
 
 def _melt_wipe_app(ready_after_polls: int | None = None):
@@ -136,7 +106,6 @@ def _melt_wipe_app(ready_after_polls: int | None = None):
     app.w, app.h, app.s = 640, 360, 0.5
     app.screen = pygame.Surface((app.w, app.h))
     app.art_rect = pygame.Rect(320, 0, 320, 259)
-    app.state = SimpleNamespace(screen_melt=True)
     app._frame_cap = lambda: 240
     app._draw = lambda now: app.screen.fill(SRC_COLOR)
     frames: list[pygame.Surface] = []
@@ -155,8 +124,8 @@ def _melt_wipe_app(ready_after_polls: int | None = None):
     return app, frames
 
 
-def test_play_wipe_uses_screen_melt_when_enabled(monkeypatch):
-    monkeypatch.setattr(ui, "LAUNCH_MELT_SECONDS", 0.08)
+def test_play_wipe_melts_by_default(monkeypatch):
+    monkeypatch.setattr(ui, "LAUNCH_WIPE_SECONDS", 0.08)
     app, frames = _melt_wipe_app(ready_after_polls=None)
     pygame.event.clear()
 
@@ -165,7 +134,6 @@ def test_play_wipe_uses_screen_melt_when_enabled(monkeypatch):
     assert len(frames) >= 2
     assert frames[-1].get_at((0, 0))[:3] == DST_COLOR
     assert frames[-1].get_at((app.w - 1, app.h - 1))[:3] == DST_COLOR
-    # At least one intermediate frame mixes source and destination vertically
     has_mixed = any(
         f.get_at((x, 0))[:3] == DST_COLOR and f.get_at((x, app.h - 1))[:3] == SRC_COLOR
         for f in frames[:-1]
@@ -174,8 +142,8 @@ def test_play_wipe_uses_screen_melt_when_enabled(monkeypatch):
     assert has_mixed
 
 
-def test_play_wipe_screen_melt_exits_immediately_on_cancel(monkeypatch):
-    monkeypatch.setattr(ui, "LAUNCH_MELT_SECONDS", 5.0)  # would take 5s if not cancelled
+def test_play_wipe_exits_immediately_on_cancel(monkeypatch):
+    monkeypatch.setattr(ui, "LAUNCH_WIPE_SECONDS", 5.0)
     app, frames = _melt_wipe_app(ready_after_polls=None)
     pygame.event.clear()
     pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
@@ -186,24 +154,3 @@ def test_play_wipe_screen_melt_exits_immediately_on_cancel(monkeypatch):
 
     assert elapsed < 0.5
     assert frames[-1].get_at((app.w // 2, app.h // 2))[:3] == DST_COLOR
-
-
-def test_menu_toggles_screen_melt(tmp_path):
-    pygame.init()
-    app = App.__new__(App)
-    app.state = State(tmp_path / "settings.ini")
-    app.launchers = None
-    app._sound = lambda name: False
-    app.menu_sel = 0
-
-    keys = [key for key, _ in app._menu_items()]
-    assert "screen_melt" in keys
-    idx = keys.index("screen_melt")
-    assert app.state.screen_melt is False
-
-    app._menu_pick(idx)
-    assert app.state.screen_melt is True
-
-    app.menu_sel = idx
-    app._set_menu_option(-1)
-    assert app.state.screen_melt is False

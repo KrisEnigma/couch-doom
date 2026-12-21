@@ -66,23 +66,3 @@ def test_transition_gives_up_on_art_that_never_arrives(monkeypatch):
     app._play_wipe("Game")
 
     assert frames[-1].get_at((app.w // 2, app.h // 2))[:3] == MARK
-
-
-def test_zoom_starts_with_the_art_where_the_panel_shows_it():
-    pygame.init()
-    app = App.__new__(App)
-    app.w, app.h, app.s = 640, 360, 0.5
-    app.screen = pygame.Surface((app.w, app.h))
-    app.art_rect = pygame.Rect(320, 0, 320, 259)
-    dims = (320, 200, 1.2)
-    (s0, x0, y0), (s1, x1, y1) = app._zoom_path(dims)
-    u, v = 200, 90  # a point of the art, in its own pixels
-    backdrop = pygame.Surface((app.w, app.h))
-    backdrop.fill(ART)
-    backdrop.fill(MARK, (round(x1 + s1 * u) - 4, round(y1 + s1 * 1.2 * v) - 4, 9, 9))
-
-    app._blit_zoomed(backdrop, app._zoom_path(dims), 0.0, app.screen.get_rect(), 1.0)
-
-    assert app.screen.get_at((round(x0 + s0 * u), round(y0 + s0 * 1.2 * v)))[:3] == MARK
-    app._blit_zoomed(backdrop, app._zoom_path(dims), 1.0, app.screen.get_rect(), 1.0)
-    assert app.screen.get_at((round(x1 + s1 * u), round(y1 + s1 * 1.2 * v)))[:3] == MARK

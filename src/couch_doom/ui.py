@@ -69,8 +69,7 @@ OSK_ROWS = [
 OSK_LABELS = {"SPACE": "osk.space", "DELETE": "hint.delete", "CLEAR": "osk.clear", "DONE": "hint.done"}
 
 QUIT_CONFIRM_SECONDS = 2.0
-LAUNCH_WIPE_SECONDS = 0.6
-LAUNCH_MELT_SECONDS = 0.75
+LAUNCH_WIPE_SECONDS = 0.75
 LAUNCH_ART_WAIT_SECONDS = 1.2  # a cold unpack or a slow drive: open on the plain backdrop instead of waiting
 HANDOVER_TIMEOUT_SECONDS = handover.DEFAULT_TIMEOUT
 HANDOVER_GRACE_SECONDS = 4 / 60  # cover the engine's first paint; the frame count follows the display
@@ -3577,7 +3576,6 @@ class App:
             ("recent", tr("menu.recent")),
             ("fullscreen", tr("menu.fullscreen")),
             ("attract", tr("menu.attract")),
-            ("screen_melt", tr("menu.screen_melt")),
         ]
         items.append(("colors", tr("menu.colors")))
         items.append(("language", tr("menu.language")))
@@ -3635,9 +3633,6 @@ class App:
             self._sound("open")
         elif key == "attract":
             self._cycle_attract(delta)
-        elif key == "screen_melt":
-            self.state.set_screen_melt(not self.state.screen_melt)
-            self._sound("open")
         elif key == "colors":
             self._cycle_color_palette(delta)
         elif key == "language":
@@ -3666,9 +3661,6 @@ class App:
             self._sound("open")
         elif key == "attract":
             self._cycle_attract(1)
-        elif key == "screen_melt":
-            self.state.set_screen_melt(not self.state.screen_melt)
-            self._sound("open")
         elif key == "colors":
             self._cycle_color_palette(1)
         elif key == "language":
@@ -4123,8 +4115,7 @@ class App:
 
         self._sound("confirm")
         if self.music:
-            fade_s = LAUNCH_MELT_SECONDS if getattr(getattr(self, "state", None), "screen_melt", False) else LAUNCH_WIPE_SECONDS
-            self.music.stop(int(fade_s * 1000))
+            self.music.stop(int(LAUNCH_WIPE_SECONDS * 1000))
         self._play_wipe(preset.name)
         self._warm_allowed.clear()
         try:
@@ -4191,57 +4182,6 @@ class App:
         else:
             self._notify(tr("toast.back_from", name=preset.name), MUTED)
 
-    def _play_wipe(self, name: str) -> None:
-        """The list sinks into shadow while the game's art zooms out of its panel to fill the window, then the
-        loading text fades in. The zoom waits for the full-window art (a few frames, usually; the shadow starts
-        at once) and begins exactly where the panel shows that art, so the two line up."""
-        if getattr(getattr(self, "state", None), "screen_melt", False):
-            self._play_screen_melt(name)
-            return
-        clock = pygame.time.Clock()
-        start = time.monotonic()
-        poll = self._start_loading_backdrop()
-        self._draw(start)
-        ui_shot = self.screen.copy()
-        full = self.screen.get_rect()
-        art = final = path = None
-        art_at = dim = 0.0
-        while True:
-            now = time.monotonic()
-            pygame.event.pump()
-            if art is None and ((ready := poll()) is not None or now - start >= LAUNCH_ART_WAIT_SECONDS):
-                backdrop, dims, soft = ready or (self._plain_backdrop(), None, None)
-                # Zoom the feathered copy, so the art has no hard edge against the list; _loading_screen writes
-                # its text onto `backdrop`.
-                art, art_at = soft or backdrop.copy(), now
-                final = self._loading_screen(name, backdrop)[0]
-                path = self._zoom_path(dims)
-            t = (now - art_at) / LAUNCH_WIPE_SECONDS if art is not None else 0.0
-            if t >= 1:
-                break
-            # The art fades in over the panel first, holding still where the two line up: a push already under
-            # way would show both. Then a quick push that settles long, like a camera, not a slide.
-            grow = _ease_out_expo((t - 0.12) / 0.68)
-            dim = max(dim, grow, 0.6 * _smoothstep((now - start) / LAUNCH_WIPE_SECONDS))
-            self.screen.blit(ui_shot, (0, 0))
-            k = 255 - int(215 * dim)
-            self.screen.fill((k, k, k), special_flags=pygame.BLEND_MULT)
-            if art is not None:
-                # Without art there's nothing to zoom, so the plain backdrop opens out from the panel instead.
-                a, b = self.art_rect, full
-                clip = full if path else pygame.Rect(
-                    round(_lerp(a.x, b.x, grow)), round(_lerp(a.y, b.y, grow)),
-                    round(_lerp(a.w, b.w, grow)), round(_lerp(a.h, b.h, grow)))
-                self._blit_zoomed(art, path, grow, clip, _smoothstep(t / 0.12))
-            if final is not None and t > 0.7:
-                final.set_alpha(int(255 * _smoothstep((t - 0.7) / 0.3)))
-                self.screen.blit(final, (0, 0))
-                _reset_alpha(final)
-            self._flip()
-            clock.tick(self._frame_cap())
-        self.screen.blit(final, (0, 0))
-        self._flip()
-
     def _melt_cancelled(self) -> bool:
         """Check for skip/cancel input during a screen-melt without blocking or dropping QUIT events."""
         cancel_keys = (pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
@@ -4255,16 +4195,18 @@ class App:
                 return True
         return False
 
-    def _play_screen_melt(self, name: str) -> None:
-        """Authentic 160-column Doom f_wipe.c screen-melt from the list into the loading screen."""
+    def _play_wipe(self, name: str) -> None:
+        """Authentic 160-column Doom f_wipe.c screen-melt from the list into the loading screen.
+        Waits for slow HD art while gently shading the list, then melts straight into the loading screen."""
         clock = pygame.time.Clock()
         start = time.monotonic()
         poll = self._start_loading_backdrop()
         self._draw(start)
         ui_shot = self.screen.copy()
         melt = DoomMelt(self.w, self.h)
+        melt_src = ui_shot
         final = None
-        melt_at = 0.0
+        melt_at = dim = 0.0
         cancelled = False
         while True:
             now = time.monotonic()
@@ -4275,69 +4217,25 @@ class App:
                 backdrop = ready[0] if ready is not None else self._plain_backdrop()
                 final = self._loading_screen(name, backdrop)[0]
                 melt_at = now
+                if dim > 0.0:
+                    melt_src = ui_shot.copy()
+                    k = 255 - int(215 * dim)
+                    melt_src.fill((k, k, k), special_flags=pygame.BLEND_MULT)
             if cancelled and final is not None:
                 break
             if final is None:
-                dim = 0.45 * _smoothstep((now - start) / LAUNCH_MELT_SECONDS)
+                dim = max(dim, 0.6 * _smoothstep((now - start) / max(1e-4, LAUNCH_WIPE_SECONDS)))
                 self.screen.blit(ui_shot, (0, 0))
                 k = 255 - int(215 * dim)
                 self.screen.fill((k, k, k), special_flags=pygame.BLEND_MULT)
             else:
-                progress = (now - melt_at) / max(1e-4, LAUNCH_MELT_SECONDS)
-                if melt.render(self.screen, ui_shot, final, progress):
+                progress = (now - melt_at) / max(1e-4, LAUNCH_WIPE_SECONDS)
+                if melt.render(self.screen, melt_src, final, progress):
                     break
             self._flip()
             clock.tick(self._frame_cap())
         self.screen.blit(final, (0, 0))
         self._flip()
-
-    def _zoom_path(self, dims: tuple | None) -> tuple | None:
-        """The launch zoom's ends: art placed as in the panel, then as across the window, each as (scale, x, y);
-        None for a backdrop without art, which just opens out from the panel."""
-        if dims is None:
-            return None
-        s0, (px, py) = self._panel_fit(*dims)
-        s1, (wx, wy) = self._window_cover(*dims)
-        return (s0, self.art_rect.x + px, self.art_rect.y + py), (s1, wx, wy)
-
-    def _blit_zoomed(self, art: pygame.Surface, path: tuple | None, grow: float, clip: pygame.Rect, alpha: float) -> None:
-        """Draw the full-window backdrop `grow` of the way along the zoom, inside `clip`. Only the visible part
-        is scaled, nearest-neighbour: this runs every frame."""
-        if path is None:
-            k, x, y = 1.0, 0.0, 0.0
-        else:
-            (s0, x0, y0), (s1, x1, y1) = path
-            # A camera move, not two lerps: zoom about the one point the panel view and the window view share,
-            # at a constant rate in scale (geometric), so nothing slides sideways and the push reads as even.
-            ratio = s1 / s0
-            s = s0 * ratio ** grow
-            if abs(ratio - 1) < 1e-6:
-                ox, oy = _lerp(x0, x1, grow), _lerp(y0, y1, grow)
-            else:
-                px, py = (x1 - ratio * x0) / (1 - ratio), (y1 - ratio * y0) / (1 - ratio)
-                ox, oy = px + (x0 - px) * s / s0, py + (y0 - py) * s / s0
-            k = s / s1
-            x, y = ox - k * x1, oy - k * y1
-        src = pygame.Rect(math.floor((clip.x - x) / k), math.floor((clip.y - y) / k),
-                          math.ceil(clip.w / k) + 2, math.ceil(clip.h / k) + 2).clip(art.get_rect())
-        if src.w <= 0 or src.h <= 0:
-            return
-        if isinstance(self.screen, canvas.Canvas):
-            dest = pygame.Rect(round(x + src.x * k), round(y + src.y * k), max(1, round(src.w * k)), max(1, round(src.h * k)))
-            self.screen.set_clip(clip)
-            self.screen.blit_scaled(art, src, dest, alpha)
-            self.screen.set_clip(None)
-            return
-        part = art.subsurface(src)
-        if k != 1.0:
-            part = pygame.transform.scale(part, (max(1, round(src.w * k)), max(1, round(src.h * k))))
-        if alpha < 1:
-            part.set_alpha(int(255 * alpha))
-        self.screen.set_clip(clip)
-        self.screen.blit(part, (round(x + src.x * k), round(y + src.y * k)))
-        self.screen.set_clip(None)
-        if part.get_parent() is art:
-            _reset_alpha(part)
 
     def _hold_loading(self, name: str, launched: log.Launched) -> None:
         """Keep the LOADING screen up until the engine has a window, so a big WAD does not show the desktop.
@@ -5273,13 +5171,12 @@ class App:
                     status.set_alpha(int(255 * max(0.0, 1.0 - age / 2.0)))
                 self.screen.blit(status, (rect.right - status.get_width() - int(22 * s), rect.centery - status.get_height() // 2))
             value, on = None, False
-            if key in ("music", "sounds", "recent", "fullscreen", "screen_melt"):
+            if key in ("music", "sounds", "recent", "fullscreen"):
                 on = {
                     "music": self.state.music,
                     "sounds": self.state.menu_sounds,
                     "recent": self.state.recent_group,
                     "fullscreen": not self.windowed,
-                    "screen_melt": self.state.screen_melt,
                 }[key]
                 value = tr("menu.on") if on else tr("menu.off")
             elif key == "attract":
