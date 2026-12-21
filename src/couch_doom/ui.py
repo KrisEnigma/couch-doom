@@ -5726,7 +5726,11 @@ class App:
             flat.fill(bg, cell)
             if c in blocks:
                 x, y, w, h = blocks[c]
-                flat.fill(fg, (cell.x + round(x * cw), cell.y + round(y * ch), round(w * cw), round(h * ch)))
+                x0 = cell.x + round(x * cw)
+                y0 = cell.y + round(y * ch)
+                x1 = cell.x + round((x + w) * cw)
+                y1 = cell.y + round((y + h) * ch)
+                flat.fill(fg, (x0, y0, x1 - x0, y1 - y0))
             elif c.strip():
                 g = glyphs.get((c, fg))
                 if g is None:

@@ -84,3 +84,44 @@ def test_apply_crt_is_fast_at_typical_endoom_size():
     apply_crt(src)
     ms = (time.perf_counter() - t0) * 1000.0
     assert ms < 120.0
+
+
+def test_endoom_half_blocks_leave_no_1px_gap_on_odd_cell_sizes(monkeypatch):
+    """Regression: round(0.5 * 17) == 8 used to leave row 16 unfilled on lower half-block '▄'."""
+    pygame.init()
+    from couch_doom import ui as ui_mod
+    from couch_doom.endoom import COLS, ROWS, Endoom
+    from couch_doom.ui import App
+
+    buf = bytearray(COLS * ROWS * 2)
+    for i in range(COLS * ROWS):
+        buf[i * 2] = 0xDC  # '▄' lower half-block
+        buf[i * 2 + 1] = 0x09  # bright blue fg (9), black bg (0)
+    endoom = Endoom("REKKR.WAD", bytes(buf))
+
+    class OddFont:
+        def size(self, text: str) -> tuple[int, int]:
+            return (9 * len(text), 17)
+
+        def get_linesize(self) -> int:
+            return 17
+
+    app = App.__new__(App)
+    app.endoom_cache = {}
+    app._font = lambda size, mono=False: OddFont()
+    captured = {}
+
+    orig_apply = ui_mod.apply_crt
+
+    def grab_flat(flat, **kw):
+        captured["flat"] = flat.copy()
+        return orig_apply(flat, **kw)
+
+    monkeypatch.setattr(ui_mod, "apply_crt", grab_flat)
+    app._endoom_surface(endoom, 1200, 800)
+
+    flat = captured["flat"]
+    # Bottom pixel row of cell (0, 0) is y=16 — must be foreground bright blue, NOT black bg!
+    assert flat.get_at((4, 16))[:3] == (85, 85, 255)
+    # Top pixel row of cell (0, 1) is y=17 — must stay black bg (no 1px overflow from cell above)!
+    assert flat.get_at((4, 17))[:3] == (0, 0, 0)
