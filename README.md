@@ -91,7 +91,7 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 | — | Home / End | Jump to the top / bottom of the list or file browser |
 | B | — | Back from an open panel |
 
-Escape or Start opens the menu. From there you can return to the list, refresh launcher data, choose a launcher, toggle title music or menu sounds with Left/Right, switch between full screen and a window, cycle Colors and Language, turn the optional Recently Played group on or off, open Help, or quit.
+Escape or Start opens the menu. From there you can return to the list, refresh launcher data, choose a launcher, toggle title music or menu sounds with Left/Right, switch between full screen and a window, set the Attract mode timer, cycle Colors and Language, turn the optional Recently Played group on or off, open Help, or quit.
 
 Language follows the OS on first run when CouchDoom supports it (32 languages: English, Spanish, Brazilian Portuguese, French, German, Italian, Polish, Dutch, Swedish, Czech, Turkish, Hungarian, Russian, Ukrainian, Bulgarian, Greek, Danish, Finnish, Norwegian, Romanian, Slovak, Indonesian, Vietnamese, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese, Arabic, Catalan, Croatian, Slovenian). Change it anytime from the menu. Colors can follow each preset's art or lock one look for the whole app.
 
@@ -106,16 +106,21 @@ B closes an open panel and does nothing on the main selector. Mouse and keyboard
 
 ## What you'll see and hear
 
-- Each preset can show its title screen, logo, title music and readme. ENDOOM appears when the preset includes one. Title art and readmes are cached in a file named after the preset. Delete that file and refresh the list to rebuild one preset.
+- Each preset can show its title screen, logo, title music and readme. ENDOOM appears when the preset includes one, with an optional curved CRT shader toggle (`Y` / `C`) right inside the viewer. Title art and readmes are cached in a file named after the preset. Delete that file and refresh the list to rebuild one preset.
+- Launching a preset uses an authentic 160-column Doom screen-melt transition into the game's loading screen.
 - Mods without their own title art can use their loading screen instead.
 - Menu sounds come from a Doom-family IWAD when available, or from bundled Freedoom sounds when they aren't.
-- After 120 seconds without input on the list, idle attract mode shows a full-bleed slideshow of your presets' title art with gentle panning, logos and each slide's title music. Any button, key or click wakes it; mouse motion and Alt-Tabbing don't. Set `attract_seconds` (0 turns it off) or `attract_music` (`slide`, `keep` or `off`) in `state/settings.ini`.
+- After 120 seconds without input on the list, idle attract mode shows a full-bleed slideshow of your presets' title art with gentle panning, logos and each slide's title music. Any button, key or click wakes it; mouse motion and Alt-Tabbing don't. Change the timer from the menu, or set `attract_seconds` (0 turns it off) and `attract_music` (`slide`, `keep` or `off`) in `state/settings.ini`.
 - MIDI title tracks are leveled to a consistent loudness, with smooth volume fades when attract mode starts and ends.
 - WAD, PK3 and IPK3 files are supported; PK7 isn't.
 
 <p>
   <img src="docs/screenshots/readme.jpg" width="49%" alt="Ancient Aliens' readme in the info sheet">
-  <img src="docs/screenshots/endoom.jpg" width="49%" alt="Ancient Aliens' ENDOOM screen in the info sheet">
+  <img src="docs/screenshots/endoom.jpg" width="49%" alt="Ancient Aliens' ENDOOM screen in the info sheet with the CRT shader enabled">
+</p>
+<p>
+  <img src="docs/screenshots/attract.jpg" width="49%" alt="Idle attract mode showing Eviternity II full-bleed with its logo">
+  <img src="docs/screenshots/melt.jpg" width="49%" alt="Doom screen-melt transition launching Eviternity II">
 </p>
 
 To write your own title, author, year, or description, add `descriptions.json` in the state folder. The key is the file name (`breach.wad`, `brutality.pk3`), and capitals don't matter. CouchDoom uses your text instead of that file's readme. Every field is optional. Refresh list picks up an edit here, and also a text file you change beside the game.
@@ -150,7 +155,7 @@ A source checkout uses `state/descriptions.json` in the project folder.
 
 CouchDoom is MIT licensed; see [LICENSE](LICENSE).
 
-- **Fonts:** [Barlow](https://github.com/jpt/barlow), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [DejaVu Sans](https://dejavu-fonts.github.io/), [Noto Sans Thai](https://github.com/notofonts/noto-fonts) and [Noto Sans CJK](https://github.com/notofonts/noto-cjk), all under their free font licenses.
+- **Fonts:** [Oxanium](https://github.com/sevmeyer/oxanium), [Barlow](https://github.com/jpt/barlow), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [DejaVu Sans](https://dejavu-fonts.github.io/), [Noto Sans Thai](https://github.com/notofonts/noto-fonts) and [Noto Sans CJK](https://github.com/notofonts/noto-cjk), all under their free font licenses.
 - **Arabic shaping and bidi:** [arabic-reshaper](https://github.com/mpcabd/python-arabic-reshaper) (MIT) and [python-bidi](https://github.com/MeirKriheli/python-bidi) (LGPL).
 - **Controller icons:** [Kenney's Input Prompts](https://kenney.nl/assets/input-prompts), CC0. `third_party/kenney-input-prompts/` keeps the regular keycaps and the regular Xbox, PlayStation, and Switch buttons. The release only ships the glyphs the UI draws, under `src/couch_doom/assets/prompts/`.
 - **Menu sounds:** [Freedoom](https://github.com/freedoom/freedoom), modified BSD license. See the bundled [notice](src/couch_doom/assets/freedoom/THIRD-PARTY-NOTICES.txt).
