@@ -62,6 +62,7 @@
   "hint.update": "Frissítés",
   "hint.all_files": "Minden fájl",
   "hint.doom_files": "Doom-fájlok",
+  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Csoportok becsukása előtt töröld a keresést",
   "toast.loaded": "{count} beállítás betöltve{source}",
   "toast.loaded_from": "{count} beállítás betöltve innen: {launcher}",

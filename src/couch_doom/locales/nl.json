@@ -62,6 +62,7 @@
   "hint.update": "Bijwerken",
   "hint.all_files": "Alle bestanden",
   "hint.doom_files": "Doom-bestanden",
+  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Wis de zoekopdracht voordat je groepen inklapt",
   "toast.loaded": "{count} presets geladen{source}",
   "toast.loaded_from": "{count} presets geladen uit {launcher}",

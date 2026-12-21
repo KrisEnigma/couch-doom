@@ -62,6 +62,7 @@
   "hint.update": "更新",
   "hint.all_files": "所有檔案",
   "hint.doom_files": "Doom 檔案",
+  "hint.crt": "CRT：{state}",
   "toast.clear_search_fold": "收合群組前請先清除搜尋",
   "toast.loaded": "已載入 {count} 個預設{source}",
   "toast.loaded_from": "已從 {launcher} 載入 {count} 個預設",

@@ -39,6 +39,7 @@ from .i18n import t as tr  # not `t`: draw helpers bind local `t` to ease floats
 from .launch import LaunchCommand, build_commands, load_order, load_rows, presented_files, split_args
 from . import log
 from .log import closed_early, last_line, needs_extract_retry, spawn
+from .crt import apply_crt
 from .launchers import Launchers
 from .melt import DoomMelt
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
@@ -3758,11 +3759,26 @@ class App:
             step = -1 if action in (Action.LEFT, Action.PREV_SECTION) else 1
             tabs = self._info_tabs()
             self._set_info_tab(tabs[(tabs.index(self.info_tab) + step) % len(tabs)])
+        elif action == Action.SEARCH and self._viewing_endoom():
+            self._toggle_endoom_crt()
         elif action == Action.CONFIRM:
             self.mode = "list"
             self._launch_selected()
         elif action in (Action.BACK, Action.ALT):
             self._close_overlay()
+
+    def _viewing_endoom(self) -> bool:
+        return self.info_tab == ENDOOM_TAB and bool(self.endooms.get(self.current))
+
+    def _endoom_crt_enabled(self) -> bool:
+        return bool(getattr(getattr(self, "state", None), "endoom_crt", False))
+
+    def _toggle_endoom_crt(self) -> None:
+        state = getattr(self, "state", None)
+        if state is None:
+            return
+        state.set_endoom_crt(not state.endoom_crt)
+        self._sound("open")
 
     def _set_info_tab(self, tab: int) -> None:
         if tab == self.info_tab:
@@ -4003,6 +4019,9 @@ class App:
             return self.mode not in ("list", "search", "info", "help")
         if self.mode == "search" and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self._close_overlay()
+            return True
+        if self.mode == "info" and event.key == pygame.K_c and self._viewing_endoom():
+            self._toggle_endoom_crt()
             return True
         return False
 
@@ -5037,11 +5056,15 @@ class App:
         # A prompt shown elsewhere on screen (the sheet's tab glyphs) is not repeated here.
         if self.mode == "info":
             scrolls = self._info_max_scroll() > 0
+            crt_hint = []
+            if self._viewing_endoom():
+                state_lbl = tr("menu.on") if self._endoom_crt_enabled() else tr("menu.off")
+                crt_hint = [(("Y",) if pad else ("KEY:C",), tr("hint.crt", state=state_lbl), (A.SEARCH,))]
             if pad:
                 scroll = [(("RS",), tr("hint.scroll"), ()), (("LT", "RT"), tr("hint.page"), (A.PAGE_UP, A.PAGE_DOWN))] if scrolls else []
-                return [(("A",), tr("hint.play"), (A.CONFIRM,)), *scroll, (("B",), tr("hint.close"), (A.BACK,))]
+                return [(("A",), tr("hint.play"), (A.CONFIRM,)), *crt_hint, *scroll, (("B",), tr("hint.close"), (A.BACK,))]
             scroll = [(("KEY:UP", "KEY:DOWN"), tr("hint.scroll"), (A.UP, A.DOWN))] if scrolls else []
-            return [(("KEY:ENTER",), tr("hint.play"), (A.CONFIRM,)), *scroll, (("KEY:ESC",), tr("hint.close"), (A.BACK,))]
+            return [(("KEY:ENTER",), tr("hint.play"), (A.CONFIRM,)), *crt_hint, *scroll, (("KEY:ESC",), tr("hint.close"), (A.BACK,))]
         category_selected = self._category_selected()
         fav = tr("hint.unfavorite") if self.rows and self.opts.presets[self.current].name in self.state.favorites else tr("hint.favorite")
         section = (A.PREV_SECTION, A.NEXT_SECTION)
@@ -5699,37 +5722,43 @@ class App:
         return [0, ENDOOM_TAB] if self.endooms.get(self.current) else [0]
 
     def _endoom_surface(self, endoom: Endoom, max_w: int, max_h: int) -> pygame.Surface:
-        key = (id(endoom), max_w, max_h)
+        crt = self._endoom_crt_enabled()
+        key = (id(endoom), max_w, max_h, crt)
         surf = self.endoom_cache.get(key)
         if surf is not None:
             return surf
-        font = self._font(8, mono=True)
-        for size in range(30, 7, -1):
-            f = self._font(size, mono=True)
-            if f.size("M")[0] * COLS <= max_w and f.get_linesize() * ROWS <= max_h:
-                font = f
-                break
-        cw, ch = font.size("M")[0], font.get_linesize()
-        surf = pygame.Surface((cw * COLS, ch * ROWS)).convert(_OPAQUE)
-        glyphs: dict[tuple, pygame.Surface] = {}
-        # Block and shade characters are ANSI art's pixels; as font glyphs they leave gaps between rows.
-        blocks = {"█": (0, 0, 1, 1), "▀": (0, 0, 1, 0.5), "▄": (0, 0.5, 1, 0.5), "▌": (0, 0, 0.5, 1), "▐": (0.5, 0, 0.5, 1)}
-        shades = {"░": 0.25, "▒": 0.5, "▓": 0.75}
-        for col, row, c, fg, bg in endoom.cells():
-            cell = pygame.Rect(col * cw, row * ch, cw, ch)
-            if c in shades:
-                k = shades[c]
-                surf.fill(tuple(int(_lerp(bg[i], fg[i], k)) for i in range(3)), cell)
-                continue
-            surf.fill(bg, cell)
-            if c in blocks:
-                x, y, w, h = blocks[c]
-                surf.fill(fg, (cell.x + round(x * cw), cell.y + round(y * ch), round(w * cw), round(h * ch)))
-            elif c.strip():
-                g = glyphs.get((c, fg))
-                if g is None:
-                    g = glyphs[(c, fg)] = font.render(c, True, fg)
-                surf.blit(g, (cell.x + (cw - g.get_width()) // 2, cell.y))
+        flat_key = (id(endoom), max_w, max_h, False)
+        flat = self.endoom_cache.get(flat_key)
+        if flat is None:
+            font = self._font(8, mono=True)
+            for size in range(30, 7, -1):
+                f = self._font(size, mono=True)
+                if f.size("M")[0] * COLS <= max_w and f.get_linesize() * ROWS <= max_h:
+                    font = f
+                    break
+            cw, ch = font.size("M")[0], font.get_linesize()
+            flat = pygame.Surface((cw * COLS, ch * ROWS)).convert(_OPAQUE)
+            glyphs: dict[tuple, pygame.Surface] = {}
+            # Block and shade characters are ANSI art's pixels; as font glyphs they leave gaps between rows.
+            blocks = {"█": (0, 0, 1, 1), "▀": (0, 0, 1, 0.5), "▄": (0, 0.5, 1, 0.5), "▌": (0, 0, 0.5, 1), "▐": (0.5, 0, 0.5, 1)}
+            shades = {"░": 0.25, "▒": 0.5, "▓": 0.75}
+            for col, row, c, fg, bg in endoom.cells():
+                cell = pygame.Rect(col * cw, row * ch, cw, ch)
+                if c in shades:
+                    k = shades[c]
+                    flat.fill(tuple(int(_lerp(bg[i], fg[i], k)) for i in range(3)), cell)
+                    continue
+                flat.fill(bg, cell)
+                if c in blocks:
+                    x, y, w, h = blocks[c]
+                    flat.fill(fg, (cell.x + round(x * cw), cell.y + round(y * ch), round(w * cw), round(h * ch)))
+                elif c.strip():
+                    g = glyphs.get((c, fg))
+                    if g is None:
+                        g = glyphs[(c, fg)] = font.render(c, True, fg)
+                    flat.blit(g, (cell.x + (cw - g.get_width()) // 2, cell.y))
+            self.endoom_cache[flat_key] = flat
+        surf = apply_crt(flat) if crt else flat
         self.endoom_cache[key] = surf
         return surf
 
@@ -5807,7 +5836,7 @@ class App:
             scroll_key = (first, math.floor(ink), math.ceil(ink), line_h, self._info_max_scroll(), grabbed)
         key = (rect.topleft, rect.size, body.topleft, body.size, s, tuple(tabs), self.info_tab, self.input.pad_mode,
                self.glyphs.family, current_language(), self.theme.accent, self.current, id(endoom), id(lines),
-               self.current in self.readmes, scroll_key)
+               self.current in self.readmes, self._endoom_crt_enabled(), scroll_key)
         cached = getattr(self, "_info_sheet", None)
         if cached is None or cached[0] != key:
             hits: list[Hit] = []

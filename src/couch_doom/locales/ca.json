@@ -62,6 +62,7 @@
   "hint.update": "Actualitza",
   "hint.all_files": "Tots els fitxers",
   "hint.doom_files": "Fitxers de Doom",
+  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Esborra la cerca abans de plegar grups",
   "toast.loaded": "S'han carregat {count} predefinits{source}",
   "toast.loaded_from": "S'han carregat {count} predefinits de {launcher}",

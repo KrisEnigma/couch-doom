@@ -62,6 +62,7 @@
   "hint.update": "Perbarui",
   "hint.all_files": "Semua file",
   "hint.doom_files": "File Doom",
+  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Hapus pencarian sebelum melipat grup",
   "toast.loaded": "{count} preset dimuat{source}",
   "toast.loaded_from": "{count} preset dimuat dari {launcher}",

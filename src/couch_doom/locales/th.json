@@ -62,6 +62,7 @@
   "hint.update": "อัปเดต",
   "hint.all_files": "ไฟล์ทั้งหมด",
   "hint.doom_files": "ไฟล์ Doom",
+  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "ล้างการค้นหาก่อนพับกลุ่ม",
   "toast.loaded": "โหลด {count} พรีเซ็ตแล้ว{source}",
   "toast.loaded_from": "โหลด {count} พรีเซ็ตจาก {launcher} แล้ว",

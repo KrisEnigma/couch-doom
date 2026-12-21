@@ -62,6 +62,7 @@
   "hint.update": "Güncelle",
   "hint.all_files": "Tüm dosyalar",
   "hint.doom_files": "Doom dosyaları",
+  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Grupları daraltmadan önce aramayı temizle",
   "toast.loaded": "{count} önayar yüklendi{source}",
   "toast.loaded_from": "{launcher} kaynağından {count} önayar yüklendi",

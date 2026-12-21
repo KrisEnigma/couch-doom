@@ -62,6 +62,7 @@
   "hint.update": "تحديث",
   "hint.all_files": "كل الملفات",
   "hint.doom_files": "ملفات Doom",
+  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "امسح البحث قبل طي المجموعات",
   "toast.loaded": "تم تحميل {count} إعداد مسبق{source}",
   "toast.loaded_from": "تم تحميل {count} إعداد مسبق من {launcher}",
