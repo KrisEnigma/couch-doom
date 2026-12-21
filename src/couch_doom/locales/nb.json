@@ -62,7 +62,6 @@
   "hint.update": "Oppdater",
   "hint.all_files": "Alle filer",
   "hint.doom_files": "Doom-filer",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Tøm søket før du folder sammen grupper",
   "toast.loaded": "Lastet {count} forhåndsinnstillinger{source}",
   "toast.loaded_from": "Lastet {count} forhåndsinnstillinger fra {launcher}",

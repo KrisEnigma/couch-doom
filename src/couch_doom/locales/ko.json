@@ -62,7 +62,6 @@
   "hint.update": "업데이트",
   "hint.all_files": "모든 파일",
   "hint.doom_files": "Doom 파일",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "그룹을 접기 전에 검색어를 지워 주세요",
   "toast.loaded": "프리셋 {count}개를 불러왔습니다{source}",
   "toast.loaded_from": "{launcher}에서 프리셋 {count}개를 불러왔습니다",

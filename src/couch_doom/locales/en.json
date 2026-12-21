@@ -62,7 +62,6 @@
   "hint.update": "Update",
   "hint.all_files": "All files",
   "hint.doom_files": "Doom files",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Clear search before folding groups",
   "toast.loaded": "Loaded {count} presets{source}",
   "toast.loaded_from": "Loaded {count} presets from {launcher}",

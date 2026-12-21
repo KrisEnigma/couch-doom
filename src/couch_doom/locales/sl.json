@@ -62,7 +62,6 @@
   "hint.update": "Posodobi",
   "hint.all_files": "Vse datoteke",
   "hint.doom_files": "Datoteke Doom",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Počisti iskanje pred strnjevanjem skupin",
   "toast.loaded": "Naložene prednastavitve: {count}{source}",
   "toast.loaded_from": "Naložene prednastavitve iz {launcher}: {count}",

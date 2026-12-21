@@ -62,7 +62,6 @@
   "hint.update": "更新",
   "hint.all_files": "すべてのファイル",
   "hint.doom_files": "Doom ファイル",
-  "hint.crt": "CRT：{state}",
   "toast.clear_search_fold": "グループを折りたたむ前に検索をクリアしてください",
   "toast.loaded": "{count} 件のプリセットを読み込みました{source}",
   "toast.loaded_from": "{launcher} から {count} 件のプリセットを読み込みました",

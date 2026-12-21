@@ -62,7 +62,6 @@
   "hint.update": "Opdater",
   "hint.all_files": "Alle filer",
   "hint.doom_files": "Doom-filer",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Ryd søgningen, før du folder grupper sammen",
   "toast.loaded": "Indlæste {count} presets{source}",
   "toast.loaded_from": "Indlæste {count} presets fra {launcher}",

@@ -62,7 +62,6 @@
   "hint.update": "Uppdatera",
   "hint.all_files": "Alla filer",
   "hint.doom_files": "Doom-filer",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Rensa sökningen innan du fäller ihop grupper",
   "toast.loaded": "Läste in {count} förval{source}",
   "toast.loaded_from": "Läste in {count} förval från {launcher}",

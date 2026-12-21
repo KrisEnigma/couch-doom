@@ -62,7 +62,6 @@
   "hint.update": "Aktualisieren",
   "hint.all_files": "Alle Dateien",
   "hint.doom_files": "Doom-Dateien",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Suche löschen, bevor Gruppen eingeklappt werden",
   "toast.loaded": "{count} Presets geladen{source}",
   "toast.loaded_from": "{count} Presets aus {launcher} geladen",

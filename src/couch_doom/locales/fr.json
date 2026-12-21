@@ -62,7 +62,6 @@
   "hint.update": "Mettre à jour",
   "hint.all_files": "Tous les fichiers",
   "hint.doom_files": "Fichiers Doom",
-  "hint.crt": "CRT : {state}",
   "toast.clear_search_fold": "Effacez la recherche avant de replier les groupes",
   "toast.loaded": "{count} presets chargés{source}",
   "toast.loaded_from": "{count} presets chargés depuis {launcher}",

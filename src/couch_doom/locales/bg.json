@@ -62,7 +62,6 @@
   "hint.update": "Обнови",
   "hint.all_files": "Всички файлове",
   "hint.doom_files": "Doom файлове",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Изчистете търсенето преди свиване на групи",
   "toast.loaded": "Заредени пресети: {count}{source}",
   "toast.loaded_from": "Заредени пресети от {launcher}: {count}",

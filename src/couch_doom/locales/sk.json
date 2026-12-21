@@ -62,7 +62,6 @@
   "hint.update": "Aktualizovať",
   "hint.all_files": "Všetky súbory",
   "hint.doom_files": "Súbory Doom",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Pred zbalením skupín vymažte vyhľadávanie",
   "toast.loaded": "Načítaných {count} predvolieb{source}",
   "toast.loaded_from": "Načítaných {count} predvolieb zo spúšťača {launcher}",

@@ -62,7 +62,6 @@
   "hint.update": "Ažuriraj",
   "hint.all_files": "Sve datoteke",
   "hint.doom_files": "Doom datoteke",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Očisti pretragu prije sažimanja grupa",
   "toast.loaded": "Učitano {count} profila{source}",
   "toast.loaded_from": "Učitano {count} profila iz {launcher}",

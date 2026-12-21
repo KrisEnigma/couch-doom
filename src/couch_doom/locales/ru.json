@@ -62,7 +62,6 @@
   "hint.update": "Обновить",
   "hint.all_files": "Все файлы",
   "hint.doom_files": "Файлы Doom",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Очистите поиск перед сворачиванием групп",
   "toast.loaded": "Загружено пресетов: {count}{source}",
   "toast.loaded_from": "Загружено пресетов из {launcher}: {count}",

@@ -62,7 +62,6 @@
   "hint.update": "更新",
   "hint.all_files": "所有文件",
   "hint.doom_files": "Doom 文件",
-  "hint.crt": "CRT：{state}",
   "toast.clear_search_fold": "折叠分组前请先清除搜索",
   "toast.loaded": "已加载 {count} 个预设{source}",
   "toast.loaded_from": "已从 {launcher} 加载 {count} 个预设",

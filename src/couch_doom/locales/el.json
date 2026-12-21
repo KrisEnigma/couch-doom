@@ -62,7 +62,6 @@
   "hint.update": "Ενημέρωση",
   "hint.all_files": "Όλα τα αρχεία",
   "hint.doom_files": "Αρχεία Doom",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Καθαρίστε την αναζήτηση πριν συμπτύξετε ομάδες",
   "toast.loaded": "Φορτώθηκαν {count} προεπιλογές{source}",
   "toast.loaded_from": "Φορτώθηκαν {count} προεπιλογές από {launcher}",

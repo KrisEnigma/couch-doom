@@ -62,7 +62,6 @@
   "hint.update": "Actualizează",
   "hint.all_files": "Toate fișierele",
   "hint.doom_files": "Fișiere Doom",
-  "hint.crt": "CRT: {state}",
   "toast.clear_search_fold": "Șterge căutarea înainte de a restrânge grupurile",
   "toast.loaded": "S-au încărcat {count} preseturi{source}",
   "toast.loaded_from": "S-au încărcat {count} preseturi din {launcher}",
