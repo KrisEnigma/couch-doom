@@ -8,6 +8,7 @@ import io
 import math
 import os
 import random
+import re
 import sys
 import threading
 import time
@@ -32,6 +33,7 @@ from . import handover, asset_cache, playtime
 from .background import lower_current_thread_priority
 from .filebrowser import Browser as FileBrowser
 from . import gamepad
+from .donate import DONATE_URL, QR_ROWS
 from .gamepad import Action, Input, keyboard_repeat_timing
 from .glyphs import BUTTON_NAMES, Glyphs
 from .i18n import LANGUAGES, current_language, set_language
@@ -45,12 +47,12 @@ from .melt import DoomMelt
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
 from .options import Options, OptionsError, Preset, unpack
 from .endoom import COLS, ROWS, Endoom, find_endoom
-from .scriptfont import ScriptFont, is_cjk, needs_complex_shaping
+from .scriptfont import ScriptFont, is_arabic, is_cjk, needs_complex_shaping
 from .readme import Readme, beside_stamp, find_readme, override_applies, stamp_needs_reread
 from .sfx import Sfx
 from .sources import SOURCES, Choice
 from .state import State
-from .theme import HOUSE, PALETTES, Theme, from_art, theme_for_palette
+from .theme import HOUSE, PALETTES, Theme, contrast_ratio, from_art, theme_for_palette
 from .titleart import Art, find_logo, find_startup, find_title_art
 
 TEXT = (240, 232, 218)
@@ -155,8 +157,9 @@ FAVORITES_ID = "favorites"
 RECENT_ID = "recent"
 INFO_TAB_COUNT = 2
 ENDOOM_TAB = 1
-HELP_SECTION_COUNT = 9
+HELP_SECTION_COUNT = 8
 ISSUE_URL = "https://github.com/KrisEnigma/couch-doom/issues"
+AUTHOR_URL = "https://krisenigma.com"
 UPDATE_DELAY_SECONDS = 1.0  # let the list settle briefly before a notice appears over it
 UPDATE_VERIFY_HOLD_SECONDS = 0.4
 
@@ -593,6 +596,44 @@ def _load_extras(preset: Preset) -> tuple[Art | None, Readme | None, Endoom | No
     return art, readme, endoom, logo
 
 
+# SIGIL's own download ships Doom's logo (or none), while the KEX pack's copy of the same episode has its own.
+_SIGIL_FILES = ((1, re.compile(r"sigil(_v\d[\d_]*)?", re.I)), (2, re.compile(r"sigil(2|_ii)(_.*)?", re.I)))
+
+
+def _sigil_episode(path: Path) -> int:
+    """1 or 2 for a SIGIL map WAD, else 0. Its soundtrack add-ons don't count."""
+    if path.suffix.lower() != ".wad":
+        return 0
+    return next((episode for episode, name in _SIGIL_FILES if name.fullmatch(path.stem)), 0)
+
+
+def _borrowed_logo(preset: Preset, presets: list[Preset]) -> Art | None:
+    """The logo of another copy of this SIGIL episode that some preset in the list loads."""
+    episodes = {_sigil_episode(f) for f in load_order(preset)} - {0}
+    if not episodes:
+        return None
+    others = dict.fromkeys(f for other in presets for f in load_order(other) if _sigil_episode(f) in episodes)
+    for donor in others:
+        try:
+            if logo := find_logo(preset.iwad, [donor]):
+                return logo
+        except Exception:
+            continue
+    return None
+
+
+def _load_shown(preset: Preset, presets: list[Preset]) -> tuple[Art | None, Readme | None, Endoom | None, Art | None]:
+    """The extras as displayed. A borrowed logo stays out of the asset cache: it depends on the other presets."""
+    extras = _load_extras(preset)
+    if extras and extras[3] is None:
+        try:
+            if logo := _borrowed_logo(preset, presets):
+                return (*extras[:3], logo)
+        except Exception:
+            pass
+    return extras
+
+
 def _dark_backed(img: pygame.Surface) -> bool:
     """An opaque logo on a near-black card (Brutal Wolfenstein's), which the engine draws additively."""
     w, h = img.get_size()
@@ -1016,6 +1057,7 @@ class App:
         self.info_opened = 0.0
         self.info_lines: tuple[tuple, list[str]] = ((), [])
         self.osk = [0, 0]
+        self.cursor: int | None = None  # where the pad types into the filter; None is the end
         self.osk_moved = 0.0
         self.toast: Toast | None = None
         self.quit_armed_until = 0.0
@@ -2414,7 +2456,7 @@ class App:
             self._rebuild_rows()
 
     def _jump_to_last_played(self) -> None:
-        """B or Ctrl: select the last game played.
+        """L3 or Ctrl: select the last game played.
 
         With Recently Played on, the game is listed there and in its own group. Pressing again
         switches between those two rows, so a list that opened on the recent copy can still
@@ -2426,6 +2468,8 @@ class App:
         idx = next((i for i, preset in enumerate(self.opts.presets) if preset.name == name), None)
         if idx is None:
             return
+        if self.filter and not any(row.kind == "preset" and row.preset == idx for row in self.rows):
+            self._set_filter("")  # the search hides it
         section = self.opts.presets[idx].section
         history = getattr(self.state, "history", ())
         if getattr(self.state, "recent_group", False) and name in history:
@@ -2581,10 +2625,42 @@ class App:
         if i != len(text):
             self._set_filter(text[:i])
 
-    def _set_filter(self, text: str) -> None:
+    def _detail_subject(self) -> tuple[str, object] | None:
+        """What the details panel is about: a group, a game, or nothing when no row matches."""
+        if not self.rows:
+            return None
+        row = self.rows[self._sel_row()]
+        return ("header", _header_key(row)) if row.kind == "header" else ("preset", self.current)
+
+    def _caret(self) -> int:
+        """Where typing lands. Only the on-screen keyboard shows a cursor, so without it this is the end."""
+        cursor = getattr(self, "cursor", None)
+        if cursor is None or self.mode != "search" or not self.input.pad_mode:
+            return len(self.filter)
+        return min(cursor, len(self.filter))
+
+    def _move_caret(self, delta: int) -> None:
+        at = self._caret()
+        to = max(0, min(len(self.filter), at + delta))
+        if to != at:
+            self.cursor = to
+            self._sound("move")
+
+    def _type(self, text: str) -> None:
+        at = self._caret()
+        self._set_filter(self.filter[:at] + text + self.filter[at:], at + len(text))
+
+    def _erase(self) -> None:
+        if at := self._caret():
+            self._set_filter(self.filter[:at - 1] + self.filter[at:], at - 1)
+
+    def _set_filter(self, text: str, cursor: int | None = None) -> None:
+        shown = self._detail_subject()
         self.filter = text
+        self.cursor = cursor
         self._rebuild_rows()
-        self.detail_changed = time.monotonic()
+        if self._detail_subject() != shown:  # only a different subject slides the panel in again
+            self.detail_changed = time.monotonic()
 
     # ---------- title art ----------
 
@@ -2599,7 +2675,7 @@ class App:
     def _request_art(self, idx: int) -> None:
         if idx in self.art_cache or idx in self.art_jobs or idx in self.art_render_jobs or not (0 <= idx < len(self.opts.presets)):
             return
-        self.art_jobs[idx] = self.art_pool.submit(_load_extras, self.opts.presets[idx])
+        self.art_jobs[idx] = self.art_pool.submit(_load_shown, self.opts.presets[idx], self.opts.presets)
 
     def _drop_sized_renders(self) -> None:
         """Forget renders sized for the old window; a running one can't be stopped, so its result is ignored."""
@@ -3089,6 +3165,7 @@ class App:
             assets = asset_cache.get(key)
             if assets is not None:
                 art, logo = assets.art, assets.logo
+                logo = logo or _borrowed_logo(preset, self.opts.presets)
         except Exception:
             pass
         time.sleep(0.001)
@@ -3451,6 +3528,9 @@ class App:
         if self.mode == "help":
             self._on_help_action(Action.BACK if action == Action.MENU else action)
             return
+        if self.mode == "donate":
+            self._on_donate_action(Action.BACK if action == Action.MENU else action)
+            return
         if action == Action.MENU:
             if self.mode == "list" and not self.blocked:
                 self.menu_sel = 0
@@ -3459,6 +3539,8 @@ class App:
                 self._sound("open")
             elif self.blocked:
                 self.running = False
+            elif self.mode == "search" and self.input.pad_mode:  # Start is done, Escape cancels
+                self._close_overlay()
             else:
                 self._on_action(Action.BACK, now, repeat=repeat)
             return
@@ -3471,9 +3553,12 @@ class App:
         if action == Action.LAUNCHER:
             # The notice screen's hint names this button. Without it there was no way from a pad or keyboard to
             # "Find it myself…" when nothing was detected: the menu is closed there and A only reloads. On the list
-            # the menu has Choose launcher, and a stick pushed hard enough to click must not open the picker.
-            if self.blocked and self.mode == "list" and self.launchers:
-                self._open_picker()
+            # the menu has Choose launcher, so here L3 is free for the last game played.
+            if self.mode == "list":
+                if not self.blocked:
+                    self._jump_to_last_played()
+                elif self.launchers:
+                    self._open_picker()
             return
         if self.blocked:
             if action == Action.CONFIRM:
@@ -3536,12 +3621,8 @@ class App:
                 self._open_info(now)
         elif action == Action.SEARCH:
             self._open_search(now)
-        elif action == Action.BACK:
-            if self.filter:
-                self._set_filter("")
-            else:
-                self._jump_to_last_played()  # B, or a bare Ctrl. Escape opens the menu instead.
-            return
+        elif action == Action.BACK and self.filter:
+            self._set_filter("")
 
     def _on_menu_action(self, action: Action, *, repeat: bool = False) -> None:
         if action in (Action.MENU, Action.BACK):
@@ -3684,6 +3765,7 @@ class App:
 
     def _open_search(self, now: float) -> None:
         self.mode = "search"
+        self.cursor = None
         self.osk = [1, 0]
         self.osk_moved = now
         self._sound("open")
@@ -3703,6 +3785,7 @@ class App:
         if self.update_offer:
             buttons.append(("A" if pad else "KEY:ENTER", tr("help.update", version=self.update_offer.get("version", "")), lambda: self._open_update(self.update_offer)))
         buttons.append(("Y" if pad else "KEY:F5", tr("help.feedback"), lambda: webbrowser.open(ISSUE_URL)))
+        buttons.append(("X" if pad else "KEY:TAB", tr("help.donate"), self._open_donate))
         return buttons
 
     def _on_whats_new_action(self, action: Action) -> None:
@@ -3733,8 +3816,24 @@ class App:
             self._open_update(self.update_offer)
         elif action in (Action.SEARCH, Action.ISSUES):
             webbrowser.open(ISSUE_URL)
-        elif action in (Action.BACK, Action.ALT, Action.HELP):
+        elif action == Action.ALT:
+            self._open_donate()
+        elif action in (Action.BACK, Action.HELP):
             self._close_overlay()
+
+    def _open_donate(self) -> None:
+        self.mode = "donate"
+        self._sound("open")
+
+    def _close_donate(self) -> None:
+        self.mode = "help"  # back where the button was, at the same scroll
+        self._sound("close")
+
+    def _on_donate_action(self, action: Action) -> None:
+        if action == Action.CONFIRM:
+            webbrowser.open(DONATE_URL)
+        elif action in (Action.BACK, Action.ALT):
+            self._close_donate()
 
     def _close_overlay(self) -> None:
         self.mode = "list"
@@ -3929,30 +4028,33 @@ class App:
             self._sound("move")
         elif action == Action.CONFIRM:
             self._osk_press(OSK_ROWS[r][c])
-        elif action in (Action.ALT, Action.PREV_SECTION):
-            self._set_filter(self.filter[:-1])
+        elif action == Action.PREV_SECTION:
+            self._move_caret(-1)
         elif action == Action.NEXT_SECTION:
-            self._set_filter(self.filter + " ")
+            self._move_caret(1)
         elif action == Action.SEARCH:
+            self._type(" ")
+            self._sound("move")
+        elif action == Action.DONE:
             self._close_overlay()
         elif action == Action.BACK:
             self._set_filter("")
             self._close_overlay()
-        elif action == Action.DELETE:
-            self._set_filter(self.filter[:-1])
+        elif action in (Action.ALT, Action.DELETE):
+            self._erase()
 
     def _osk_press(self, key: str) -> None:
         if key == "SPACE":
-            self._set_filter(self.filter + " ")
+            self._type(" ")
         elif key == "DELETE":
-            self._set_filter(self.filter[:-1])
+            self._erase()
         elif key == "CLEAR":
             self._set_filter("")
         elif key == "DONE":
             self._close_overlay()
             return
         else:
-            self._set_filter(self.filter + key.lower())
+            self._type(key.lower())
         self._sound("move")
 
     def _ctrl_keys(self) -> set[int]:
@@ -3971,12 +4073,6 @@ class App:
             self._ctrl_tap = False
         if not tap:
             return
-        name = getattr(self.state, "last_played", None)
-        if self.filter and name:
-            idx = next((i for i, preset in enumerate(self.opts.presets) if preset.name == name), None)
-            visible = any(row.kind == "preset" and row.preset == idx for row in self.rows)
-            if idx is not None and not visible:
-                self._set_filter("")
         self._jump_to_last_played()
 
     def _on_key(self, event: pygame.event.Event) -> bool:
@@ -4012,7 +4108,7 @@ class App:
             return
         if not text.isprintable() or (not self.filter and text.isspace()):
             return
-        self._set_filter(self.filter + text.lower())
+        self._type(text.lower())
 
     # ---------- launching ----------
 
@@ -4580,6 +4676,8 @@ class App:
             self._draw_info(now)
         elif self.mode == "help":
             self._draw_help(now)
+        elif self.mode == "donate":
+            self._draw_donate()
         elif self.mode == "launcher":
             self._draw_picker(now)
         elif self.mode == "browse":
@@ -5002,8 +5100,8 @@ class App:
             toggle = [] if browser is None or browser.selecting_root else [(("X",) if pad else ("KEY:TAB",), label, (A.ALT,))]
             pages = browser is not None and len(browser.entries) > self._browser_page_size()
             page = [(("LT", "RT") if pad else ("KEY:LEFT", "KEY:RIGHT"), tr("hint.page"), (A.PAGE_UP, A.PAGE_DOWN))] if pages else []
-            return [(("A",) if pad else ("KEY:ENTER",), tr("hint.open"), (A.CONFIRM,)), *page,
-                    (("B",) if pad else ("KEY:ESC",), tr("hint.back"), (A.BACK,)), *toggle]
+            return [(("A",) if pad else ("KEY:ENTER",), tr("hint.open"), (A.CONFIRM,)), *toggle, *page,
+                    (("B",) if pad else ("KEY:ESC",), tr("hint.back"), (A.BACK,))]
         if self.mode == "launcher":
             return [(("A",) if pad else ("KEY:ENTER",), tr("hint.choose"), (A.CONFIRM,)), (("B",) if pad else ("KEY:ESC",), tr("hint.close"), (A.BACK,))]
         if self.mode == "whatsnew":
@@ -5025,6 +5123,8 @@ class App:
             if pad:
                 return [(("RS",), tr("hint.scroll"), ()), (("B",), tr("hint.close"), (A.BACK,))]
             return [(("KEY:UP", "KEY:DOWN"), tr("hint.scroll"), (A.UP, A.DOWN)), (("KEY:ESC",), tr("hint.close"), (A.BACK,))]
+        if self.mode == "donate":
+            return [(("A",) if pad else ("KEY:ENTER",), tr("hint.open"), (A.CONFIRM,)), (("B",) if pad else ("KEY:ESC",), tr("hint.close"), (A.BACK,))]
         if self.blocked:
             picking = self.launchers is not None and self.launchers.must_pick
             reload = [(("A",) if pad else ("KEY:ENTER",), tr("hint.choose") if picking else tr("hint.reload"), (A.CONFIRM,))]
@@ -5032,8 +5132,10 @@ class App:
             return [*(reload if self.reload else []), *find, (("B",) if pad else ("KEY:ESC",), tr("hint.quit"), (A.BACK,))]
         if self.mode == "search":
             if pad:
-                return [(("A",), tr("hint.type"), (A.CONFIRM,)), (("X",), tr("hint.delete"), (A.ALT,)), (("Y",), tr("hint.done"), (A.SEARCH,)), (("B",), tr("hint.cancel"), (A.BACK,))]
-            return [(("KEY:A-Z",), tr("hint.type"), ()), (("KEY:BKSP",), tr("hint.delete"), (A.ALT,)), (("KEY:ENTER",), tr("hint.done"), (A.SEARCH,)),
+                return [(("A",), tr("hint.type"), (A.CONFIRM,)), (("X",), tr("hint.delete"), (A.ALT,)),
+                        (("Y",), tr("osk.space"), (A.SEARCH,)), (("START",), tr("hint.done"), (A.DONE,)),
+                        (("LB", "RB"), tr("hint.cursor"), (A.PREV_SECTION, A.NEXT_SECTION)), (("B",), tr("hint.cancel"), (A.BACK,))]
+            return [(("KEY:A-Z",), tr("hint.type"), ()), (("KEY:BKSP",), tr("hint.delete"), (A.ALT,)), (("KEY:ENTER",), tr("hint.done"), (A.DONE,)),
                     (("KEY:ESC",), tr("hint.cancel"), (A.BACK,))]
         # A prompt shown elsewhere on screen (the sheet's tab glyphs) is not repeated here.
         if self.mode == "info":
@@ -5052,25 +5154,19 @@ class App:
         else:
             info_hint = [(('X',) if pad else ('KEY:TAB',), tr("hint.info"), (A.ALT,))]
         favorite_hint = [] if category_selected else [(('R3',) if pad else ('KEY:F3',), fav, (A.FAVORITE,))]
+        played = bool(getattr(self.state, "last_played", None))
         if pad:
-            if self.filter:
-                last_hint = [(("B",), tr("hint.clear"), (A.BACK,))]
-            elif getattr(self.state, "last_played", None):
-                last_hint = [(("B",), tr("hint.last"), (A.BACK,))]
-            else:
-                last_hint = []
-            return [(("START",), tr("hint.menu"), (A.MENU,)), (("A",), primary, (A.CONFIRM,)), *last_hint,
-                    (("BACK",), tr("hint.help"), (A.HELP,)), *info_hint, (("Y",), tr("hint.search"), (A.SEARCH,)),
-                    (("LB", "RB"), tr("hint.section"), section),
-                    *favorite_hint]
-        clear = (("KEY:ESC",), tr("hint.clear"), (A.BACK,)) if self.filter else (("KEY:ESC",), tr("hint.menu"), (A.MENU,))
-        if not self.filter and getattr(self.state, "last_played", None):
-            last_hint = [(("KEY:CTRL",), tr("hint.last"), (A.BACK,))]
-        else:
-            last_hint = []
-        return [clear, (("KEY:ENTER",), primary, (A.CONFIRM,)), (("KEY:F1",), tr("hint.help"), (A.HELP,)), *info_hint,
-                *last_hint, (("KEY:LEFT", "KEY:RIGHT"), tr("hint.section"), section),
-                *([] if category_selected else [(("KEY:F3",), fav, (A.FAVORITE,))])]
+            last_hint = [(("L3",), tr("hint.last"), (A.LAUNCHER,))] if played else []
+            clear_hint = [(("B",), tr("hint.clear"), (A.BACK,))] if self.filter else []
+            # A first, then by how often it is used; going back next, the system buttons last.
+            return [(("A",), primary, (A.CONFIRM,)), *info_hint, (("Y",), tr("hint.search"), (A.SEARCH,)),
+                    (("LB", "RB"), tr("hint.section"), section), *favorite_hint, *last_hint, *clear_hint,
+                    (("START",), tr("hint.menu"), (A.MENU,)), (("BACK",), tr("hint.help"), (A.HELP,))]
+        escape = (("KEY:ESC",), tr("hint.clear"), (A.BACK,)) if self.filter else (("KEY:ESC",), tr("hint.menu"), (A.MENU,))
+        last_hint = [(("KEY:CTRL",), tr("hint.last"), (A.LAUNCHER,))] if played and not self.filter else []
+        return [(("KEY:ENTER",), primary, (A.CONFIRM,)), *info_hint, (("KEY:LEFT", "KEY:RIGHT"), tr("hint.section"), section),
+                *([] if category_selected else [(("KEY:F3",), fav, (A.FAVORITE,))]), *last_hint,
+                escape, (("KEY:F1",), tr("hint.help"), (A.HELP,))]
 
     def _dim_backdrop(self, alpha: int) -> pygame.Rect:
         """Darken everything above the footer as black at `alpha` would, in place.
@@ -5575,7 +5671,8 @@ class App:
         box.center = (self.w // 2, (self.h - self.footer_h) // 2)
         pad = int(38 * s)
         head_h = int(112 * s)
-        body = pygame.Rect(box.x + pad, box.y + head_h, box.width - 2 * pad, box.height - head_h - pad)
+        foot_h = int(68 * s)  # the button row under the text
+        body = pygame.Rect(box.x + pad, box.y + head_h, box.width - 2 * pad, box.height - head_h - foot_h - pad)
         rows = self._help_rows(body.width)
         heights = [int((26 if is_head else 28 if text else 24) * s) for text, is_head in rows]
         return box, body, rows, heights, sum(heights)
@@ -5603,9 +5700,10 @@ class App:
         title_font = self._font(40, bold=True)
         gap, inner, glyph_gap = int(12 * s), int(12 * s), int(8 * s)
         placed: list[tuple[pygame.Rect, pygame.Surface, pygame.Surface, Callable]] = []
-        right = box.right - int(38 * s)
-        title_cy = y + title_font.get_height() // 2
-        for spec, text, click in reversed(self._help_buttons()):
+        self._draw_brand_title(tr("help.how_to"), title_font, x, y)
+        # The buttons get their own row: beside the title they cut it off in most languages.
+        left, buttons_cy = x, box.bottom - int(54 * s)
+        for spec, text, click in self._help_buttons():
             glyph = self.glyphs.get(spec)
             label = self._tracked(text, 15, TEXT, tracking=0.2)
             rect = pygame.Rect(
@@ -5613,18 +5711,23 @@ class App:
                 inner + glyph.get_width() + glyph_gap + label.get_width() + inner,
                 max(glyph.get_height(), label.get_height()) + int(12 * s),
             )
-            rect.midright = (right, title_cy)
-            right = rect.left - gap
+            rect.midleft = (left, buttons_cy)
+            left = rect.right + gap
             placed.append((rect, glyph, label, click))
-        buttons_left = placed[-1][0].left
-        title = self._fit(tr("help.how_to"), title_font, max(int(40 * s), buttons_left - x - int(16 * s)))
-        self.screen.blit(self._text(title, title_font, TEXT), (x, y))
         for rect, glyph, label, click in placed:
-            canvas.rect(self.screen, self.theme.accent, rect, border_radius=int(8 * s))
+            # A neutral fill: the face buttons keep their colours and the label stays readable on every theme.
+            self.screen.blit(draw.rounded_rect(rect.width, rect.height, 8 * s, KEY_IDLE), rect)
             gx = rect.x + inner
             self.screen.blit(glyph, (gx, rect.centery - glyph.get_height() // 2))
             self.screen.blit(label, (gx + glyph.get_width() + glyph_gap, rect.centery - label.get_height() // 2))
             self.hits.append(Hit(rect, click))
+        if logo := self._author_logo():  # the author's signature, across from the buttons
+            spot = logo.get_rect(midright=(box.right - int(38 * s), buttons_cy))
+            self.screen.blit(logo, spot)
+            by = self._text(tr("help.made_by"), self._font(19), MUTED)
+            by_spot = by.get_rect(midright=(spot.left - glyph_gap, buttons_cy))
+            self.screen.blit(by, by_spot)
+            self.hits.append(Hit(spot.union(by_spot).inflate(gap, gap), lambda: webbrowser.open(AUTHOR_URL)))
 
         old_clip = self.screen.get_clip()
         self.screen.set_clip(body)
@@ -5646,6 +5749,64 @@ class App:
             self.screen.blit(draw.rounded_rect(max(2, int(4 * s)), thumb_h, 2 * s, MUTED), (track_x, thumb_y))
             self._scrollbar("help", pygame.Rect(track_x, body.y, max(2, int(4 * s)), body.height), thumb_h, max_scroll)
 
+    def _author_logo(self) -> pygame.Surface | None:
+        key = ("author-logo", self.s)
+        if key not in self._text_cache:
+            height = max(1, int(32 * self.s))
+            try:  # rasterized at the size drawn, so it stays sharp; the box is wide enough that height decides
+                image = pygame.image.load_sized_svg(str(ASSET_DIR / "krisenigma.svg"), (height * 8, height))
+            except (pygame.error, OSError, ValueError):
+                return None
+            self._text_cache[key] = image.convert_alpha()
+        return self._text_cache[key]
+
+    def _draw_brand_title(self, text: str, font: pygame.font.Font, x: int, y: int) -> None:
+        """A heading with "CouchDoom" in the logo's face and colours; the rest keeps the UI font, which has every script."""
+        brand = self._font(42, brand=True)
+        before, name, after = text.partition("CouchDoom")
+        parts = [(before, font, TEXT), ("Couch" if name else "", brand, TEXT), ("Doom" if name else "", brand, self.theme.accent),
+                 (after, font, TEXT)]
+        if any(is_arabic(ch) for ch in text):  # right to left: the name that ends the sentence sits on its left
+            parts = [parts[3], parts[1], parts[2], parts[0]]
+        baseline = y + font.get_ascent()
+        for part, face, color in parts:  # the sentence's own spaces stay, so a suffix stays attached to the name
+            if part:
+                self.screen.blit(self._text(part, face, color), (x, baseline - face.get_ascent()))
+                x += face.size(part)[0]
+
+    def _draw_donate(self) -> None:
+        s = self.s
+        pad = int(38 * s)
+        shade = self._dim_backdrop(155)
+        width = min(self.w - 2 * self.margin, int(620 * s))
+        inner = width - 2 * pad
+        title = self._text(self._fit(tr("donate.title"), self._font(36, bold=True), inner), self._font(36, bold=True), TEXT)
+        scan = self._text(self._fit(tr("donate.scan"), self._font(22), inner), self._font(22), MUTED)
+        link = self._text(DONATE_URL.removeprefix("https://"), self._font(24, bold=True), TEXT)
+        cells = len(QR_ROWS) + 8  # four light modules on each side, which scanners need
+        cell = max(2, int(330 * s) // cells)
+        side = cell * cells
+        gap = int(18 * s)
+        height = 2 * pad + title.get_height() + scan.get_height() + side + link.get_height() + 3 * gap
+        box = pygame.Rect(0, 0, width, height)
+        box.center = (self.w // 2, (self.h - self.footer_h) // 2)
+        self.screen.blit(draw.rounded_rect(box.width, box.height, 18 * s, (*PANEL, 250), (78, 62, 55), 1.5 * s), box)
+        self.hits.append(Hit(shade, self._close_donate))
+        self.hits.append(Hit(box, lambda: None))
+
+        y = box.y + pad
+        for surf in (title, scan):
+            self.screen.blit(surf, (box.centerx - surf.get_width() // 2, y))
+            y += surf.get_height() + gap
+        code = pygame.Rect(box.centerx - side // 2, y, side, side)
+        canvas.rect(self.screen, (255, 255, 255), code)
+        for r, row in enumerate(QR_ROWS):
+            for c, module in enumerate(row):
+                if module == "#":
+                    canvas.rect(self.screen, (0, 0, 0), (code.x + (c + 4) * cell, code.y + (r + 4) * cell, cell, cell))
+        self.screen.blit(link, (box.centerx - link.get_width() // 2, code.bottom + gap))
+        self.hits.append(Hit(code, self._act(Action.CONFIRM)))
+
     def _draw_osk(self, now: float) -> None:
         s = self.s
         gap, pad = int(8 * s), int(30 * s)
@@ -5663,18 +5824,25 @@ class App:
         self.screen.fill((125, 125, 125), column, special_flags=pygame.BLEND_MULT)
         shade = pygame.Rect(0, 0, self.w, self.h - self.footer_h)
         self.screen.blit(draw.rounded_rect(box.width, box.height, 18 * s, (*PANEL, 248), (78, 62, 55), 1.5 * s), box)
-        self.hits.append(Hit(shade, self._act(Action.SEARCH)))  # click outside: done, keep the filter
+        self.hits.append(Hit(shade, self._act(Action.DONE)))  # click outside: done, keep the filter
         self.hits.append(Hit(box, lambda: None))
 
         fx, fy = box.x + pad, box.y + pad
         self.screen.blit(self._tracked(tr("hint.search"), 16, self.theme.label, tracking=0.3), (fx, fy))
-        caret = "|" if int(now * 2) % 2 == 0 else " "
-        field = self._text(self._fit(self.filter + caret, self._font(34), grid_w), self._font(34), TEXT)
+        font, at, start = self._font(34), self._caret(), 0
+        bar = max(2, int(2 * s))
+        while start < at and font.size(self.filter[start:at])[0] > grid_w - bar:
+            start += 1  # a long search scrolls so the cursor stays in the field
+        field = self._text(self._fit(self.filter[start:], font, grid_w), font, TEXT)
         self.screen.blit(field, (fx, fy + int(22 * s)))
+        if int(now * 2) % 2 == 0:
+            canvas.rect(self.screen, TEXT, (fx + font.size(self.filter[start:at])[0], fy + int(22 * s), bar, font.get_height()))
         canvas.rect(self.screen, self.theme.accent, (fx, fy + field_h - int(12 * s), grid_w, max(2, int(3 * s))))
 
         gy = fy + field_h
         pop = 1 + 0.07 * _ease_out((now - self.osk_moved) / 0.14)
+        # Light accents (teal, green, gold) wash out light lettering on the selected key.
+        on_accent = max((TEXT, PANEL), key=lambda ink: contrast_ratio(ink, self.theme.accent))
         for r, row in enumerate(OSK_ROWS):
             row_cell_w = (grid_w - (len(row) - 1) * gap) // len(row)
             for c, key in enumerate(row):
@@ -5687,9 +5855,9 @@ class App:
                 else:
                     self.screen.blit(draw.rounded_rect(rect.width, rect.height, 9 * s, KEY_IDLE), rect)
                 if len(key) == 1:
-                    t = self._text(key, self._font(30, bold=True), TEXT if selected else MUTED)
+                    t = self._text(key, self._font(30, bold=True), on_accent if selected else MUTED)
                 else:
-                    t = self._tracked(tr(OSK_LABELS[key]), 15, TEXT if selected else (self.theme.label if key == "DONE" else MUTED), tracking=0.2)
+                    t = self._tracked(tr(OSK_LABELS[key]), 15, on_accent if selected else (self.theme.label if key == "DONE" else MUTED), tracking=0.2)
                 ink = t.get_bounding_rect()
                 self.screen.blit(t, (rect.centerx - ink.centerx, rect.centery - ink.centery))
 
@@ -5756,7 +5924,7 @@ class App:
         if readme:
             if readme.width is None:
                 # A couple of runaway lines shouldn't shrink the whole text; let those wrap.
-                lengths = sorted(len(line) for line in readme.text.split("\n"))
+                lengths = sorted(len(line) for line in readme.shown.split("\n"))
                 readme.width = lengths[int(len(lengths) * 0.98)] if lengths else 0
             cols = min(100, max(cols, readme.width))
         width = self._info_layout()[1].width
@@ -5781,7 +5949,7 @@ class App:
             return self.info_lines[1]
         if self.info_tab == 0:
             readme = self.readmes.get(self.current)
-            lines = _wrap_mono(readme.text, per_line) if readme else []
+            lines = _wrap_mono(readme.shown, per_line) if readme else []
         else:
             lines = []  # ENDOOM is drawn as a picture and never scrolls
         self.info_lines = (key, lines)

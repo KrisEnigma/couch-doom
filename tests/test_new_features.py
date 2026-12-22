@@ -154,3 +154,37 @@ def test_search_finds_a_preset_by_the_files_it_loads_but_not_by_its_iwad():
     app.filter = "doom2"
     app._rebuild_rows()
     assert app.rows == []
+
+
+def test_markdown_readmes_are_shown_without_markup_and_text_files_are_left_alone():
+    from couch_doom.readme import Readme
+
+    raw = ('# Title\n\nGet [GZDoom](https://zdoom.org "GZDoom")[^1] ([chat](https://x.io "join :)")) and __click__ **here**, sv_cheats stays.\n'
+           '<dl>\n  <dt><u>Help &amp; tips</u></dt>\n</dl>\n\n[^1]: a footnote\n')
+
+    shown = Readme("mod.pk3 \u203a README.md", raw).shown
+
+    assert shown.startswith("Title\n\nGet GZDoom (chat) and click here, sv_cheats stays.")
+    assert "Help & tips" in shown
+    assert not any(mark in shown for mark in ("#", "](", "<", "[^", "__", "**"))
+    assert Readme("mod.txt", raw).shown == raw
+
+
+def test_a_loose_sigil_borrows_the_logo_of_another_copy_of_the_same_episode(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from couch_doom import ui
+
+    def preset(*files):
+        return SimpleNamespace(iwad=Path("doom.wad"), files=[Path(f) for f in files])
+
+    loose, shreds = preset("loose/sigil.wad", "sigil_shreds.wad"), preset("sigil_shreds.wad")
+    library = [loose, preset("kex/sigil.wad"), preset("kex/sigil2.wad"), shreds]
+    monkeypatch.setattr(ui, "load_order", lambda p: p.files)
+    monkeypatch.setattr(ui, "find_logo", lambda iwad, files: files[0].as_posix() if "kex" in files[0].parts else None)
+
+    assert ui._borrowed_logo(loose, library) == "kex/sigil.wad"
+    assert ui._borrowed_logo(preset("SIGIL_II_MP3_V1_0.WAD"), library) == "kex/sigil2.wad"
+    assert ui._borrowed_logo(shreds, library) is None
+    assert ui._borrowed_logo(loose, [loose]) is None

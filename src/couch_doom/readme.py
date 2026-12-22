@@ -6,12 +6,14 @@ same-named .txt beside the file, or a readme/credits text at the root of a PK3/Z
 """
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
 import threading
 import time
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 from . import log
@@ -54,6 +56,11 @@ class Readme:
     fields: dict[str, str] = field(default_factory=dict)
     width: int | None = None  # longest line, filled in lazily by the viewer
 
+    @cached_property
+    def shown(self) -> str:
+        """The text for the info sheet: a Markdown file loses its markup, plain text keeps every character."""
+        return _plain_markdown(self.text) if self.source.lower().endswith(".md") else self.text
+
     @property
     def author(self) -> str:
         return self.fields.get("author", "")
@@ -73,6 +80,31 @@ class Readme:
         """The description; when that is only a line (a map's "made for contest X"), its commentary follows it."""
         desc, comment = self.fields.get("description", ""), self.fields.get("commentary", "")
         return desc if len(desc) >= 120 or not comment else f"{desc} {comment}".strip()
+
+
+_MARKDOWN = [(re.compile(pattern, flags), repl) for pattern, repl, flags in (
+    (r"<!--.*?-->", "", re.S),
+    (r"^[ \t]*(```|~~~).*$", "", re.M),
+    (r"^\[\^[^\]\n]+\]:.*$\n?", "", re.M),  # footnotes, and the marks that point at them
+    (r"\[\^[^\]\n]+\]", "", 0),
+    (r"^[ \t]*\[[^\]\n]+\]:[ \t]+\S+.*$\n?", "", re.M),  # reference-link targets
+    (r"!\[[^\]\n]*\]\([^)\n]*\)", "", 0),  # images first: a badge is an image inside a link
+    (r'\[([^\]\n]*)\]\((?:"[^"\n]*"|\([^()\n]*\)|[^()"\n])*\)', r"\1", 0),
+    (r"</?(?:br|p|div|dt|dd|li|tr|h[1-6])\b[^>\n]*>", "\n", re.I),
+    (r"</?[a-z][a-z0-9]*(?:\s[^<>]*)?/?>", "", re.I),
+    (r"^[ \t]{0,3}#{1,6}[ \t]+(.*?)[ \t#]*$", r"\1", re.M),
+    (r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1", r"\2", 0),
+    (r"(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\w*])", r"\1", 0),
+    (r"`([^`\n]+)`", r"\1", 0),
+    (r"[ \t]+$", "", re.M),
+    (r"\n{3,}", "\n\n", 0),
+)]
+
+
+def _plain_markdown(text: str) -> str:
+    for pattern, repl in _MARKDOWN:
+        text = pattern.sub(repl, text)
+    return html.unescape(text).strip()
 
 
 def _decode(raw: bytes) -> str:

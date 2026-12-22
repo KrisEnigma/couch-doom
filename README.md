@@ -89,11 +89,12 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 | X | Tab | Readme and ENDOOM info; on a group heading, expand or collapse every group |
 | Y | / or type | Search |
 | R3 | F3 | Add or remove a favorite |
+| L3 | Ctrl | Jump to the last game played |
 | L3 | F4 | On the "no launcher settings found" screen: choose a launcher |
 | LB / RB | — | Jump between sections |
 | LT / RT | PgUp / PgDn | Jump through the list |
 | — | Home / End | Jump to the top / bottom of the list or file browser |
-| B | — | Back from an open panel |
+| B | — | Back from an open panel, or clear the search |
 
 Escape or Start opens the menu. From there you can return to the list, refresh launcher data, choose a launcher, toggle title music or menu sounds with Left/Right, switch between full screen and a window, set the Attract mode timer, cycle Colors and Language, turn the optional Recently Played group on or off, open Help, or quit.
 
@@ -105,7 +106,7 @@ Fold a group heading when you want that section out of the way. Search still fin
 
 ![Searching for myhouse with the on-screen keyboard, matching preset listed beside it](docs/screenshots/search.jpg)
 
-B closes an open panel and does nothing on the main selector. Mouse and keyboard prompts are available too. CouchDoom hides while a game runs and returns when it closes.
+B always goes back: it closes an open panel, or clears the search on the main selector. Mouse and keyboard prompts are available too. CouchDoom hides while a game runs and returns when it closes.
 
 ## What you'll see and hear
 
@@ -152,6 +153,10 @@ A source checkout uses `state/descriptions.json` in the project folder.
 - When nothing on screen moves for a moment, CouchDoom draws 30 frames a second instead of one per display refresh, which saves power on laptops and the Steam Deck; any input brings full speed back at once. Set `idle_fps` in `state/settings.ini` (or `COUCHDOOM_IDLE_FPS`) to change that rate, or to 0 to turn it off. The same file holds `renderer` (`auto`, `gpu` or `software`), `show_fps`, and the attract mode options.
 - Favorites, language, colors, full screen or a window, Recently Played, and other preferences are saved locally. The troubleshooting log can include file paths and launch output, so review it before sharing.
 - From source, `--windowed` opens a window, `--dry-run` prints launch commands, `--options` opens a settings file or supported port, and `--soundfont` selects MIDI music playback. `--force-update` downloads and installs the latest release even when this copy is already that version.
+
+## Support
+
+CouchDoom is free. If you enjoy it, you can [support it on Ko-fi](https://ko-fi.com/krisenigma).
 
 ## Credits and license
 

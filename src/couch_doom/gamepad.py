@@ -16,7 +16,8 @@ class Action(Enum):
     CONFIRM = auto()
     BACK = auto()
     MENU = auto()  # Escape / Start: open the main menu
-    SEARCH = auto()
+    SEARCH = auto()  # Y: search / space in the on-screen keyboard
+    DONE = auto()  # leave the on-screen keyboard and keep what was typed
     ALT = auto()  # X: info sheet / backspace in search
     HELP = auto()  # Back/View: quick help
     ISSUES = auto()

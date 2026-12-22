@@ -73,6 +73,7 @@ Open the menu: Start (Xbox), Options (PlayStation), + (Switch)
 Quick help: View (Xbox), Create (PlayStation), - (Switch)
 Previous / next section: LB/RB (Xbox), L1/R1 (PlayStation), L/R (Switch)
 Add or remove favorite: R3 (press the right stick)
+Jump to the last game played: L3 (press the left stick)
 Page up / down: LT/RT (Xbox), L2/R2 (PlayStation), ZL/ZR (Switch)
 
 Keyboard: arrows to move, Enter to play, Esc for the menu, Tab for info, F1 for
