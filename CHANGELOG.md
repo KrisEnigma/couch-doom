@@ -19,7 +19,7 @@ Each release's notes on GitHub are its own section below, behind the download in
 - Cleaner list: the selected game no longer shifts to the right, and the number of games beside a group shows only when it is closed.
 - New CouchDoom logo and icon.
 - Text is easier to read on the colors taken from a game's art, mainly yellows, greens, blues and purples.
-- What you can click now lights up under the mouse.
+- The game list, buttons, tabs, scrollbars and button hints now light up under the mouse, like menus already did.
 - What's new now scrolls and lists every change, not just the first five.
 - Readmes written in Markdown now show without their markup.
 - SIGIL can use the logo from another copy of it in your list.
