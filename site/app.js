@@ -44,6 +44,7 @@ const TRANSLATIONS = {
 
     trailerPosterAlt: "CouchDoom trailer preview",
     trailerPlayLabel: "Watch trailer",
+    trailerOnYouTube: "Watch on YouTube",
 
     showcaseTitle: "Screenshots",
     showcaseDesc: "Reads title art, music, READMEs, and ENDOOM straight from each WAD. Nothing to scrape or download.",
@@ -192,6 +193,7 @@ const TRANSLATIONS = {
 
     trailerPosterAlt: "Vista previa del tráiler de CouchDoom",
     trailerPlayLabel: "Ver tráiler",
+    trailerOnYouTube: "Ver en YouTube",
 
     showcaseTitle: "Capturas",
     showcaseDesc: "Lee el arte de título, la música, el Readme y la pantalla ENDOOM directo desde cada WAD. No hay que descargar nada aparte.",
@@ -403,7 +405,7 @@ function updateVersionEyebrow() {
 
 
 /* ==========================================================================
-   Trailer (a silent clip of it until someone presses play)
+   Trailer (YouTube loads only when someone presses play)
    ========================================================================== */
 function getActiveTrailerId() {
   return (TRAILER_CONFIG[currentLang] || TRAILER_CONFIG.en || "").trim();
@@ -414,22 +416,16 @@ function renderTrailerSlot() {
   const viewport = document.getElementById("trailer-viewport");
   if (!viewport) return;
 
+  // YouTube sometimes asks embedded players to sign in, so there is always a way straight to the video.
+  const link = document.getElementById("trailer-link");
+  if (link) link.href = `https://youtu.be/${videoId}`;
+
   const existingIframe = viewport.querySelector("iframe");
   if (existingIframe && videoId) {
     if (existingIframe.dataset.videoId === videoId) return;
     existingIframe.dataset.videoId = videoId;
-    existingIframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=0&rel=0`;
+    existingIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=0&rel=0`;
     return;
-  }
-
-  // A silent loop of the app in the page's language; the poster stays if motion is unwelcome or it can't load.
-  const clip = document.getElementById("trailer-clip");
-  if (clip && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const src = `assets/clip-${currentLang}.mp4`;
-    if (clip.getAttribute("src") !== src) {
-      clip.src = src;
-      clip.play().catch(() => {});
-    }
   }
 }
 
@@ -447,7 +443,7 @@ function initTrailerSlot() {
     const iframe = document.createElement("iframe");
     iframe.className = "trailer-iframe";
     iframe.dataset.videoId = videoId;
-    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+    iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
     iframe.title = "CouchDoom Official Trailer";
     iframe.allow =
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
