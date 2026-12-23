@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CouchDoom | Frontend for Doom, Heretic, Hexen &amp; more</title>
+  <meta
+    name="description"
+    content="Open-source frontend for Doom, Heretic, Hexen &amp; more. Full-bleed WAD art, title music, instant controller and keyboard/mouse switching, and read-only support for your existing launchers."
+  />
+  <link rel="canonical" href="https://couchdoom.krisenigma.com/" />
+  <meta name="theme-color" content="#09090b" />
+
+  <!-- Open Graph / Social (link previews need absolute addresses) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CouchDoom | Frontend for Doom, Heretic, Hexen &amp; more" />
+  <meta
+    property="og:description"
+    content="Full-bleed title art, WAD title music, instant gamepad and keyboard/mouse switching, and direct support for your DoomRunner, ZDL, or Doom Launcher library."
+  />
+  <meta property="og:url" content="https://couchdoom.krisenigma.com/" />
+  <meta property="og:image" content="https://couchdoom.krisenigma.com/assets/social.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="assets/couch-doom-nav.png" />
+  <link rel="preload" href="assets/fonts/Oxanium-ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-link" href="#top" aria-label="CouchDoom Home">
+        <img class="brand-icon" src="assets/couch-doom-nav.png" alt="" width="32" height="32" />
+        <span class="wordmark"><span class="wordmark-couch">Couch</span><span class="wordmark-doom">Doom</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#showcase" data-i18n="navShowcase">Screenshots</a>
+        <a href="#setups" data-i18n="navSetups">Setups</a>
+        <a href="#how-it-works" data-i18n="navHowItWorks">How it works</a>
+        <a href="#download" data-i18n="navDownload">Download</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang-btn="es" aria-pressed="false">ES</button>
+        </div>
+
+        <a
+          class="btn btn-primary btn-sm"
+          href="#download"
+          data-i18n="navDownloadBtn"
+        >Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="cover-wall" aria-hidden="true">
+        <div class="cover-row"></div>
+        <div class="cover-row"></div>
+        <div class="cover-row"></div>
+        <div class="cover-row"></div>
+      </div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <img class="hero-mark" src="assets/mark.svg" alt="" width="208" height="175" />
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span id="hero-eyebrow-text" data-i18n="heroEyebrowDefault">Open Source · MIT License</span>
+          </div>
+
+          <h1 class="hero-title wordmark">
+            <span class="wordmark-couch">Couch</span><span class="wordmark-doom">Doom</span>
+          </h1>
+
+          <p class="hero-tagline" data-i18n="heroTagline">
+            Your Doom library. Built for the couch.
+          </p>
+
+          <p class="hero-sub" data-i18n="heroSub">
+            A frontend for Doom, Heretic, Hexen, and more. Full-bleed WAD art, instant controller and keyboard/mouse switching, and read-only support for your existing launchers.
+          </p>
+
+          <div class="hero-cta">
+            <a id="hero-download-btn" class="btn btn-primary" href="#download">
+              <span class="icon icon-zap" aria-hidden="true"></span>
+              <span id="hero-download-label" data-i18n="heroDownloadPrimary">Download Latest</span>
+            </a>
+
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/KrisEnigma/CouchDoom"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="icon icon-github" aria-hidden="true"></span>
+              <span data-i18n="heroGithub">View on GitHub</span>
+            </a>
+
+          </div>
+
+          <a class="hero-sublink" href="#download">
+            <span data-i18n="heroAllPlatforms">All platforms: Windows · macOS · Linux · Steam Deck</span> &darr;
+          </a>
+        </div>
+
+        <!-- Hero Trailer Player (shows placeholder until TRAILER_CONFIG has a YouTube ID) -->
+        <div class="hero-stage">
+          <div class="hero-frame">
+            <div id="trailer-viewport" class="trailer-viewport">
+              <img
+                class="trailer-poster"
+                src="assets/screenshots/eviternity-2.jpg"
+                alt="CouchDoom trailer preview"
+                data-i18n-alt="trailerPosterAlt"
+                width="1920"
+                height="1080"
+                fetchpriority="high"
+              />
+              <video id="trailer-clip" class="trailer-clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <div class="trailer-overlay">
+                <button
+                  id="trailer-play-btn"
+                  type="button"
+                  class="trailer-play-btn"
+                  aria-label="Play trailer"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                </button>
+                <span id="trailer-status-badge" class="trailer-status-badge" data-i18n="trailerReadyBadge">
+                  Click to play on YouTube
+                </span>
+                <p id="trailer-caption" class="trailer-caption" data-i18n="trailerReadyCaption">
+                  Plays in privacy-enhanced mode (youtube-nocookie.com).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Showcase -->
+    <section id="showcase" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="showcaseTitle">Screenshots</h2>
+          <p class="section-desc" data-i18n="showcaseDesc">
+            Reads title art, music, READMEs, and ENDOOM straight from each WAD. Nothing to scrape or download.
+          </p>
+        </div>
+
+        <div class="gallery-tabs" role="tablist" data-i18n-aria="galleryTabsAria" aria-label="Screenshot categories">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-filter="all" data-i18n="tabAll">All</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="themes" data-i18n="tabThemes">Themes &amp; Art</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="classic" data-i18n="tabClassic">ENDOOM &amp; Docs</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="interface" data-i18n="tabInterface">Interface</button>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="shot-card" data-category="themes">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/legacy-of-rust.jpg" alt="Full-bleed title art and logos in CouchDoom" data-i18n-alt="shotEviternityAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotEviternityTitle">Full-Bleed Title Art &amp; Logos</h3>
+              <p class="shot-desc" data-i18n="shotEviternityDesc">Shows each preset's title art, logo, description, Favorites, Recently Played, and playtime.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="themes">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/valiant.jpg" alt="Adaptive green color theme in CouchDoom" data-i18n-alt="shotElementalismAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotElementalismTitle">Adaptive Color Themes</h3>
+              <p class="shot-desc" data-i18n="shotElementalismDesc">UI accents match each WAD's artwork, or you can lock one color theme across the app.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="themes">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/heretic.jpg" alt="Heretic, Hexen, and other Doom-engine games in CouchDoom" data-i18n-alt="shotHereticAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotHereticTitle">Beyond Doom</h3>
+              <p class="shot-desc" data-i18n="shotHereticDesc">Works with Heretic, Hexen, Strife, Chex Quest, and other Doom-engine games.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="themes">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/hexen.jpg" alt="Hexen in CouchDoom, with the name of its title track" data-i18n-alt="shotHexenAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotHexenTitle">Title Music &amp; Track Names</h3>
+              <p class="shot-desc" data-i18n="shotHexenDesc">Plays each game's title track as you browse, at an even volume from one to the next, and shows its name and artist when known.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="themes">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/castlevania.jpg" alt="Total conversions and PK3s in CouchDoom" data-i18n-alt="shotCastlevaniaAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotCastlevaniaTitle">Total Conversions &amp; PK3s</h3>
+              <p class="shot-desc" data-i18n="shotCastlevaniaDesc">Supports standalone PK3s, IPK3s, and multi-file mod load orders.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="themes">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/attract-wall.jpg" alt="Attract Mode in CouchDoom, showing a wall of title art" data-i18n-alt="shotAttractAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotAttractTitle">Attract Mode</h3>
+              <p class="shot-desc" data-i18n="shotAttractDesc">Step away for two minutes and your library takes over: title art, logos, and music, with a wall of your own covers passing by.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="themes">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/melt.jpg" alt="Classic Doom screen-melt transition in CouchDoom" data-i18n-alt="shotMeltAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotMeltTitle">Doom Screen Melt</h3>
+              <p class="shot-desc" data-i18n="shotMeltDesc">Starting a game melts the screen into its loading art, in 160 columns modeled after id Software's original f_wipe.c.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="classic">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/endoom.jpg" alt="ANSI ENDOOM viewer in CouchDoom" data-i18n-alt="shotEndoomAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotEndoomTitle">ANSI ENDOOM Viewer</h3>
+              <p class="shot-desc" data-i18n="shotEndoomDesc">View each WAD's custom 80×25 DOS exit screen on a 1993-style PC monitor, right inside the app.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="classic">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/readme.jpg" alt="Built-in README viewer in CouchDoom" data-i18n-alt="shotReadmeAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotReadmeTitle">Built-in README Viewer</h3>
+              <p class="shot-desc" data-i18n="shotReadmeDesc">Read bundled WAD text files and credits without leaving CouchDoom.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="interface">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/category.jpg" alt="A category in CouchDoom with its games' covers behind the name" data-i18n-alt="shotCategoryAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotCategoryTitle">Categories with Covers</h3>
+              <p class="shot-desc" data-i18n="shotCategoryDesc">Each category shows its games' covers behind the name. Fold the ones you don't need; search still finds everything inside.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="interface">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/search.jpg" alt="Search by WAD or PK3 in CouchDoom" data-i18n-alt="shotSearchAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotSearchTitle">Search by WAD or PK3</h3>
+              <p class="shot-desc" data-i18n="shotSearchDesc">Filter large libraries by name or file using a keyboard or the built-in controller keyboard.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="interface">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/launcher-picker.jpg" alt="Launcher picker in CouchDoom" data-i18n-alt="shotPickerAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotPickerTitle">Choose Launcher</h3>
+              <p class="shot-desc" data-i18n="shotPickerDesc">Detects installed launchers automatically, or lets you pick a config file with a controller or drag-and-drop.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card" data-category="interface">
+            <button type="button" class="shot-trigger">
+              <img src="assets/screenshots/menu.jpg" alt="Settings menu in CouchDoom" data-i18n-alt="shotMenuAlt" width="1920" height="1080" loading="lazy" />
+            </button>
+            <figcaption class="shot-meta">
+              <h3 class="shot-title" data-i18n="shotMenuTitle">Fast Settings &amp; Themes</h3>
+              <p class="shot-desc" data-i18n="shotMenuDesc">Change colors and language (32 supported) without restarting, set the Attract Mode timer, and toggle menu sounds and title music.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Play on Any Screen -->
+    <section id="screens" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="screensTitle">TV, desktop, or Steam Deck</h2>
+          <p class="section-desc" data-i18n="screensDesc">
+            Switch between controller, mouse, and keyboard on the fly. Button prompts update as soon as you press a button.
+          </p>
+        </div>
+
+        <div class="screens-grid">
+          <article class="screen-card screen-tv" style="--card-accent: #de381e">
+            <div class="device device-tv" aria-hidden="true">
+              <img class="device-art" src="assets/devices/tv_scene.svg" alt="" width="1920" height="860" loading="lazy" />
+              <img class="device-screen" src="assets/devices/tv.jpg" alt="" width="1280" height="720" loading="lazy" />
+            </div>
+            <div class="screen-copy">
+              <h3 data-i18n="screenTvTitle">Big Screen TV</h3>
+              <p data-i18n="screenTvDesc">
+                Full-screen layout with Xbox, DualSense, and Switch prompts. Hides while your game runs and comes back when you quit.
+              </p>
+            </div>
+          </article>
+
+          <article class="screen-card screen-pc" style="--card-accent: #2adc4a">
+            <div class="device device-pc" aria-hidden="true">
+              <img class="device-art" src="assets/devices/pc_scene.svg" alt="" width="1920" height="860" loading="lazy" />
+              <img class="device-screen" src="assets/devices/pc.jpg" alt="" width="960" height="540" loading="lazy" />
+              <img class="device-fan" src="assets/devices/pc_fan.svg" alt="" width="152" height="152" loading="lazy" />
+              <img class="device-fan" src="assets/devices/pc_fan.svg" alt="" width="152" height="152" loading="lazy" />
+              <img class="device-fan" src="assets/devices/pc_fan.svg" alt="" width="152" height="152" loading="lazy" />
+            </div>
+            <div class="screen-copy">
+              <h3 data-i18n="screenDesktopTitle">Desktop PC</h3>
+              <p data-i18n="screenDesktopDesc">
+                Keyboard, mouse, and gamepad support on Windows, macOS, and Linux, with motion at your display's refresh rate and Alt+Enter full-screen toggle.
+              </p>
+            </div>
+          </article>
+
+          <article class="screen-card screen-deck" style="--card-accent: #00cef8">
+            <div class="device device-deck" aria-hidden="true">
+              <img class="device-art" src="assets/devices/deck.svg" alt="" width="1024" height="414" loading="lazy" />
+              <img class="device-screen" src="assets/devices/deck.jpg" alt="" width="960" height="600" loading="lazy" />
+            </div>
+            <div class="screen-copy">
+              <h3 data-i18n="screenDeckTitle">Steam Deck &amp; Handhelds</h3>
+              <p data-i18n="screenDeckDesc">
+                Native Linux x64 build with a Steam Gaming Mode setup script, custom library art, and 30 FPS idle mode to save battery on handhelds and laptops.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Works With Your Existing Setup -->
+    <section id="setups" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="setupsKicker">Compatibility</span>
+          <h2 class="section-title" data-i18n="setupsTitle">Works with your existing setup</h2>
+          <p class="section-desc" data-i18n="setupsDesc">
+            Keep managing load orders in the launcher you already use. CouchDoom reads its config file in read-only mode, or runs on its own.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-panel">
+            <h3 data-i18n="setupLaunchersTitle">Reads your existing launcher</h3>
+            <p data-i18n="setupLaunchersDesc">
+              CouchDoom reads presets from your existing launcher without editing or overwriting its config files.
+            </p>
+            <div class="pill-list">
+              <a class="setup-pill" href="https://github.com/Youda008/DoomRunner" target="_blank" rel="noopener noreferrer">DoomRunner</a>
+              <a class="setup-pill" href="https://github.com/lcferrum/qzdl" target="_blank" rel="noopener noreferrer">ZDL / qZDL</a>
+              <a class="setup-pill" href="https://github.com/nstlaurent/DoomLauncher" target="_blank" rel="noopener noreferrer">Doom Launcher</a>
+              <a class="setup-pill" href="https://github.com/Realm667/DoomLauncher667" target="_blank" rel="noopener noreferrer">Doom Launcher 667</a>
+            </div>
+            <p class="setup-note" data-i18n="setupLaunchersNote">
+              Your presets and load orders stay untouched. For portable installs, drag a config file onto the window or browse for it with a controller.
+            </p>
+          </div>
+
+          <div class="setup-panel">
+            <h3 data-i18n="setupStandaloneTitle">Or run standalone</h3>
+            <p data-i18n="setupStandaloneDesc">
+              No external launcher needed. CouchDoom lists one preset for each IWAD your source port can find, ready to play.
+            </p>
+            <div class="pill-list">
+              <a class="setup-pill" href="https://github.com/UZDoom/UZDoom" target="_blank" rel="noopener noreferrer">UZDoom</a>
+              <a class="setup-pill" href="https://github.com/ZDoom/gzdoom" target="_blank" rel="noopener noreferrer">GZDoom</a>
+              <a class="setup-pill" href="https://github.com/nashmuhandes/VkDoom" target="_blank" rel="noopener noreferrer">VKDoom</a>
+              <a class="setup-pill" href="https://github.com/dsda-org/dsda-doom" target="_blank" rel="noopener noreferrer">DSDA-Doom</a>
+              <a class="setup-pill" href="https://github.com/fabiangreffrath/woof" target="_blank" rel="noopener noreferrer">Woof!</a>
+              <a class="setup-pill" href="https://github.com/MrAlaux/Nugget-Doom" target="_blank" rel="noopener noreferrer">Nugget Doom</a>
+              <a class="setup-pill" href="https://github.com/fabiangreffrath/crispy-doom" target="_blank" rel="noopener noreferrer">Crispy Doom</a>
+              <a class="setup-pill" href="https://github.com/chocolate-doom/chocolate-doom" target="_blank" rel="noopener noreferrer">Chocolate Doom</a>
+              <a class="setup-pill" href="https://github.com/coelckers/prboom-plus" target="_blank" rel="noopener noreferrer">PrBoom+</a>
+              <a class="setup-pill" href="https://github.com/bradharding/doomretro" target="_blank" rel="noopener noreferrer">Doom Retro</a>
+              <a class="setup-pill" href="https://github.com/team-eternity/eternity" target="_blank" rel="noopener noreferrer">Eternity Engine</a>
+            </div>
+            <p class="setup-note" data-i18n="setupStandaloneNote">
+              Reads DOOMWADDIR and DOOMWADPATH, and auto-detects common installs including UZDoom, GZDoom and DoomRunner from Discover on Steam Deck.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="howTitle">How it works</h2>
+          <p class="section-desc" data-i18n="howDesc">
+            Up and running in under a minute. Your existing configs stay untouched.
+          </p>
+        </div>
+
+        <ol class="steps-flow">
+          <li class="step-item">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div class="step-body">
+              <h3 data-i18n="step1Title">Download and open</h3>
+              <p data-i18n="step1Desc">
+                Download the build for your platform and open it. Ready to run right away.
+              </p>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <span class="step-num" aria-hidden="true">02</span>
+            <div class="step-body">
+              <h3 data-i18n="step2Title">Auto-detects your setup</h3>
+              <p data-i18n="step2Desc">
+                Finds your launchers, source ports, and shortcuts on first launch, or drag a config file onto the window.
+              </p>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <span class="step-num" aria-hidden="true">03</span>
+            <div class="step-body">
+              <h3 data-i18n="step3Title">Launch and return</h3>
+              <p data-i18n="step3Desc">
+                Runs the same engine and mods as your launcher, hides while you play, and comes back when you exit.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="downloadKicker">Download</span>
+          <h2 class="section-title" data-i18n="downloadTitle">Get CouchDoom</h2>
+          <p class="section-desc" data-i18n="downloadDesc">
+            Standalone builds for every platform, with built-in updates from GitHub.
+          </p>
+        </div>
+
+        <div class="download-grid">
+          <!-- Windows -->
+          <article class="dl-card" data-platform="windows" style="--dl-accent: #009cff">
+            <div class="dl-head">
+              <span class="dl-platform" style="color: #67c4ff">
+                <span class="icon icon-windows" aria-hidden="true"></span> Windows
+              </span>
+              <span class="dl-badge">x64</span>
+            </div>
+            <p class="dl-desc" data-i18n="dlWinDesc">
+              Portable ZIP archive. Extract anywhere and run CouchDoom.exe.
+            </p>
+            <div class="dl-actions">
+              <a
+                class="dl-btn dl-btn-primary"
+                href="https://github.com/KrisEnigma/CouchDoom/releases/latest"
+                data-asset-key="windows-x64"
+              >
+                <span data-i18n="dlWinBtn">Windows x64 (.zip)</span>
+                <span class="dl-size"></span>
+              </a>
+            </div>
+          </article>
+
+          <!-- macOS -->
+          <article class="dl-card" data-platform="macos" style="--dl-accent: #ffba00">
+            <div class="dl-head">
+              <span class="dl-platform" style="color: #ffd45e">
+                <span class="icon icon-macos" aria-hidden="true"></span> macOS
+              </span>
+              <span class="dl-badge">10.15+</span>
+            </div>
+            <p class="dl-desc" data-i18n="dlMacDesc">
+              Drag-to-Applications DMG for Apple Silicon and Intel Macs (macOS 10.15+).
+            </p>
+            <div class="dl-actions">
+              <a
+                class="dl-btn dl-btn-primary"
+                href="https://github.com/KrisEnigma/CouchDoom/releases/latest"
+                data-asset-key="macos-arm64"
+              >
+                <span data-i18n="dlMacArmBtn">Apple Silicon (.dmg)</span>
+                <span class="dl-size"></span>
+              </a>
+              <a
+                class="dl-btn"
+                href="https://github.com/KrisEnigma/CouchDoom/releases/latest"
+                data-asset-key="macos-x64"
+              >
+                <span data-i18n="dlMacIntelBtn">Intel Mac (.dmg)</span>
+                <span class="dl-size"></span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Linux -->
+          <article class="dl-card" data-platform="linux" style="--dl-accent: #2adc4a">
+            <div class="dl-head">
+              <span class="dl-platform" style="color: #74f08a">
+                <span class="icon icon-linux" aria-hidden="true"></span> Linux
+              </span>
+              <span class="dl-badge">glibc 2.28+</span>
+            </div>
+            <p class="dl-desc" data-i18n="dlLinuxDesc">
+              Portable tar.gz archives built for glibc 2.28+ distros.
+            </p>
+            <div class="dl-actions">
+              <a
+                class="dl-btn dl-btn-primary"
+                href="https://github.com/KrisEnigma/CouchDoom/releases/latest"
+                data-asset-key="linux-x64"
+              >
+                <span data-i18n="dlLinuxX64Btn">Linux x64 (.tar.gz)</span>
+                <span class="dl-size"></span>
+              </a>
+              <a
+                class="dl-btn"
+                href="https://github.com/KrisEnigma/CouchDoom/releases/latest"
+                data-asset-key="linux-arm64"
+              >
+                <span data-i18n="dlLinuxArmBtn">Linux ARM64 (.tar.gz)</span>
+                <span class="dl-size"></span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Steam Deck -->
+          <article class="dl-card" data-platform="steamdeck" style="--dl-accent: #00cef8">
+            <div class="dl-head">
+              <span class="dl-platform" style="color: #6be5ff">
+                <span class="icon icon-steamdeck" aria-hidden="true"></span> Steam Deck
+              </span>
+              <span class="dl-badge">SteamOS</span>
+            </div>
+            <p class="dl-desc" data-i18n="dlDeckDesc">
+              Extract the Linux x64 archive in Desktop Mode, then run steam-deck/add-to-steam.sh.
+            </p>
+            <div class="dl-actions">
+              <a
+                class="dl-btn dl-btn-primary"
+                href="https://github.com/KrisEnigma/CouchDoom/releases/latest"
+                data-asset-key="linux-x64"
+              >
+                <span data-i18n="dlDeckBtn">Steam Deck (Linux x64)</span>
+                <span class="dl-size"></span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="dl-footnote">
+          <span data-i18n="dlFootnoteText">
+            First-launch note: CouchDoom isn't code-signed yet, so Windows SmartScreen (More info → Run anyway) or macOS Privacy &amp; Security (Open Anyway) may prompt on first run.
+          </span>
+          <a
+            href="https://github.com/KrisEnigma/CouchDoom/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="dlAllReleases"
+          >All releases &amp; SHA-256 checksums</a>
+        </div>
+
+        <div class="support">
+          <span data-i18n="supportText">CouchDoom is free. If you enjoy it, you can support it on Ko-fi.</span>
+          <a class="btn btn-secondary btn-sm" href="https://ko-fi.com/krisenigma" target="_blank" rel="noopener noreferrer">
+            <span class="icon icon-heart" aria-hidden="true"></span>
+            <span data-i18n="supportBtn">Donate</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a
+        class="creator-credit"
+        href="https://krisenigma.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Made by KrisEnigma"
+      >
+        <span data-i18n="footerMadeBy">made by</span>
+        <img class="creator-logo" src="assets/krisenigma.png" alt="KrisEnigma" width="101" height="26" />
+      </a>
+
+      <div class="footer-links">
+        <a href="https://github.com/KrisEnigma/CouchDoom/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footerLicense">MIT License</a>
+        <a href="https://github.com/KrisEnigma/CouchDoom" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">GitHub</a>
+        <a href="https://github.com/KrisEnigma/CouchDoom/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">Releases</a>
+        <a href="https://github.com/KrisEnigma/CouchDoom/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footerChangelog">Changelog</a>
+        <a href="https://github.com/KrisEnigma/CouchDoom/issues" target="_blank" rel="noopener noreferrer" data-i18n="footerIssues">Issues</a>
+        <a href="https://ko-fi.com/krisenigma" target="_blank" rel="noopener noreferrer" data-i18n="footerDonate">Donate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Screenshot Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
+    <div class="lightbox-content">
+      <div class="lightbox-stage">
+        <button id="lightbox-prev" type="button" class="lightbox-nav lightbox-prev" data-i18n-aria="lightboxPrev" aria-label="Previous screenshot">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+        <button id="lightbox-next" type="button" class="lightbox-nav lightbox-next" data-i18n-aria="lightboxNext" aria-label="Next screenshot">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+        </button>
+      </div>
+      <div class="lightbox-bar">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+        <div class="lightbox-controls">
+          <span id="lightbox-counter" class="lightbox-counter"></span>
+          <button id="lightbox-close" type="button" class="lightbox-close" data-i18n="lightboxClose">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

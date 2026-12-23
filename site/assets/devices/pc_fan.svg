@@ -1,0 +1,15 @@
+<svg width="152.33" height="152.33" viewBox="0 0 152.33 152.33" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#191d27"/><stop offset="1" stop-color="#10131a"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12151c"/><stop offset="1" stop-color="#090a0e"/></linearGradient></defs>
+<path d="M98.26 76.17Q118.22 73.64 132.93 101.52A62.17 62.17 0 0 1 120.36 119.89Q116.81 93.35 96.15 85.57Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M93.09 90.36Q110 101.26 103.36 132.07A62.17 62.17 0 0 1 81.92 138.07Q96.26 115.46 85.43 96.22Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 97.92Q85.96 117.14 61.06 136.47A62.17 62.17 0 0 1 40.78 127.28Q66.3 119.18 70.37 97.48Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65.12 95.3Q57.33 113.85 25.83 112.65A62.17 62.17 0 0 1 16.21 92.58Q40.96 102.78 58.03 88.77Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55.41 83.72Q37.51 92.92 14.16 71.76A62.17 62.17 0 0 1 19.68 50.2Q32.09 73.92 54.17 74.16Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55.41 68.61Q35.79 64.16 31.5 32.93A62.17 62.17 0 0 1 49.59 19.97Q43.85 46.12 60.61 60.49Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65.12 57.04Q52.95 41.01 69.74 14.33A62.17 62.17 0 0 1 91.93 16.03Q70.73 32.37 74.32 54.16Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 54.41Q80.98 34.32 110.99 24.67A62.17 62.17 0 0 1 126.9 40.23Q100.15 39.12 88.9 58.12Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M93.09 61.97Q106.76 47.2 135.94 59.1A62.17 62.17 0 0 1 138.13 81.25Q118.35 63.2 97.52 70.53Z" fill="#1a1f2a" stroke="#7c8aa2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="76.17" cy="76.17" r="24.09" fill="#14171f" stroke="#7c8aa2" stroke-width="1.8"/>
+<circle cx="76.17" cy="76.17" r="12.15" fill="none" stroke="#7c8aa2" stroke-width="1.2" opacity="0.6"/>
+</svg>

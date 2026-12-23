@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 150 832 700" width="832" height="700">
+  <defs>
+    <linearGradient id="shell" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="212.6" y2="687.2"><stop offset="0" stop-color="#de381e"/><stop offset="0.4" stop-color="#de381e"/><stop offset="1" stop-color="#96200f"/></linearGradient>
+    <linearGradient id="cushion" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="479.3" y2="653.3"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#e3d5bf"/></linearGradient>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="709.8" y2="786.6"><stop offset="0" stop-color="#cbbba3"/><stop offset="1" stop-color="#eadfcd"/></linearGradient>
+    <linearGradient id="seat" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="625.0" y2="720.0"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#d9cab2"/></linearGradient>
+    <linearGradient id="arm" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="576.5" y2="793.4"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#dccdb6"/></linearGradient>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-2.1" y2="1026.2"><stop offset="0" stop-color="#1b1b20"/><stop offset="1" stop-color="#09090b"/></linearGradient>
+    <radialGradient id="lava" gradientUnits="userSpaceOnUse" cx="512" cy="0" r="500"><stop offset="0" stop-color="#ff7a30"/><stop offset="0.3" stop-color="#c22c14"/><stop offset="1" stop-color="#c22c14" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path d="M168.5 755.0L855.5 755.0C851.0 630.7 844.2 569.7 864.6 529.0C932.4 402.4 927.8 294.0 873.6 208.1C851.0 316.6 805.8 438.6 724.4 438.6L299.6 438.6C218.2 438.6 173.0 316.6 150.4 208.1C96.2 294.0 91.6 402.4 159.4 529.0C179.8 569.7 173.0 630.7 168.5 755.0Z" fill="url(#shell)"/>
+  <rect x="161.7" y="755.0" width="18.1" height="90.4" rx="6.8" fill="#9d9184"/>
+  <rect x="218.2" y="479.3" width="288.8" height="207.9" rx="33.9" fill="url(#cushion)"/>
+  <rect x="844.2" y="755.0" width="18.1" height="90.4" rx="6.8" fill="#9d9184"/>
+  <rect x="517.0" y="479.3" width="288.8" height="207.9" rx="33.9" fill="url(#cushion)"/>
+  <rect x="191.1" y="687.2" width="641.8" height="99.4" rx="18.1" fill="url(#base)"/>
+  <rect x="218.2" y="625.0" width="288.8" height="94.9" rx="29.4" fill="url(#seat)"/>
+  <rect x="112.0" y="576.5" width="110.7" height="217.0" rx="45.2" fill="url(#arm)"/>
+  <rect x="517.0" y="625.0" width="288.8" height="94.9" rx="29.4" fill="url(#seat)"/>
+  <rect x="801.3" y="576.5" width="110.7" height="217.0" rx="45.2" fill="url(#arm)"/>
+</svg>
