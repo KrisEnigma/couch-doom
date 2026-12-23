@@ -15,6 +15,7 @@ from .config import FROZEN, PROJECT_ROOT, SOURCE_TREE
 from .self_select import same_path
 
 DOOMCEPTION_MESSAGE = "Doomception! I’m already running."
+CACODEMON = "cacodemon"  # searched for, it takes over the sofa; so does a click on the sofa in Help, or A there
 SELF_EXECUTABLE_NAMES = {"couchdoom", "couchdoom.exe"}
 _SELF_NAMES = {"couch-doom", "couch-doom.exe", "couch_doom_entry.py"}
 

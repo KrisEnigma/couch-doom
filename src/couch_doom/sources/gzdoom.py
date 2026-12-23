@@ -8,14 +8,13 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 import struct
 import sys
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, xdg
+from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, on_path, xdg
 from ..i18n import Message
 from ..known import IWAD_NAMES
 from ..options import Engine, Options, OptionsError, Preset
@@ -23,8 +22,8 @@ from ..options import Engine, Options, OptionsError, Preset
 NAME = "GZDoom"
 SECTION = "IWADs"
 # Lower-case ini/exe name -> the folder name the port uses in Documents and app bundles.
-PORTS = {"gzdoom": "GZDoom", "uzdoom": "UZDoom", "vkdoom": "VKDoom"}
-FLATPAKS = {"org.zdoom.gzdoom": "gzdoom"}
+PORTS = {"uzdoom": "UZDoom", "gzdoom": "GZDoom", "vkdoom": "VKDoom"}
+FLATPAKS = {"org.zdoom.uzdoom": "uzdoom", "org.zdoom.gzdoom": "gzdoom"}
 EXES = tuple(n for p in PORTS for n in (f"{p}.exe", p)) + tuple(FLATPAKS)
 SETTINGS_NAMES = EXES
 # The file browser names each port by itself rather than all as GZDoom.
@@ -72,7 +71,7 @@ class IwadTable:
 
 
 def port_of(path: Path) -> str | None:
-    """'uzdoom' for uzdoom.exe, a UZDoom AppImage or a GZDoom Flatpak launcher; None if it isn't one of these ports."""
+    """'uzdoom' for uzdoom.exe, a UZDoom AppImage or a Flatpak launcher; None if it isn't one of these ports."""
     name = path.name.lower()
     if name in FLATPAKS:
         return FLATPAKS[name]
@@ -105,10 +104,11 @@ def candidates() -> list[Path]:
     folders = [PROJECT_ROOT, PROJECT_ROOT.parent] if FROZEN else []
     if DEV_LAUNCHERS:
         folders.append(DEV_LAUNCHERS)
+    installed = on_path(PORTS)
     for port, title in PORTS.items():
         found += [f / (f"{port}.exe" if os.name == "nt" else port) for f in folders]
-        if which := shutil.which(port):
-            found.append(Path(which))
+        if port in installed:
+            found.append(installed[port])
         if os.name == "nt":
             found += [base / title / f"{port}.exe" for base in _program_files()]
         elif sys.platform == "darwin":
@@ -117,8 +117,8 @@ def candidates() -> list[Path]:
             found += [Path(d) / port for d in ("/usr/bin", "/usr/games", "/usr/local/bin", "/usr/local/games")]
             found.append(Path("/opt") / port / port)
     if os.name != "nt" and sys.platform != "darwin":
-        for app in FLATPAKS:
-            flatpak_id = "org.zdoom.GZDoom" if app == "org.zdoom.gzdoom" else app
+        for port in FLATPAKS.values():
+            flatpak_id = f"org.zdoom.{PORTS[port]}"
             found += [Path("/var/lib/flatpak/exports/bin") / flatpak_id,
                       xdg("XDG_DATA_HOME", ".local/share") / "flatpak" / "exports" / "bin" / flatpak_id]
     return list(dict.fromkeys(found))

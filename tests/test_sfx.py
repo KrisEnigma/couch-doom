@@ -63,7 +63,7 @@ def test_bundled_freedoom_menu_sounds_load_without_iwad(monkeypatch):
     monkeypatch.setattr(sfx.pygame.mixer, "Sound", load_sound)
     result = Sfx(options(), SimpleNamespace(play=lambda _sound: None))
 
-    assert set(result.sounds) == {"move", "confirm", "open", "close", "error", "secret"}
+    assert set(result.sounds) == {"move", "confirm", "open", "close", "error", "secret", "caco"}
     assert len(requested) == 6
     assert all(isinstance(path, Path) and path.is_file() for path in requested)
 

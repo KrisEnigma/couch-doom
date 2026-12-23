@@ -241,3 +241,23 @@ def test_browser_confirmation_keeps_place_when_self_is_selected(monkeypatch, tmp
     assert app.mode == "browse"
     assert app.file_browser.directory == tmp_path
     assert messages == ["Doomception!"]
+
+
+def test_the_sofa_turns_into_a_cacodemon_and_back():
+    app = ui.App.__new__(ui.App)
+    app._caco, played = False, []
+    app._sound = played.append
+    app._rebuild_rows = lambda: None
+    app._detail_subject = lambda: None
+    app.update_offer = None
+    app._set_filter("cacodemo")
+    assert not app._caco
+    app._set_filter("Cacodemon")
+    assert app._caco and played == ["caco"]
+    app._set_filter("cacodemo")
+    app._set_filter("cacodemon")  # typed again: he shows up again
+    assert app._caco and played == ["caco", "caco"]
+    app._on_help_action(Action.CONFIRM)
+    assert not app._caco and played[-1] == "secret"
+    app._on_help_action(Action.CONFIRM)
+    assert app._caco

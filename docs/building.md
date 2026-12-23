@@ -44,6 +44,10 @@ Pillow is not in `requirements.txt`. The Mac bundle converts `packaging/couch-do
 
 Do not build a Windows or Linux app on a Mac, or a Mac app on Windows. The spec does not cross-compile. Release builds for every target run in `.github/workflows/release.yml` when a `v*` tag is pushed.
 
+## Asian fonts
+
+The two `NotoSansCJK` files in `src/couch_doom/assets/fonts/` are cut down from the full fonts (38 MB) to everyday characters (7 MB) by `packaging/subset_cjk.py`. A build doesn't run it. Run it again only if a translation needs a character that is missing; its docstring says how.
+
 ## Speeding up repeat builds
 
 Compiling tinysoundfont from source takes several minutes, and the installer does it on every run unless it finds a cached wheel. Set `COUCHDOOM_WHEEL_DIR` to a folder inside the repo before running the installer:

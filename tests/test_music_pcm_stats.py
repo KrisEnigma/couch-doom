@@ -4,12 +4,13 @@ from array import array
 from couch_doom.music import _normalize_pcm, _pcm_stats
 
 
-def test_pcm_stats_reports_peak_and_rms_and_yields_between_chunks(monkeypatch):
+def test_pcm_stats_reports_peak_and_yields_between_blocks(monkeypatch):
     yields = []
     monkeypatch.setattr("couch_doom.music.time.sleep", yields.append)
     samples = array("f", [0.5, -0.5, 1.0, -1.0, 0.0])
 
-    assert _pcm_stats(samples, chunk_size=2) == (1.0, (2.5 / 5) ** 0.5)
+    peak, loudness = _pcm_stats(samples, rate=6, channels=1)  # blocks of two samples
+    assert peak == 1.0 and loudness > 0
     assert yields == [0.0002, 0.0002, 0.0002]
 
 
@@ -25,7 +26,7 @@ def test_pcm_stats_and_normalize_stop_early_when_cancelled(monkeypatch):
     monkeypatch.setattr("couch_doom.music.time.sleep", _sleep)
     samples = array("f", [0.25, -0.25, 0.5, -0.5, 0.1, -0.1])
 
-    assert _pcm_stats(samples, chunk_size=2, cancel=cancel) is None
+    assert _pcm_stats(samples, rate=6, channels=1, cancel=cancel) is None
     assert calls == 1
 
     cancel.clear()

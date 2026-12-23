@@ -492,6 +492,19 @@ class DownloadTests(unittest.TestCase):
             self.assertFalse(staging.exists())
             self.assertEqual([p.name for p in base.iterdir() if p.name.startswith("couchdoom-update-")], [])
 
+    def test_a_set_aside_old_version_is_removed_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            gone = [".CouchDoom.old-81", ".CouchDoom.failed-9"]
+            kept = ["CouchDoom", ".CouchDoom.old-mine", "CouchDoom.old-81", ".Other.old-81"]
+            for name in gone + kept:
+                (root / name).mkdir()
+                (root / name / "CouchDoom.exe").write_text("app")
+
+            self_update.purge_old_installs(root / "CouchDoom")
+
+            self.assertEqual(sorted(p.name for p in root.iterdir()), sorted(kept))
+
     def test_orphan_staging_dirs_are_removed_by_purge(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

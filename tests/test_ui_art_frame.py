@@ -1,5 +1,7 @@
+import io
 from collections import OrderedDict
 from concurrent.futures import Future
+from types import SimpleNamespace
 
 import pygame
 
@@ -176,3 +178,102 @@ def test_title_text_fallback_waits_until_logo_detection_finishes():
     app.logo_render_jobs.clear()
     app.logos[0] = None
     assert app._should_show_title_text(0)
+
+
+def _category_app(monkeypatch, covers):
+    """An app on a category whose presets have these cached covers (None: nothing cached)."""
+    app = App.__new__(App)
+    app.s, app.art_rect, app._warm_progress = 1.0, pygame.Rect(960, 0, 320, 180), None
+    app._walls, app._wall_want, app._wall_job = OrderedDict(), None, None
+    app.opts = SimpleNamespace(presets=list(range(len(covers))))
+    app.art_pool = ManualPool()
+    app._category_presets = lambda row: list(range(len(covers)))
+    monkeypatch.setattr(ui, "presented_files", lambda preset: (None, []))
+    monkeypatch.setattr(ui, "load_order", lambda preset: [])
+    monkeypatch.setattr(ui.asset_cache, "key_for", lambda preset, iwad, files: preset)
+    monkeypatch.setattr(ui.asset_cache, "get", lambda key: covers[key] and SimpleNamespace(art=covers[key]))
+    return app
+
+
+def _cover(shade):
+    surface = pygame.Surface((32, 20), 0, 24)
+    surface.fill((shade, 0, 0))
+    raw = io.BytesIO()
+    pygame.image.save(surface, raw, "cover.bmp")
+    return ui.Art("encoded", raw.getvalue())
+
+
+def test_category_wall_waits_for_a_pause_then_shows_the_covers(monkeypatch):
+    app = _category_app(monkeypatch, [_cover(200), _cover(150), _cover(100)])
+
+    assert app._category_wall(None, 1.0) is None
+    assert not app.art_pool.jobs  # jumping past a category builds nothing
+    app._category_wall(None, 1.01 + ui.WALL_DWELL_SECONDS)
+    app.art_pool.complete_next()
+
+    wall = app._category_wall(None, 2.0)
+    assert wall.get_size() == app.art_rect.size
+    assert app._category_wall(None, 3.0) is wall and not app.art_pool.jobs
+
+
+def test_category_wall_needs_enough_different_covers(monkeypatch):
+    same = _cover(200)
+    app = _category_app(monkeypatch, [same, same, _cover(100)])
+    app._category_wall(None, 1.0)
+    app._category_wall(None, 2.0)
+    app.art_pool.complete_next()
+
+    assert app._category_wall(None, 3.0) is None
+    assert not app.art_pool.jobs
+
+
+def test_category_wall_is_built_again_once_the_cache_pass_ends(monkeypatch):
+    covers = [_cover(200), _cover(150), _cover(100), None]
+    app = _category_app(monkeypatch, covers)
+    app._warm_progress = (1, 4)
+    app._category_wall(None, 1.0)
+    app._category_wall(None, 2.0)
+    app.art_pool.complete_next()
+    early = app._category_wall(None, 3.0)
+    assert early is not None and not app.art_pool.jobs
+
+    app._warm_progress = None
+    assert app._category_wall(None, 4.0) is early  # stays up while the full one is built
+    app.art_pool.complete_next()
+    assert app._category_wall(None, 5.0) is not early
+
+
+def test_category_wall_job_stops_when_the_player_moves_on(monkeypatch):
+    app = _category_app(monkeypatch, [_cover(200), _cover(150), _cover(100)])
+    key = ((0, 1, 2), app.art_rect.size)
+    app._wall_want = None
+
+    assert app._render_wall(key, app.opts) is None
+
+
+def test_category_wall_shows_each_cover_once_and_fits_the_group():
+    counts = [len(ui._wall_slots(960, 778, across / 10, 1.0)[1]) for across in range(17, 39)]
+    (tw, th), slots = ui._wall_slots(960, 778, ui.WALL_ACROSS[0], 1.0)
+
+    assert counts[-1] == 12 and min(counts) <= 6  # small groups get fewer, bigger places
+    assert len(set(slots)) == len(slots)
+    assert all(-tw < x < 960 and -th < y < 778 for x, y in slots)
+
+
+def test_category_wall_skips_the_same_picture_in_another_file(monkeypatch):
+    app = _category_app(monkeypatch, [_cover(200), _cover(203), _cover(100)])  # near-identical, different bytes
+    key = ((0, 1, 2), app.art_rect.size)
+    app._wall_want = key, 0.0
+
+    assert app._render_wall(key, app.opts) == (None, True)
+
+
+def test_category_wall_borrows_the_base_games_when_mods_have_too_little_art(monkeypatch):
+    doom = _cover(100)
+    doom.fallback = True
+    key = ((0, 1, 2, 3), (320, 180))
+    for covers, has_wall in (([_cover(200), _cover(150), doom, doom], True), ([_cover(200), doom, doom, doom], False)):
+        app = _category_app(monkeypatch, covers)
+        app._wall_want = key, 0.0
+        wall, complete = app._render_wall(key, app.opts)
+        assert (wall is not None) is has_wall and complete

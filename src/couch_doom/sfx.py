@@ -23,6 +23,7 @@ LUMPS = {
 }
 VOLUMES = {"move": 0.22, "confirm": 0.30, "open": 0.30, "close": 0.30, "error": 0.32, "quit": 0.34}
 EASTER_EGG_LUMP = "DSGETPOW"
+CACO_LUMP = "DSCACSIT"  # a cacodemon that has seen you
 IWAD_NAMES = {
     "doom.wad", "doom1.wad", "doom2.wad", "tnt.wad", "plutonia.wad",
     "freedoom1.wad", "freedoom2.wad", "freedm.wad",
@@ -76,6 +77,8 @@ class Sfx:
             if secret is None:
                 secret = self._from_file(FREEDOOM_SOUNDS / "dsgetpow.wav")
             self._store("secret", secret, 0.42)
+            caco = self._from_lump(archive, CACO_LUMP) if archive else None
+            self._store("caco", caco or secret, 0.42)
         finally:
             if archive:
                 archive.close()

@@ -1,6 +1,7 @@
 """Bundled font fallbacks and script-aware text layout for the non-Latin locales."""
 import pygame
 
+from couch_doom.i18n import load_catalog
 from couch_doom.scriptfont import ScriptFont, _visual, is_cjk, needs_complex_shaping
 from couch_doom.ui import App
 
@@ -52,3 +53,21 @@ def test_cjk_text_wraps_between_characters():
     lines = App._wrap(text, font, 160, 10)
     assert len(lines) > 1
     assert all(font.size(line)[0] <= 160 for line in lines)
+
+
+def test_every_script_fits_above_the_shared_baseline():
+    """Text is placed by Barlow's ascent, so no fallback's ink may start above the top of the line."""
+    pygame.font.init()
+    for px, bold in ((33, False), (33, True)):
+        font = ScriptFont("Barlow-Bold.ttf" if bold else "Barlow-Regular.ttf", px, bold=bold)
+        for code in ("ru", "uk", "bg", "el", "ar", "th", "ja", "ko", "zh_CN", "zh_TW"):
+            for text in {word for text in load_catalog(code).values() for word in text.split()}:
+                for face, part in font._runs(_visual(text)):
+                    ink = face.render(part, True, (255, 255, 255)).get_bounding_rect()
+                    assert not ink.height or font.get_ascent() - face.get_ascent() + ink.top >= 0, (code, px, part)
+
+
+def test_monospace_keeps_its_own_cyrillic():
+    pygame.font.init()
+    font = ScriptFont("JetBrainsMono-Regular.ttf", 20, mono=True)
+    assert font.size("Привет")[0] == font.size("Privet")[0]

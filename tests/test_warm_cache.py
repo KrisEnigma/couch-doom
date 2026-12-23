@@ -112,7 +112,7 @@ def test_a_retired_pass_leaves_the_new_count_alone(monkeypatch):
     assert app._warm_progress == (4, 9)
 
 
-def test_opening_the_app_never_shows_the_count():
+def test_the_count_stays_hidden_until_there_is_work():
     i18n.set_language("en")
     app = App.__new__(App)
     app._warm_begun = 10.0
@@ -140,6 +140,20 @@ def test_a_refresh_shows_the_count_immediately_and_says_refreshed_when_the_walk_
     app._warm_progress = (1, 3)
     app._warm_immediate = True
     assert app._warm_status(app._warm_begun) == "Caching 1/3"
+
+
+def test_opening_the_app_shows_the_count_only_when_games_need_reading(monkeypatch):
+    i18n.set_language("en")
+    for cached, expected in ((True, [None] * 5), (None, [None, None, "Caching 2/5", "Caching 3/5", "Caching 4/5"])):
+        app, _, _ = _warm_app(monkeypatch, visible=[0], total=5)
+        shown = []
+        monkeypatch.setattr(asset_cache, "get", lambda key, cached=cached: (cached and shown.append(app._warm_status(0.0))) or cached)
+        monkeypatch.setattr(ui, "_load_extras", lambda preset: shown.append(app._warm_status(0.0)))
+
+        app._warm_cache()
+
+        assert shown == expected
+        assert app._warm_status(0.0) is None and app.menu_status == ""  # over, and no "Refreshed" unasked
 
 
 def test_a_finished_pass_remembers_each_preset_key(monkeypatch):

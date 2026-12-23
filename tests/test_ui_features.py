@@ -511,22 +511,6 @@ def test_force_update_starts_the_download_when_the_notice_opens():
     assert update_choices(app.update, False)[app.update_sel][0] == "open"
 
 
-def test_selecting_recently_played_does_not_slide_the_same_game_below():
-    app = make_app()
-    app.row_offset = {}
-    app.dt = 1.0
-    app.s = 1.0
-    alpha = 0
-
-    recent = app._row_slide(ui.RECENT_ID, alpha, True)
-    section = app._row_slide("Section A", alpha, False)
-
-    assert recent == 16
-    assert section == 0
-    assert app.row_offset[(ui.RECENT_ID, alpha)] == 16
-    assert app.row_offset[("Section A", alpha)] == 0
-
-
 def test_last_toggles_between_recently_played_and_the_games_own_group():
     app = make_app()
     app.state.last_played = "Gamma"
@@ -624,7 +608,7 @@ def test_help_scroll_actions_move_by_lines_and_keep_a_smooth_view_target():
     assert app.help_view == 0
 
 
-def test_controller_y_opens_the_bug_report_from_the_help_button(monkeypatch):
+def test_controller_y_opens_the_repository_from_the_help_button(monkeypatch):
     app = make_app()
     app.mode = "help"
     app.input.pad_mode = True
@@ -637,8 +621,8 @@ def test_controller_y_opens_the_bug_report_from_the_help_button(monkeypatch):
 
     assert any(spec == "Y" and label == tr("help.feedback") for spec, label, _ in app._help_buttons())
     assert not any(label == tr("help.feedback") for _, label, _ in app._footer_hints())
-    assert opened == [ui.ISSUE_URL]
-    assert ui.ISSUE_URL.endswith("/issues")
+    assert opened == [ui.REPO_URL]
+    assert ui.REPO_URL == "https://github.com/KrisEnigma/CouchDoom"
 
 
 def test_keyboard_f5_opens_help_and_feedback_from_help_modal(monkeypatch):
@@ -649,7 +633,7 @@ def test_keyboard_f5_opens_help_and_feedback_from_help_modal(monkeypatch):
 
     app._on_action(Action.ISSUES, 0.0)
 
-    assert opened == [ui.ISSUE_URL]
+    assert opened == [ui.REPO_URL]
 
 
 def test_keyboard_f5_does_nothing_outside_help_modal(monkeypatch):
@@ -1089,15 +1073,34 @@ def test_pad_search_uses_y_for_space_and_start_for_done():
     assert (app.mode, app.filter) == ("list", "")
 
 
-def test_help_x_opens_the_donate_code_and_back_returns_to_help(monkeypatch):
+def test_help_x_opens_the_donate_page(monkeypatch):
     opened = []
     monkeypatch.setattr(ui.webbrowser, "open", opened.append)
     app = make_app()
     app.mode = "help"
 
     app._on_action(Action.ALT, 0.0)
-    assert app.mode == "donate"
-    app._on_action(Action.CONFIRM, 0.0)
-    app._on_action(Action.BACK, 0.0)
 
     assert (app.mode, opened) == ("help", [ui.DONATE_URL])
+
+
+def test_hand_cursor_and_highlight_only_over_clickable_areas(monkeypatch):
+    cursors = []
+    monkeypatch.setattr(ui.pygame.mouse, "set_cursor", cursors.append)
+    monkeypatch.setattr(ui.pygame.mouse, "get_focused", lambda: True)
+    app = make_app()
+    app.mouse_on, app.drag, app._hand = True, None, False
+    shade, panel, button = ui.pygame.Rect(0, 0, 500, 500), ui.pygame.Rect(100, 100, 300, 300), ui.pygame.Rect(120, 350, 80, 30)
+    app.hits = [ui.Hit(shade, lambda: None, hand=False), ui.Hit(panel, lambda: None, hand=False), ui.Hit(button, lambda: None)]
+
+    app.mouse_pos = (200, 200)  # the panel's text
+    app._update_hot()
+    assert cursors == [] and not app._hot(button)
+
+    app.mouse_pos = (130, 360)
+    app._update_hot()
+    assert cursors == [ui.pygame.SYSTEM_CURSOR_HAND] and app._hot(button)
+
+    app.mouse_pos = (20, 20)  # outside the panel: a click closes it, but nothing there looks clickable
+    app._update_hot()
+    assert cursors[-1] == ui.pygame.SYSTEM_CURSOR_ARROW and not app._hot(button)

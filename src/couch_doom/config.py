@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 FROZEN = getattr(sys, "frozen", False)
@@ -31,6 +33,27 @@ def self_location() -> Path | None:
     if "AppTranslocation" in path.parts:  # Gatekeeper's randomized, read-only copy of a quarantined app
         return None
     return path if path.is_dir() and os.access(path, os.R_OK | os.X_OK) else None
+
+
+def on_path(names: Iterable[str]) -> dict[str, Path]:
+    """The programs among `names` that are on PATH. On Windows each folder is listed once: shutil.which tries every
+    extension in every folder, thousands of disk checks for the ports CouchDoom knows."""
+    if os.name != "nt":
+        return {name: Path(found) for name in names if (found := shutil.which(name))}
+    wanted = {f"{name}.exe": name for name in names}
+    found: dict[str, Path] = {}
+    for folder in dict.fromkeys(os.environ.get("PATH", "").split(os.pathsep)):
+        folder = folder.strip('"')
+        if not folder:
+            continue
+        try:
+            entries = os.listdir(folder)
+        except OSError:
+            continue
+        for entry in entries:
+            if (name := wanted.get(entry.lower())) and name not in found:
+                found[name] = Path(folder) / entry
+    return found
 
 
 def xdg(var: str, default: str) -> Path:

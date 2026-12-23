@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         target = update.asset_for_platform(sys.platform, update.native_machine())
         if target and (install := self_update.installation_path(Path(sys.executable), target)):
             self_update.purge_stale_update_dirs(install.parent)
+            self_update.purge_old_installs(install)
 
     from .ui import App
 

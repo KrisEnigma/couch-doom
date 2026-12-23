@@ -17,6 +17,7 @@ def _attract_app(now=200.0, names=("DOOM II", "Valiant", "Eviternity")):
     app._attract_fade_out = None
     app._attract_deck = []
     app._attract_ineligible = set()
+    app._attract_uncached = set()
     app._attract_last_idx = None
     app._attract_last_motion = -1
     app._attract_prev = None
@@ -24,6 +25,10 @@ def _attract_app(now=200.0, names=("DOOM II", "Valiant", "Eviternity")):
     app._attract_next_ready = None
     app._attract_art_job = None
     app._attract_cache = {}
+    app._attract_since_wall = 0
+    app._attract_wall_order = []
+    app._attract_seen, app._attract_looks, app._attract_info = set(), [], {}
+    app._attract_wall = None
     app.w = 1920
     app.h = 1080
     app.s = 1.0
@@ -125,6 +130,8 @@ def test_attract_wakes_ignores_mouse_motion_focus_and_alt_tab():
     assert not ui._attract_wakes(ev(pygame.MOUSEBUTTONUP, button=1))
     if hasattr(pygame, "VIDEOEXPOSE"):
         assert not ui._attract_wakes(ev(pygame.VIDEOEXPOSE))  # taskbar/minimize restore exposes can fire this
+    for other_app in (pygame.CLIPBOARDUPDATE, pygame.KEYMAPCHANGED, pygame.LOCALECHANGED):
+        assert not ui._attract_wakes(ev(other_app))
 
     assert ui._attract_wakes(ev(pygame.KEYDOWN, key=pygame.K_RETURN, mod=0))
     assert ui._attract_wakes(ev(pygame.KEYDOWN, key=pygame.K_TAB, mod=0))
@@ -185,6 +192,10 @@ def test_attract_click_outside_app_does_not_wake(monkeypatch):
     app._focused = False
     assert app._attract_click_blocked(ev(pos=(10, 10)))  # window not focused
     app._focused = True
+    app._focused_at = ui.time.monotonic()
+    assert app._attract_click_blocked(ev(pos=(10, 10)))  # the click that focused the window
+    app._focused_at -= ui.FOCUS_CLICK_SECONDS
+    assert not app._attract_click_blocked(ev(pos=(10, 10)))
     monkeypatch.setattr(ui.pygame.key, "get_focused", lambda: False)
     assert app._attract_click_blocked(ev(pos=(10, 10)))  # OS focus is elsewhere (taskbar)
 
@@ -267,15 +278,36 @@ def test_attract_skips_uncached_and_fallback_presets(monkeypatch):
     monkeypatch.setattr(asset_cache, "get", lambda key: None)
     monkeypatch.setattr(ui, "find_title_art", lambda iwad, files: (_ for _ in ()).throw(AssertionError("scan")))
     assert app._attract_render(0) == (None, None)
+    assert app._attract_uncached == {0}
 
     stock = Art("encoded", b"x")
     stock.fallback = True
     monkeypatch.setattr(asset_cache, "get",
                         lambda key: asset_cache.CachedAssets(stock, None, None, None))
     assert app._attract_render(1) == (None, None)
+    assert app._attract_uncached == {0}
 
 
-def test_endoom_skips_stock_iwad_copy(tmp_path):
+def test_attract_retries_presets_the_scan_had_not_reached():
+    from concurrent.futures import Future
+
+    app = _attract_app(names=("New", "No art"))
+    app._attract_active = True
+    app._attract_ineligible = {1}
+    app._attract_uncached = {0}
+    job = Future()
+    job.set_result((None, None))
+    app._attract_art_job = (0, job)
+    app._update_attract(200.0)
+    assert not app._attract_active and 0 not in app._attract_cache
+
+    app._update_attract(201.0)  # not straight away
+    assert not app._attract_active
+    app._update_attract(200.0 + ui.ATTRACT_RETRY_SECONDS)
+    assert app._attract_active and app._attract_deck == [0]
+
+
+def test_endoom_is_the_games_or_mods_own(tmp_path):
     import struct
     from couch_doom.endoom import SIZE, find_endoom
 
@@ -304,6 +336,22 @@ def test_endoom_skips_stock_iwad_copy(tmp_path):
     found = find_endoom([custom_pwad], iwad)
     assert found is not None and found.source == "custom.wad"
 
+    # Another game's screen isn't the mod's either, whatever its colours.
+    text = b"DOOM, a hellish 3-D game by id Software.  YOU ARE PLAYING THE ULTIMATE DOOM."
+    ultimate = b"".join(bytes([c, 0x4F]) for c in text.ljust(SIZE // 2))
+    other_pwad, conversion = tmp_path / "other.wad", tmp_path / "harmony.wad"
+    write_wad(other_pwad, b"PWAD", "ENDOOM", ultimate)
+    write_wad(conversion, b"IWAD", "ENDOOM", ultimate)
+    assert find_endoom([other_pwad], iwad) is None
+    assert find_endoom([], conversion) is None
+
+    # Played without files, a game shows its own.
+    game = tmp_path / "DOOM.WAD"
+    write_wad(game, b"IWAD", "ENDOOM", ultimate)
+    assert find_endoom([], iwad).source == "DOOM2.WAD"
+    assert find_endoom([], game).source == "DOOM.WAD"
+    assert find_endoom([], None) is None
+
 
 def test_normalize_pcm_evens_out_spiky_and_quiet_tracks():
     import math
@@ -327,3 +375,224 @@ def test_normalize_pcm_evens_out_spiky_and_quiet_tracks():
     assert q_peak < 0.96 and s_peak < 0.96
     assert abs(q_out_rms - s_out_rms) < 0.01  # tightly matched loudness (< 1 dB apart)
 
+
+
+def test_attract_wall_grid_covers_the_screen_without_repeats():
+    for w, h in ((1920, 1080), (1280, 800), (3440, 1440), (1024, 768)):
+        for covers in (12, 16, 24, 40, 500):
+            grid = ui._attract_wall_grid(w, h, h / 1080, covers)
+            if grid is None:
+                assert covers <= 24
+                continue
+            (tw, th), places, width = grid
+            assert len(places) <= covers and len(set(places)) == len(places)
+            assert w * 1.2 <= width <= 8192  # room to slide, and a texture size every GPU takes
+            for y in {y for _, y in places}:
+                row = [x for x, other in places if other == y]
+                assert min(row) <= 0 and max(row) + tw >= width
+            assert min(y for _, y in places) <= 0 and max(y for _, y in places) + th >= h
+    assert ui._attract_wall_grid(1920, 1080, 1.0, 6) is None
+
+
+def test_attract_wall_comes_between_games_and_walks_the_whole_library(monkeypatch):
+    from concurrent.futures import Future
+
+    names = [f"Game {n}" for n in range(60)]
+    app = _attract_app(300.0, names)
+    del app._attract_prefetch_next
+    app._attract_active = True
+    app._attract_since_wall = ui.ATTRACT_WALL_EVERY
+    monkeypatch.setattr(ui, "lower_current_thread_priority", lambda: None)
+
+    def cover(opts, idx):
+        surface = pygame.Surface((32, 18))
+        surface.fill((idx * 4, 255 - idx * 4, 0))
+        return True, (bytes([idx * 4, 255 - idx * 4, 0]) * 64, surface, idx == 0)  # the first has only stock art
+
+    app._wall_cover = cover
+    app._attract_render = lambda idx: (pygame.Surface((8, 8)), None)
+
+    class Pool:
+        def submit(self, fn, *args):
+            job = Future()
+            job.set_result(fn(*args))
+            return job
+
+    app.art_pool = Pool()
+    monkeypatch.setattr(ui, "WALL_SAME_LOOK", 1)
+    app._attract_prefetch_next(300.0)
+    first = list(app._attract_art_job[1].result()[1])
+    app._update_attract(300.0)  # collects the wall
+    app._update_attract(300.1)  # shows it
+    assert app._attract_curr.kind == "wall" and app._attract_since_wall == 0
+    assert app._attract_curr.surf.get_width() > app.w
+    assert app._attract_last_idx is None
+    assert sorted(first) == list(range(60))  # the ones not shown yet lead the next wall
+    assert app._attract_wall_order == first
+
+
+def test_attract_wall_goes_first_and_leaves_the_next_game_ready():
+    app = _attract_app(300.0)
+    app._attract_active = True
+    surf = pygame.Surface((4, 4))
+    app._attract_curr = _AttractSlide(idx=0, kind="art", surf=surf, caption_surf=None, born=300.0, motion=ui.ATTRACT_MOTIONS[0])
+    app._attract_wall, app._attract_next_ready = (-1, surf, None), (2, surf, None)
+    app._update_attract(300.0 + ui.ATTRACT_SLIDE_SECONDS)
+    assert app._attract_curr.kind == "wall" and app._attract_next_ready[0] == 2
+    app._update_attract(300.0 + 2 * ui.ATTRACT_SLIDE_SECONDS)
+    assert app._attract_curr.idx == 2 and app._attract_since_wall == 1
+
+
+def _play(app, monkeypatch, looks, slides, *, wall=True):
+    """Runs attract mode with a picture per game, restarting it every few slides; returns what was shown."""
+    from collections import OrderedDict
+    from concurrent.futures import Future
+
+    class Pool:
+        def submit(self, fn, *args):
+            job = Future()
+            job.set_result(fn(*args))
+            return job
+
+    def render(idx):
+        app._attract_info[idx] = (bytes([looks[idx]]) * 192, ui.HOUSE)
+        return pygame.Surface((8, 8)), None
+
+    app.art_pool, app._attract_render, app._attract_cache = Pool(), render, OrderedDict()
+    app._attract_wall_render = lambda order, opts: (pygame.Surface((9, 9)) if wall else None, order)
+    app.__dict__.pop("_attract_prefetch_next", None)
+    app._set_music_volume_scale = lambda *args, **kwargs: None
+    monkeypatch.setattr(ui, "ATTRACT_WALL_EVERY", 1000)
+    shown, now = [], 1000.0
+    for stay in slides:
+        app._attract_active = False
+        app._enter_attract(now)
+        count = 0
+        while count < stay:
+            before = app._attract_curr
+            now += ui.ATTRACT_SLIDE_SECONDS
+            for _ in range(4):
+                app._update_attract(now)
+            if app._attract_curr is not before:
+                shown.append(app._attract_curr.idx)
+                count += 1
+    return shown
+
+
+def test_attract_shows_every_game_before_any_again_even_across_restarts(monkeypatch):
+    app = _attract_app(names=[f"Game {n}" for n in range(12)])
+    shown = _play(app, monkeypatch, [n * 20 for n in range(12)], [3, 4, 5])
+    assert sorted(shown) == list(range(12))
+
+
+def test_attract_wall_separates_rounds_and_none_starts_with_the_last_game(monkeypatch):
+    for _ in range(20):
+        app = _attract_app(names=["A", "B", "C"])
+        shown = _play(app, monkeypatch, [0, 100, 200], [12])
+        assert [n for n, idx in enumerate(shown) if idx < 0] == [3, 7, 11]
+        assert sorted(shown[:3]) == sorted(shown[4:7]) == sorted(shown[8:11]) == [0, 1, 2]
+        assert shown[2] != shown[4] and shown[6] != shown[8]
+
+
+def test_attract_shows_a_picture_once_per_round_whatever_it_is_called(monkeypatch):
+    app = _attract_app(names=["Mod + Doom", "Mod + Doom II", "Other", "Another"])
+    looks = [50, 50, 120, 200]
+    shown = _play(app, monkeypatch, looks, [9], wall=False)
+    pictures = [looks[idx] for idx in shown]
+    assert all(sorted(pictures[n:n + 3]) == [50, 120, 200] for n in (0, 3, 6))
+
+
+def test_dark_pictures_are_not_all_the_same_picture():
+    moon, storm = bytes([4, 4, 6] * 60 + [90, 90, 100] * 4), bytes([90, 30, 20] * 4 + [6, 4, 4] * 60)
+    assert ui._same_look(moon, moon) and ui._same_look(moon, bytes(min(255, x + 1) for x in moon))
+    assert not ui._same_look(moon, storm)
+
+
+def test_attract_goes_on_with_one_game(monkeypatch):
+    app = _attract_app(names=["Only"])
+    assert _play(app, monkeypatch, [50], [4], wall=False) == [0, 0, 0, 0]
+
+
+def test_attract_goes_on_with_games_when_there_is_no_wall():
+    from concurrent.futures import Future
+
+    app = _attract_app(300.0)
+    app._attract_active = True
+    app._attract_curr = _AttractSlide(idx=0, kind="art", surf=pygame.Surface((4, 4)), caption_surf=None, born=300.0, motion=ui.ATTRACT_MOTIONS[0])
+    app._attract_since_wall = ui.ATTRACT_WALL_EVERY
+    asked = []
+    app._attract_prefetch_next = asked.append
+    job = Future()
+    job.set_result((None, [2, 0, 1]))
+    app._attract_art_job = (-1, job)
+    app._update_attract(301.0)
+    assert asked == [301.0] and app._attract_since_wall == 0
+
+
+def test_attract_wall_slides_slowly_at_a_steady_speed():
+    app = _attract_app(300.0)
+    shown = []
+    app.screen = SimpleNamespace(blit=lambda surf, dest, src: shown.append(src.x))
+    wall = pygame.Surface((int(app.w * 1.6), app.h))
+    slide = _AttractSlide(idx=-1, kind="wall", surf=wall, caption_surf=None, born=300.0, motion=(1.0, 1.0, 0.0, 1.0, 0.0, 0.0))
+    for second in range(9):
+        app._blit_attract_slide(slide, 300.0 + second, 1.0)
+    steps = [b - a for a, b in zip(shown, shown[1:], strict=False)]
+    assert all(abs(step - app.w * ui.ATTRACT_WALL_SPEED) <= 1 for step in steps)
+
+
+def test_attract_wall_keeps_its_edges_equally_sharp_while_sliding():
+    def pulse(surface):
+        # Contrast between neighbours at a whole-pixel position against halfway between two, as the GPU samples it.
+        row = [surface.get_at((x, 5))[0] for x in range(surface.get_width())]
+        half = [(a + b) / 2 for a, b in zip(row, row[1:], strict=False)]
+        steepest = [max(abs(a - b) for a, b in zip(v[2:-2], v[3:-2], strict=False)) for v in (row, half)]
+        return steepest[0] / steepest[1]
+
+    wall = pygame.Surface((64, 100), 0, 32)
+    wall.fill((200, 200, 200), pygame.Rect(20, 0, 20, 100))
+    hard = pulse(wall)
+    ui._soften_sideways(wall)
+    assert hard > 1.9 and pulse(wall) < 1.4
+    assert wall.get_at((30, 99))[0] >= 198
+
+
+def test_attract_wall_warms_the_next_games_music():
+    app = _attract_app(300.0)
+    app._attract_active, app._attract_music_mode = True, "slide"
+    app.state = SimpleNamespace(music=True)
+    calls = []
+    app.music = SimpleNamespace(update=lambda: None, set_volume_scale=lambda *a, **k: None,
+                                request=lambda key, **kw: calls.append(("request", key)),
+                                warm=lambda key, **kw: calls.append(("warm", key)))
+    app._music_font = lambda p: None
+    surf = pygame.Surface((4, 4))
+    app._attract_curr = _AttractSlide(idx=-1, kind="wall", surf=surf, caption_surf=None, born=300.0, motion=ui.ATTRACT_MOTIONS[0])
+    app._attract_next_ready = (2, surf, None)
+    app._update_music(304.0)
+    assert calls == [("warm", ("attract", 2))]  # and the last game's track plays on
+
+
+def test_leaving_attract_lets_go_of_the_full_screen_pictures():
+    app = _attract_app(300.0)
+    slide = _AttractSlide(idx=0, kind="art", surf=pygame.Surface((4, 4)), caption_surf=None, born=290.0, motion=ui.ATTRACT_MOTIONS[0])
+    app._attract_curr = app._attract_prev = slide
+    app._attract_cache = {0: (slide.surf, None)}
+    app._attract_fade_out, app._last_activity = 300.0, 300.0
+    app._update_attract(300.0 + ui.ATTRACT_FADE_SECONDS)
+    assert app._attract_curr is None and app._attract_prev is None and not app._attract_cache
+
+
+def test_without_a_gpu_the_dimming_is_in_the_picture_and_a_slide_is_copied():
+    app = _attract_app(300.0)
+    app.w, app.h = 60, 40
+    app.screen = pygame.Surface((60, 40), 0, 32)
+    surf = pygame.Surface((90, 70), 0, 32)
+    surf.fill((200, 100, 50))
+    app._bake_attract_dim(surf)
+    expected = tuple(round(c * ui.ATTRACT_DIM) for c in (200, 100, 50))
+    slide = _AttractSlide(idx=0, kind="art", surf=surf, caption_surf=None, born=300.0, motion=ui.ATTRACT_MOTIONS[0])
+    app._blit_attract_slide(slide, 301.0, 1.0)
+    for spot in ((0, 0), (59, 39)):
+        assert all(abs(a - b) <= 2 for a, b in zip(app.screen.get_at(spot)[:3], expected, strict=True))
+    assert surf.get_alpha() is None

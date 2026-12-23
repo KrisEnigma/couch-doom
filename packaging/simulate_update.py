@@ -5,7 +5,7 @@
 
   full    Download a real older release (--old, default 1.2.2), give it a fake "newer release" built from this
           checkout, and start the old app. Choose Update and restart, and the new build opens on What's new.
-          Windows and Linux only; builds with PyInstaller first (a few minutes).
+          Builds with PyInstaller first (a few minutes).
 
 Both copy your settings (launcher choice, favorites) into the sandbox so the list looks like yours.
 Run from the repo root:  uv run python packaging/simulate_update.py quick
@@ -13,6 +13,7 @@ Run from the repo root:  uv run python packaging/simulate_update.py quick
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import platform
 import shutil
@@ -27,18 +28,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 from couch_doom import __version__  # noqa: E402
+from couch_doom.self_update import helper_executable  # noqa: E402
 from couch_doom.state import _parse_settings, dumps_settings  # noqa: E402
-from couch_doom.update import asset_for_platform  # noqa: E402
+from couch_doom.update import asset_for_platform, native_machine  # noqa: E402
 from tests.make_update_test_manifest import write_manifest  # noqa: E402
 
-RELEASES = "https://github.com/KrisEnigma/couch-doom/releases/download"
+RELEASES = "https://github.com/KrisEnigma/CouchDoom/releases/download"
 
 
 def _settings(seen: str | None) -> dict:
     """Your own settings file, minus the version it last saw (that's what the simulation sets)."""
     data: dict = {}
-    for name in ("settings.ini", "settings.json", "last_played.json"):
-        path = ROOT / "state" / name
+    folders = [ROOT / "state"]
+    if sys.platform == "darwin":  # the installed app keeps them outside its bundle
+        folders.insert(0, Path.home() / "Library" / "Application Support" / "CouchDoom" / "state")
+    for path in (folder / name for folder in folders for name in ("settings.ini", "settings.json", "last_played.json")):
         try:
             data = _parse_settings(path.read_text(encoding="utf-8"))
             break
@@ -69,7 +73,9 @@ def quick(sandbox: Path, previous: str) -> None:
 def _extract(archive: Path, into: Path) -> None:
     shutil.rmtree(into, ignore_errors=True)
     into.mkdir(parents=True)
-    if archive.name.endswith(".zip"):
+    if sys.platform == "darwin":  # zipfile drops the bundle's symlinks and executable bits
+        subprocess.run(["ditto", "-x", "-k", str(archive), str(into)], check=True)
+    elif archive.name.endswith(".zip"):
         with zipfile.ZipFile(archive) as z:
             z.extractall(into)
     else:
@@ -84,12 +90,20 @@ def _build(sandbox: Path, target: str) -> Path:
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--distpath", str(work / "dist"),
                     "--workpath", str(work / "work"), str(ROOT / "packaging" / "CouchDoom.spec")], cwd=ROOT, check=True)
     stage = work / "stage" / "CouchDoom"
-    shutil.copytree(work / "dist" / "CouchDoom", stage)
+    mac = target.startswith("macos-")
+    if mac:
+        shutil.copytree(work / "dist" / "CouchDoom.app", stage / "CouchDoom.app", symlinks=True)
+    else:
+        shutil.copytree(work / "dist" / "CouchDoom", stage)
     for name in ("packaging/How to use.txt", "LICENSE"):
         shutil.copy2(ROOT / name, stage)
     subprocess.run([sys.executable, str(ROOT / "packaging" / "make_changelog_txt.py"), str(ROOT / "CHANGELOG.md"),
                     str(stage / "CHANGELOG.txt")], check=True)
     base = work / f"CouchDoom-v{__version__}-{target}"
+    if mac:
+        archive = base.with_name(base.name + ".zip")
+        subprocess.run(["ditto", "-c", "-k", "--keepParent", str(stage), str(archive)], check=True)
+        return archive
     if target.startswith("windows-"):
         return Path(shutil.make_archive(str(base), "zip", stage.parent, "CouchDoom"))
     return Path(shutil.make_archive(str(base), "gztar", stage.parent, "CouchDoom"))
@@ -97,9 +111,13 @@ def _build(sandbox: Path, target: str) -> Path:
 
 def full(sandbox: Path, old: str, previous: str | None, launch: bool = True) -> None:
     target = asset_for_platform(sys.platform, platform.machine())
-    if not target or target.startswith("macos-"):
-        raise SystemExit("The full simulation runs on Windows and Linux; use `quick` here.")
-    suffix = ".zip" if target.startswith("windows-") else ".tar.gz"
+    if not target:
+        raise SystemExit("There is no CouchDoom release for this machine.")
+    if target != asset_for_platform(sys.platform, native_machine()):
+        # The app asks for the Mac's own CPU, so this build would never be offered as an update.
+        raise SystemExit(f"This Python runs as {platform.machine()} but the Mac is {native_machine()}. Use a native Python.")
+    mac = target.startswith("macos-")
+    suffix = ".tar.gz" if target.startswith("linux-") else ".zip"
     name = f"CouchDoom-v{old}-{target}{suffix}"
     downloads = sandbox / "downloads"
     downloads.mkdir(parents=True, exist_ok=True)
@@ -126,12 +144,20 @@ def full(sandbox: Path, old: str, previous: str | None, launch: bool = True) -> 
     app = sandbox / "app"
     _extract(old_archive, app)
     install = app / "CouchDoom"
-    _write_state(install / "state", previous)  # an old release ignores seen_version; only the new build reads it
-    exe = install / ("CouchDoom.exe" if target.startswith("windows-") else "CouchDoom")
-    env = {**os.environ, "COUCHDOOM_UPDATE_TEST_MANIFEST": str(manifest)}
+    data = sandbox / "data" if mac else install  # on macOS settings live outside the app
+    if mac:
+        shutil.rmtree(data, ignore_errors=True)
+    _write_state(data / "state", previous)  # an old release ignores seen_version; only the new build reads it
+    exe = helper_executable(install / "CouchDoom.app" if mac else install, target)
+    cache = sandbox / "cache"  # its own, so the old release leaves the real one alone
+    shutil.rmtree(cache, ignore_errors=True)
+    env = {**os.environ, "COUCHDOOM_UPDATE_TEST_MANIFEST": str(manifest), "COUCHDOOM_CACHE_DIR": str(cache)}
     env.pop("COUCHDOOM_DATA_DIR", None)
+    if mac:
+        env["COUCHDOOM_DATA_DIR"] = str(data)
     if not launch:
-        print(f"Ready: {exe}\nStart it with COUCHDOOM_UPDATE_TEST_MANIFEST={manifest}")
+        names = [name for name in env if name.startswith("COUCHDOOM_")]
+        print(f"Ready: {exe}\nStart it with " + " ".join(f"{name}={env[name]}" for name in names))
         return
     print(f"Starting {old} from {install}. Wait for the update notice, then choose Update and restart.")
     subprocess.Popen([str(exe)], cwd=install, env=env)

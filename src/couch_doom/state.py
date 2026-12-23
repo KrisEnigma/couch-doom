@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import codecs
 import json
-from configparser import ConfigParser
+import locale
+import shutil
+from configparser import ConfigParser, ParsingError
 from pathlib import Path
 
 from . import log
@@ -16,6 +19,7 @@ _GENERAL_KEYS = (
     "update_check", "update_skip", "seen_version", "cache_dir",
     "attract_seconds", "attract_music", "idle_fps", "renderer", "show_fps",
 )
+DAMAGED_COPY = "settings-damaged.ini"
 RENDERER_CHOICES = ("auto", "gpu", "software")
 ATTRACT_MUSIC_CHOICES = ("slide", "keep", "off")
 
@@ -52,13 +56,14 @@ class State:
         self.renderer = "auto"  # "auto" (default, GPU canvas), "gpu", or "software"
         self.show_fps = False  # top-right FPS / Hz / renderer overlay
         self.returning = False  # a settings file already existed: not a first run
+        self._damaged = False  # part of the file could not be read, so the next save sets a copy aside first
         self._load()
 
     def _load(self) -> None:
         data: dict = {}
         unreadable = False
         try:
-            text = self.path.read_text(encoding="utf-8")
+            text = _read_settings_text(self.path)
         except FileNotFoundError:
             text = None
         except OSError:
@@ -71,6 +76,10 @@ class State:
                 data = {}
         if not isinstance(data, dict):
             data, unreadable = {}, True
+        problem = _ini_problem(text) if text else None
+        self._damaged = text is not None and (unreadable or problem is not None)
+        if problem:
+            log.write("settings file has mistakes", f"{self.path}: {problem}")
         self.returning = bool(data) or unreadable
         if data:
             self.last_played = data.get("last_played") or None
@@ -213,6 +222,9 @@ class State:
         }
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+            if self._damaged:  # keep what the player typed: this save drops the parts that made no sense
+                shutil.copyfile(self.path, self.path.with_name(DAMAGED_COPY))
+                self._damaged = False
             tmp.write_text(dumps_settings(data), encoding="utf-8")
             tmp.replace(self.path)
         except OSError as exc:
@@ -221,7 +233,7 @@ class State:
 
 def adopt_legacy_json_settings(legacy: Path, dest: Path) -> None:
     """Convert last_played.json / settings.json into settings.ini, then remove the JSON file."""
-    data = json.loads(legacy.read_text(encoding="utf-8"))
+    data = json.loads(_read_settings_text(legacy))
     if not isinstance(data, dict):
         raise ValueError("legacy settings were not an object")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -302,6 +314,44 @@ def dumps_settings(data: dict) -> str:
     )
 
 
+def _read_settings_text(path: Path) -> str:
+    """Whatever an editor saved: UTF-8 with or without a BOM, UTF-16, or the system's old code page."""
+    raw = path.read_bytes()
+    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        text = raw.decode("utf-16", "replace")
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw.decode(locale.getencoding(), "replace")
+    return text.replace("\r\n", "\n")
+
+
+def _read_ini(text: str) -> ConfigParser:
+    """A repeated key keeps its last value and a stray line is skipped, so one typo doesn't cost the whole file."""
+    parser = ConfigParser(interpolation=None, strict=False)
+    parser.optionxform = str  # keep key case
+    try:
+        parser.read_string(text)
+    except ParsingError:
+        if not parser.sections():
+            raise
+    return parser
+
+
+def _ini_problem(text: str) -> str | None:
+    """What `_read_ini` forgave or could not read, or None for a clean file."""
+    if text.lstrip().startswith("{"):
+        return None
+    parser = ConfigParser(interpolation=None)
+    parser.optionxform = str
+    try:
+        parser.read_string(text)
+    except Exception as exc:
+        return str(exc)
+    return None
+
+
 def _parse_settings(text: str) -> dict:
     stripped = text.lstrip()
     if stripped.startswith("{"):
@@ -318,10 +368,8 @@ def _parse_settings(text: str) -> dict:
             if not isinstance(data, dict):
                 raise ValueError("settings JSON was not an object")
             return _normalize_loaded(data)
-    parser = ConfigParser(interpolation=None)
-    parser.optionxform = str  # keep key case
     try:
-        parser.read_string(text)
+        parser = _read_ini(text)
     except Exception as exc:
         raise ValueError(f"settings INI could not be read: {exc}") from exc
     if not parser.sections():
@@ -416,11 +464,13 @@ def _field(comment: str | None, key: str, value) -> str:
 
 
 def _list_lines(items: list[str]) -> str:
-    return "\n".join(items)
+    """One per line. A name starting with ; or # would read back as a comment, so it gets a backslash."""
+    return "\n".join(f"\\{item}" if item.startswith((";", "#")) else item for item in items)
 
 
 def _split_lines(value: str) -> list[str]:
-    return [line.strip() for line in value.splitlines() if line.strip()]
+    lines = [line.strip() for line in value.splitlines() if line.strip()]
+    return [line[1:] if line.startswith(("\\;", "\\#")) else line for line in lines]
 
 
 def _bool(value: bool) -> str:
@@ -441,10 +491,8 @@ def _ini_missing_general_keys(text: str) -> bool:
     stripped = text.lstrip()
     if not stripped or stripped.startswith("{"):
         return False
-    parser = ConfigParser(interpolation=None)
-    parser.optionxform = str
     try:
-        parser.read_string(text)
+        parser = _read_ini(text)
     except Exception:
         return False
     if not parser.has_section("general"):

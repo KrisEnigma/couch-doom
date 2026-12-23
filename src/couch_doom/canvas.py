@@ -22,6 +22,7 @@ from pygame._sdl2 import video
 
 _ZERO, _ONE, _ONE_MINUS_SRC_ALPHA, _ADD = 1, 2, 6, 1  # SDL_BlendFactor / SDL_BlendOperation
 _SHAPE_CACHE_SIZE = 256
+SUBPIXEL_TEXTURES = 4  # attract mode's last, current and next pictures, and the wall: each fills the screen
 # SDL's software renderer is slower than blitting to the window surface, so a machine without a GPU gets the
 # surface instead. The dummy video driver only has the software renderer: smoke sets -1 to exercise the canvas.
 ACCELERATED = 1
@@ -170,15 +171,7 @@ class Canvas:
         """Free textures before the renderer, and the renderer before its window: SDL frees them with the window."""
         self._textures.clear()
         self._shapes.clear()
-        if self._subpixel_sdl is not None:
-            for _, tex in self._subpixel_textures.values():
-                try:
-                    self._subpixel_sdl.SDL_DestroyTexture(tex)
-                except (AttributeError, OSError, ValueError, TypeError):
-                    pass
-        self._subpixel_textures.clear()
-        self._subpixel_pending.clear()
-        self._subpixel_uploading.clear()
+        self.drop_subpixel()
         self.renderer = None
         if self.format_window is not None:
             self.format_window.destroy()
@@ -311,9 +304,21 @@ class Canvas:
         self._subpixel_formats[masks] = int(fmt)
         return int(fmt)
 
-    def subpixel_supported(self) -> bool:
-        """Whether sub-pixel pan textures are available (GPU geometry path); otherwise callers use the crop path."""
-        return self._subpixel_setup()
+    def subpixel_uploading(self, surface: pygame.Surface) -> bool:
+        """Whether `surface` will be ready shortly. If not, and blit_attract failed, callers use the crop path."""
+        return id(surface) in self._subpixel_uploading
+
+    def drop_subpixel(self) -> None:
+        """Free every sub-pixel texture, and the surfaces they came from."""
+        self._subpixel_pending.clear()
+        self._subpixel_uploading.clear()
+        if self._subpixel_sdl is not None:
+            for _, tex in self._subpixel_textures.values():
+                try:
+                    self._subpixel_sdl.SDL_DestroyTexture(tex)
+                except (AttributeError, OSError, ValueError, TypeError):
+                    pass
+        self._subpixel_textures.clear()
 
     def prepare_subpixel(self, surface: pygame.Surface) -> None:
         """Create the sub-pixel texture and queue strip uploads (spread across frames by pump_uploads)."""
@@ -352,7 +357,7 @@ class Canvas:
         self._subpixel_textures[key] = (surface, tex)
         self._subpixel_pending.append([key, tex, view, ptr, 0, w, h, pitch])
         self._subpixel_uploading.add(key)
-        while len(self._subpixel_textures) > 10:
+        while len(self._subpixel_textures) > SUBPIXEL_TEXTURES:
             old_key = next(iter(self._subpixel_textures))
             if old_key in self._subpixel_uploading:
                 break

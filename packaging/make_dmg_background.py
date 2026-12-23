@@ -2,7 +2,10 @@
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import ImageDraw, ImageFont
+
+from generate_art import bare, covers, fade
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,7 +17,6 @@ ART_WIDTH, ART_HEIGHT = 640, 304
 # enlarged. Keep the installer artwork on the same compact coordinate grid.
 WIDTH, HEIGHT = 2400, 1600
 
-INK = (19, 19, 21)
 CREAM = (246, 235, 216)
 RED = (224, 51, 39)
 MUTED = (176, 163, 150)
@@ -31,21 +33,18 @@ def center_text(draw: ImageDraw.ImageDraw, text: str, center: tuple[int, int], f
 
 def main() -> None:
     # Extend the dark field beyond the fixed artwork so larger Finder windows don't expose white.
-    image = Image.new("RGB", (WIDTH, HEIGHT))
-    pixels = image.load()
-    for y in range(HEIGHT):
-        t = min(y / (ART_HEIGHT - 1), 1.0)
-        ember = max(0.0, (t - 0.46) / 0.54) ** 1.7
-        for x in range(WIDTH):
-            side_fade = max(0.0, 1.0 - abs(x / (ART_WIDTH - 1) - 0.5) * 1.8)
-            glow = ember * side_fade
-            pixels[x, y] = tuple(round(INK[i] * (1 - glow * 0.55) + (93, 24, 18)[i] * glow * 0.55) for i in range(3))
+    # The covers stay low: Finder puts icons, names and the arrow on top of them.
+    image = fade(covers(WIDTH, HEIGHT, HEIGHT / 101, 180), 0.26,
+                 lambda x, y: 0.55 + 0.45 * np.exp(-(((x * WIDTH - 90) / 170) ** 4 + ((y * HEIGHT - 62) / 46) ** 4))).convert("RGB")
 
     draw = ImageDraw.Draw(image, "RGBA")
     # Keep the brand and installer instructions on a simple, consistent grid.
-    draw.line((28, 36, 28, 94), fill=RED + (255,), width=4)
-    draw.text((48, 36), "COUCHDOOM", font=font("Barlow-Bold.ttf", 29), fill=CREAM + (255,))
-    draw.text((50, 76), "MADE BY KRISENIGMA", font=font("JetBrainsMono-Regular.ttf", 9), fill=MUTED + (255,))
+    sofa = bare(62)
+    image.paste(sofa, (22, 36), sofa)
+    brand = font("Oxanium-ExtraBold.ttf", 31)
+    draw.text((96, 32), "Couch", font=brand, fill=CREAM + (255,))
+    draw.text((96 + draw.textlength("Couch", font=brand), 32), "Doom", font=brand, fill=RED + (255,))
+    draw.text((98, 74), "MADE BY KRISENIGMA", font=font("JetBrainsMono-Regular.ttf", 9), fill=MUTED + (255,))
 
     # The arrow stays in the empty channel between the app and Applications icons.
     center_text(draw, "DRAG TO INSTALL", (320, 146), font("Barlow-Bold.ttf", 14), CREAM + (255,))

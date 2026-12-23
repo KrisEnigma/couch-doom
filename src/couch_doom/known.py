@@ -338,6 +338,58 @@ COMMUNITY: dict[str, Known] = {
 }
 
 
+AUTHOR_ALIAS = "Psycho Crusher"  # KrisEnigma, on the music he wrote for Brutal Wolfenstein 3D
+
+# Title track and who wrote it (or the game it was borrowed from), for files that don't carry that themselves. An empty
+# title means nobody published one: id never named Doom's or Doom II's. Keys work as in `lookup`. Nothing is guessed:
+# each line comes from the source noted beside it, and a track without one just isn't listed.
+TITLE_MUSIC: dict[str, tuple[str, str]] = {
+    "doom.wad": ("", "Robert Prince"),  # doomwiki.org/wiki/Doom_music
+    "doomu.wad": ("", "Robert Prince"),
+    "doom2.wad": ("", "Robert Prince"),  # doomwiki.org/wiki/Doom_II_music
+    "plutonia.wad": ("", "Robert Prince"),  # the same lump as Doom II's
+    "tnt.wad": ("TNT Title", "Tom Mustaine"),  # doomwiki.org/wiki/Final_Doom_TNT_music
+    "heretic.wad": ("", "Kevin Schilder"),  # doomwiki.org/wiki/Heretic_music
+    "hexen.wad": ("Hexen Title Score", "Kevin Schilder"),  # musicbrainz.org/release/8101d7d7-240b-4655-8934-b555526b7b21
+    "strife1.wad": ("Logo", "Morey Goldstein"),  # doomwiki.org/wiki/Strife_music
+    "bg.wad": ("", "Robert Prince"),  # the same lump as Doom's
+    "neis.wad": ("", "Robert Prince"),  # the same lump as Doom's
+    # From each release's own text files.
+    "aaliens": ("Welcome to Egypt", "stewboy"),
+    "abysm x - dance of blood": ("", "Ward Hale"),
+    "abysm 2 - infernal contract": ("", "PRIMEVAL"),
+    "ashesafterglow": ("", "John S. Weekley (PRIMEVAL)"),
+    "asheshardreset": ("", "John S. Weekley (PRIMEVAL)"),
+    "axodius.wad": ("", "rd"),
+    "bb2025.wad": ("Party", "Crusader: No Regret"),
+    "deadskin.wad": ("", "Ribbiks"),
+    "expansion - pharaoh's judgement": ("", "John S. Weekley (PRIMEVAL)"),
+    "expansion - spirit falcon": ("", "PRIMEVAL"),
+    "faithless.pk3": ("", "Frank Klepacki, David Arkenstone"),
+    "gd.wad": ("Going Down", "mouldy"),
+    "jpcp.wad": ("", "Masayan"),
+    "ld2.wad": ("Crossing the Threshold", "dashlet"),
+    "mm2mus.wad": ("", "David P. Shaw"),
+    "neonover.wad": ("Neon Overdrive", "Deadwing"),
+    "osterity.wad": ("I Murdered the Mechamind (Intro)", "Big Ol' Billy"),
+    "pd2.wad": ("", "Darch"),
+    "scythex.wad": ("", "Paul Corfiatis"),
+    "sigil_ii_mp3": ("", "THORR"),
+    "sleepwalking.wad": ("Trapped in a Fake House", "Ravendesk"),
+    "sodfinal.wad": ("", "Stuart Rynn"),
+    "strg.wad": ("The Artificial Satellite", "Fortress 2"),
+    "syringe.wad": ("Spider Monkeys", "Psychedelic Eyeball"),
+    "tntr.wad": ("Cataclysmic Impact", "Viscra Maelstrom"),
+    "valiant.wad": ("Versus Screen", "Gundam Wing: Endless Duel"),
+    "zmc-bwv": ("Wondering About My Loved Ones", AUTHOR_ALIAS),  # from the composer
+    # From the text inside the track.
+    "doghouse.wad": ("Behind the Lines", "Genesis"),
+    "stardate20x6.wad": ("Lone Valley – Sylph", "Motoi Sakuraba"),
+    # Soundtrack editions.
+    "idkfav2.wad": ("", "Andrew Hulshult"),  # doomwiki.org/wiki/IDKFA_-_Knee-Deep_in_the_Dead
+    "sigil_shreds.wad": ("Eye on Spiral part 1", "Buckethead"),  # bucketheadpikes.bandcamp.com/album/9-days-til-halloween-eye-on-spiral
+}
+
 # Add-on IWADs the engine loads on top of their base game (iwadinfo's "Required"); alone they have no title
 # screen, music or logo.
 ADDON_IWADS = {"hexdd.wad": "hexen.wad", "sve.wad": "strife1.wad"}
@@ -356,9 +408,36 @@ IWAD_NAMES = (
 
 def lookup(file_name: str) -> Known | None:
     """The entry for a file: an exact name, or a community entry whose key starts the name (versioned downloads)."""
+    return KNOWN.get(file_name.lower()) or _by_name(COMMUNITY, file_name)
+
+
+# The game a title track belongs to, for files `lookup` has no entry for: music packs, and names that say little.
+MUSIC_GAME: dict[str, str] = {
+    "axodius.wad": "Axolotl Regenerated",
+    "expansion - pharaoh's judgement": "Pharaoh's Judgement",
+    "expansion - spirit falcon": "Spirit Falcon",
+    "faithless.pk3": "Faithless",
+    "hrmus.wad": "Hell Revealed",
+    "jpcp.wad": "Japanese Community Project",
+    "mm2mus.wad": "Memento Mori II",
+    "reqmus.wad": "Requiem",
+    "sigil_shreds.wad": "SIGIL",
+}
+
+
+def music_game(file_name: str) -> str:
+    """The game a file's title track belongs to, "" when unknown."""
+    found = lookup(file_name)
+    return found.title if found else _by_name(MUSIC_GAME, file_name) or ""
+
+
+def title_music(file_name: str) -> tuple[str, str]:
+    """Title ("" when it has none) and artist of the title track in a file, both "" when unknown."""
+    return _by_name(TITLE_MUSIC, file_name) or ("", "")
+
+
+def _by_name(table: dict, file_name: str):
     name = file_name.lower()
-    if found := KNOWN.get(name):
+    if found := table.get(name):
         return found
-    if found := COMMUNITY.get(name):
-        return found
-    return next((k for key, k in COMMUNITY.items() if not key.endswith((".pk3", ".wad", ".ipk3")) and name.startswith(key)), None)
+    return next((entry for key, entry in table.items() if not key.endswith((".pk3", ".wad", ".ipk3")) and name.startswith(key)), None)

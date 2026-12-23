@@ -778,7 +778,7 @@ else:
 assert order.index("suspend") < order.index("wait") < order.index("resume"), order  # pads stay off while the game runs
 assert order.count("resume") == 1, order
 from couch_doom.launch import presented_files  # noqa: E402
-from couch_doom.music import midi_volume, VOLUME  # noqa: E402
+from couch_doom.music import track_volume, VOLUME  # noqa: E402
 
 midi = b"MThd\0\0\0\x06\0\0\0\x01\0\x60MTrk\0\0\0\x04\0\xff\x2f\0"
 strife = root / "strife1.wad"
@@ -810,10 +810,10 @@ base, shown = presented_files(Preset("DK", "s", "e", dk / "hexdd.wad", []))
 assert base == dk / "HEXEN.WAD" and shown == [dk / "hexdd.wad"]  # an add-on IWAD stands on its base game
 assert presented_files(Preset("H", "s", "e", dk / "HEXEN.WAD", [])) == (dk / "HEXEN.WAD", [])
 
-spiky, even = midi_volume(2.6, 0.22), midi_volume(1.0, 0.22)
+spiky, even = track_volume(2.6, 0.22), track_volume(1.0, 0.22)
 assert spiky == even and spiky * 0.22 == even * 0.22  # one loud hit no longer pulls the whole track down
-assert midi_volume(1.0, 0.03) == 0.9  # a quiet track is raised only until its peak would clip
-assert midi_volume(0.5, 0.01) == 1.0 and midi_volume(0.0, 0.0) == VOLUME
+assert track_volume(1.0, 0.03) == 0.9  # a quiet track is raised only until its peak would clip
+assert track_volume(0.5, 0.01) == 1.0 and track_volume(0.0, 0.0) == VOLUME
 from concurrent.futures import Future
 from couch_doom.music import MusicPlayer, Prepared  # noqa: E402
 from collections import OrderedDict

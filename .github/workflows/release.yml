@@ -100,6 +100,8 @@ jobs:
               # ditto keeps the bundle's symlinks and ad-hoc signature intact; plain zip breaks them.
               ditto -c -k --keepParent stage/CouchDoom "$name.zip"
               # Keep the ZIP for the updater and create a compact drag-to-Applications installer image.
+              # Installed after the build so PyInstaller cannot bundle it.
+              python -m pip install numpy
               python packaging/make_dmg_background.py
               mkdir -p stage-dmg
               cp -R dist/CouchDoom.app stage-dmg/

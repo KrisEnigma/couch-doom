@@ -4,13 +4,33 @@ Each release's notes on GitHub are its own section below, behind the download in
 
 **New in 1.4.0**
 
-- Idle attract mode: after 120 seconds without input on the list, CouchDoom cycles full-bleed title art with gentle panning, logos and each slide's title music. Any button, key or click wakes it; mouse motion and Alt-Tabbing leave it running. Tune `attract_seconds` (0 turns it off) and `attract_music` (`slide`, `keep` or `off`) in `state/settings.ini`.
-- Classic source ports: CouchDoom can list one preset per compatible IWAD for DSDA-Doom, Woof!, Nugget Doom, Crispy/Chocolate Doom, PrBoom+, Doom Retro and Eternity Engine directly, without a launcher. It reads `DOOMWADDIR` and `DOOMWADPATH`.
-- 27 more interface languages: Italian, Polish, Dutch, Swedish, Czech, Turkish, Hungarian, Russian, Ukrainian, Bulgarian, Greek, Danish, Finnish, Norwegian, Romanian, Slovak, Indonesian, Vietnamese, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese, Arabic, Catalan, Croatian and Slovenian, for 32 in total. Bundled fonts cover every script, including right-to-left Arabic.
-- Steam Deck: the Linux download includes a `steam-deck` folder with an Add to Steam helper and optional library art.
-- `state/settings.ini` adds `attract_seconds`, `attract_music`, `idle_fps`, `renderer` and `show_fps`, with comments for each; missing options are filled in automatically on startup.
-- MIDI title tracks are leveled to a consistent loudness, with smooth volume fades when attract mode starts and ends.
-- Fixes: mods that ship the base game's stock ENDOOM no longer show it; the post-update What's New screen shows every note and scrolls; Help keeps its Update button after Later; returning from a game no longer triggers attract early or blocks it with a stuck key repeat; high-refresh motion is smoother with sub-pixel GPU panning and chunked texture uploads.
+- Attract mode: after two idle minutes, your games' title art fills the screen with their logos and music, and now and then your library passes by as a wall of covers. Change the timer or turn it off in the menu.
+- Starting a game now melts the screen into its loading art, like Doom's own screen wipe.
+- 27 more languages, 32 in total, including Italian, Polish, Russian, Japanese and Chinese.
+- Classic source ports work without a launcher: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro and Eternity Engine.
+- ENDOOM screens now appear on a 1993-style PC monitor that switches on, with the DOS font and blinking text. The original games show theirs too.
+- Controller: L3 now jumps to the last game played, which used to be B. On the on-screen keyboard, LB and RB now move a cursor through the text, Y types a space and Start is done.
+- The title track's name shows for a few seconds as it starts, with its artist when known.
+- Title music now repeats while you stay on a game, instead of playing once.
+- Title music keeps a more even volume between games. MP3, OGG and other recorded tracks are now leveled too, not only MIDI.
+- Steam Deck: the Linux download now includes a `steam-deck` folder with an Add to Steam script and optional library art.
+- Linux and Steam Deck: UZDoom installed from Discover or Flathub is now found automatically, like GZDoom's was.
+- Categories show their games' covers behind the name.
+- Cleaner list: the selected game no longer shifts to the right, and the number of games beside a group shows only when it is closed.
+- New CouchDoom logo and icon.
+- Text is easier to read on the colors taken from a game's art, mainly yellows, greens, blues and purples.
+- What you can click now lights up under the mouse.
+- What's new now scrolls and lists every change, not just the first five.
+- Readmes written in Markdown now show without their markup.
+- SIGIL can use the logo from another copy of it in your list.
+- Help has a Donate button, and GITHUB there opens the project page instead of its issues. It also offers a pending update after you choose Later, not only after Don't remind me again.
+- `state/settings.ini` has new options for Attract mode music, the idle frame rate, the renderer and an FPS counter. The last three used to need environment variables.
+- Fixed: with CouchDoom in the background, the first click on it only brought it to the front. Now it also does what you clicked.
+- Fixed: title music could get quieter as you browsed, or keep playing under the next track.
+- Fixed: a typo in `state/settings.ini` reset your settings and favorites, and saving the file in another encoding could stop CouchDoom from starting. If part of the file can't be read, a copy is now kept as `settings-damaged.ini`.
+- Fixed: mods that only include a copy of a game's ENDOOM showed it as their own.
+- Fixed: on macOS, scrolling went backwards with natural scrolling on.
+- The first launch after updating prepares title art and music again, once. A count shows how far along it is.
 
 **New in 1.3.0**
 

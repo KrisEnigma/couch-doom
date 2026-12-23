@@ -1,9 +1,10 @@
 """Font selection with per-script fallbacks, and right-to-left shaping.
 
-Barlow (the UI face) and JetBrains Mono cover Latin and Vietnamese only. Greek, Cyrillic and Arabic are rendered
-with DejaVu Sans (which also carries the Arabic presentation forms), Thai with Noto Sans Thai, and CJK with
-Noto Sans CJK. All bundled, so the app looks the same on every platform. Arabic text is reshaped and run through
-the Unicode bidi algorithm before drawing, because SDL_ttf lays glyphs left to right.
+Barlow (the UI face) covers Latin and Vietnamese only. Greek and Cyrillic are rendered with Roboto (an instance of
+the variable font at width 88 and weight 370/700, close to Barlow's proportions; JetBrains Mono has its own), Arabic with
+IBM Plex Sans Arabic (it carries the presentation forms), Thai with Noto Sans Thai, and CJK with Noto Sans CJK, cut down
+to everyday characters by packaging/subset_cjk.py. All bundled, so the app looks the same on every platform. Arabic text
+is reshaped and run through the Unicode bidi algorithm before drawing, because SDL_ttf lays glyphs left to right.
 """
 from __future__ import annotations
 
@@ -87,17 +88,21 @@ class ScriptFont:
         self._fallbacks: dict[str, pygame.font.Font] = {}
 
     def _font(self, kind: str) -> pygame.font.Font:
-        if kind == "primary":
+        if kind == "primary" or kind == "sans" and self.mono:
             return self._primary
         font = self._fallbacks.get(kind)
         if font is None:
-            if kind in ("arabic", "sans"):
-                file = "DejaVuSans-Bold.ttf" if self.bold else "DejaVuSans.ttf"
+            if kind == "sans":
+                file = "Roboto-Bold.ttf" if self.bold else "Roboto-Regular.ttf"
+            elif kind == "arabic":
+                file = "IBMPlexSansArabic-Bold.ttf" if self.bold else "IBMPlexSansArabic-Regular.ttf"
             elif kind == "thai":
                 file = "NotoSansThai-Bold.ttf" if self.bold else "NotoSansThai-Regular.ttf"
             else:
-                file = "NotoSansCJK-Bold.ttc" if self.bold else "NotoSansCJK-Regular.ttc"
-            font = pygame.font.Font(str(FONTS / file), self.px)
+                file = "NotoSansCJK-Bold.otf" if self.bold else "NotoSansCJK-Regular.otf"
+            # Thai stacks vowels and tone marks above its letters; slightly smaller, they fit over the shared baseline.
+            px = max(1, int(self.px * 0.9)) if kind == "thai" else self.px
+            font = pygame.font.Font(str(FONTS / file), px)
             self._fallbacks[kind] = font
         return font
 
@@ -119,11 +124,12 @@ class ScriptFont:
         runs = self._runs(_visual(text))
         if not runs:
             return self._primary.render(text, antialias, color, background)
-        if len(runs) == 1:
-            font, part = runs[0]
-            return font.render(part, antialias, color, background)
-        ascent = max(font.get_ascent() for font, _ in runs)
-        height = max(ascent - font.get_ascent() + font.get_height() for font, _ in runs)
+        if len(runs) == 1 and runs[0][0] is self._primary:
+            return self._primary.render(runs[0][1], antialias, color, background)
+        # Every script sits on the primary face's baseline, which is what callers place text by. A fallback with a
+        # taller line box only loses its empty leading above.
+        ascent = self._primary.get_ascent()
+        height = self._height(runs)
         width = max(1, sum(font.size(part)[0] for font, part in runs))
         if background is None:
             surface = pygame.Surface((width, max(1, height)), pygame.SRCALPHA)
@@ -142,11 +148,11 @@ class ScriptFont:
         if not runs:
             return self._primary.size(text)
         width = sum(font.size(part)[0] for font, part in runs)
-        if len(runs) == 1:
-            return width, runs[0][0].get_height()
-        ascent = max(font.get_ascent() for font, _ in runs)
-        height = max(ascent - font.get_ascent() + font.get_height() for font, _ in runs)
-        return width, height
+        return width, self._height(runs)
+
+    def _height(self, runs: list[tuple[pygame.font.Font, str]]) -> int:
+        ascent = self._primary.get_ascent()
+        return max(self._primary.get_height(), *(ascent - font.get_ascent() + font.get_height() for font, _ in runs))
 
     def metrics(self, text: str):
         return self._primary.metrics(text)

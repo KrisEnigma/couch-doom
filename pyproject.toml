@@ -1,7 +1,7 @@
 [project]
 name = "couch-doom"
 dynamic = ["version"]
-description = "Fullscreen gamepad front end for DoomRunner, ZDL and Doom Launcher presets, or GZDoom's IWADs"
+description = "Fullscreen gamepad front end for DoomRunner, ZDL and Doom Launcher presets, or UZDoom's IWADs"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "KrisEnigma" }]
@@ -9,7 +9,7 @@ requires-python = ">=3.11"
 dependencies = ["pygame-ce>=2.5", "certifi>=2024.2.2", "arabic-reshaper>=3.0", "python-bidi>=0.6"]
 
 [project.urls]
-Homepage = "https://github.com/KrisEnigma/couch-doom"
+Homepage = "https://github.com/KrisEnigma/CouchDoom"
 
 [project.scripts]
 couch-doom = "couch_doom.__main__:main"

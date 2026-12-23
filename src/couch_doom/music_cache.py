@@ -17,6 +17,7 @@ from .cache_paths import cache_dir
 MAX_STREAM_BYTES = 256 * 1024 * 1024
 MANIFEST_VERSION = 1
 FINDER_VERSION = 1
+LEVEL_VERSION = 1  # bump when the loudness measurement changes
 STALE_PART_SECONDS = 24 * 60 * 60
 # The index folder holds one small manifest per preset and is only visited to clear abandoned .part files, so a
 # big library's thousands of manifests are walked once in a while instead of on every track change.
@@ -70,14 +71,17 @@ def get_selection(key: str) -> tuple[bool, dict | None]:
 
 
 def put_selection(key: str, result: dict) -> None:
-    path = _manifest_path(key)
+    _write_json(_manifest_path(key), {"version": MANIFEST_VERSION, "result": result})
+
+
+def _write_json(path: Path, data: dict) -> None:
     temp_path: Path | None = None
     with _LOCK:
         try:
             with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent,
                                              prefix=path.name + ".", suffix=".part", delete=False) as f:
                 temp_path = Path(f.name)
-                json.dump({"version": MANIFEST_VERSION, "result": result}, f, separators=(",", ":"))
+                json.dump(data, f, separators=(",", ":"))
                 f.flush()
                 os.fsync(f.fileno())
             replace_when_free(temp_path, path)
@@ -86,6 +90,24 @@ def put_selection(key: str, result: dict) -> None:
             if temp_path:
                 temp_path.unlink(missing_ok=True)
             raise
+
+
+def _level_path(stream: Path) -> Path:
+    return stream.with_suffix(".json")
+
+
+def get_level(stream: Path) -> tuple[float, float] | None:
+    """The peak and loudness measured for a cached stream; its file name already identifies the exact track."""
+    with _LOCK:
+        try:
+            data = json.loads(_level_path(stream).read_text(encoding="utf-8"))
+            return (float(data["peak"]), float(data["loudness"])) if data["version"] == LEVEL_VERSION else None
+        except (OSError, ValueError, TypeError, KeyError):
+            return None
+
+
+def put_level(stream: Path, peak: float, loudness: float) -> None:
+    _write_json(_level_path(stream), {"version": LEVEL_VERSION, "peak": peak, "loudness": loudness})
 
 
 def invalidate_selections(present_keys: set[str]) -> None:
@@ -183,6 +205,7 @@ def prune(protected: Collection[Path] = (), max_bytes: int | None = None) -> Non
                         continue
                     path.unlink()
                     total -= size
+                    _level_path(path).unlink(missing_ok=True)
                 except OSError:
                     pass
         except OSError:

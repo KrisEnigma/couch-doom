@@ -37,6 +37,11 @@ TITLEMUSIC_RE = re.compile(rb'titlemusic\s*=\s*"?([^"\s;}]*)', re.IGNORECASE)
 # Without titlemusic, a mod with a TITLEMAP plays that map's music on the title screen (Elementalism).
 ACS_MUSIC_RE = re.compile(rb'music/[\w\-. ]+\.(?:mp3|ogg|flac|opus|wav|mid|mus|it|xm|s3m|mod)', re.IGNORECASE)
 TITLEMAP_MUSIC_RE = re.compile(rb'\bmap\s+titlemap\b[^{]*\{[^}]*?\bmusic\s*=\s*"?([^"\s;}]*)', re.IGNORECASE)
+MIDI_TEXT_RE = re.compile(rb"\xff[\x01-\x07]([\x01-\x7f])")  # text, copyright, track name, marker...
+SONG_TITLE_RE = re.compile(r'"([^"]{2,80})"(?: by (.+))?')
+SONG_ARTIST_RE = re.compile(r"(?:(?:composed|written|music) )?by (.+)", re.IGNORECASE)
+# Tags that name the lump, or nothing at all.
+SONG_JUNK_RE = re.compile(r"(?:d|mus)[ _]\w+|title|untitled|unknown|track ?\d*", re.IGNORECASE)
 # Per-game defaults; the IWAD itself tells us which one applies.
 # Strife has D_INTRO too, but its title plays D_LOGO, so that one is checked first.
 DEFAULT_TITLE_LUMPS = ("D_DM2TTL", "D_LOGO", "D_INTRO", "MUS_TITL", "HEXEN", "D_SQUARE")
@@ -58,16 +63,25 @@ RATE = 44100
 MAX_SECONDS = 30
 CUT_FADE_SECONDS = 2.5  # a track the cap cuts off fades out instead of stopping mid-phrase
 TAIL_SECONDS = 2.0
-VOLUME = 0.55  # streamed tracks (OGG, MP3, ...) play as mastered, at this level
-# Rendered MIDI has no level of its own; each track is brought to this loudness (RMS, dBFS after gain) so the
-# list sounds even. Matching peaks instead left tracks with one loud hit, like Doom II's title, much quieter.
-MIDI_LOUDNESS_DB = -23.0
+# Every track, rendered or streamed, is brought to this loudness (see _pcm_stats), so the list sounds even. Mastered
+# files differ by over 10 dB. SDL can only turn a stream down, so the target is low enough for quiet ones to reach.
+LOUDNESS_DB = -22.5
 PEAK_TARGET = 0.9  # never louder than this, so nothing clips
+VOLUME = 0.35  # a track whose loudness can't be measured: about right for a typical master
+LOUDNESS_BLOCK_SECONDS = 0.37  # not a common beat length: sampling a part of each block must not lock onto the drums
+# Hearing favours treble over bass. Correlating the signal with itself this many frames later gives the power after
+# a filter close to the broadcast loudness curve (ITU-R BS.1770), without filtering sample by sample in Python.
+LOUDNESS_WEIGHTS = ((0, 1.84), (3, -0.59), (8, -0.36))
+# A stream is judged by its first minute at most, decoded from the start of the file: a whole album-length track
+# would hold up its own start.
+MEASURE_SECONDS = 60
+MEASURE_BYTES = {"ogg": 1536 * 1024, "mp3": 2560 * 1024, "flac": 8 * 1024 * 1024, "wav": 8 * 1024 * 1024}
 # Longer than a held direction (gamepad repeats every 70 ms, the keyboard as fast as every 30 ms), so flying
 # through the list never starts a render, and short enough that a settled preset's track starts while its art
 # is still fading in (the art takes 0.15 s).
 DWELL_SECONDS = 0.12
 FADE_IN_MS = 200
+FADE_CUT_SECONDS = 0.05  # a track stopped this soon after its start is still near silent: cut, not faded
 FADE_OUT_MS = 700
 LEAVE_FADE_MS = 400  # moving off a preset: quick, so its track doesn't trail into the next one
 LEAVE_WAIT_SECONDS = 0.35  # longest the old track plays on while finding out whether the next preset shares it
@@ -197,6 +211,38 @@ def _acs_title_music(arcs: Archives) -> str | None:
 _MUS_CONTROLLERS = {1: 0, 2: 1, 3: 7, 4: 10, 5: 11, 6: 91, 7: 93, 8: 64, 9: 67}
 _MUS_SYSTEM = {10: 120, 11: 123, 12: 126, 13: 127, 14: 121}
 MUS_TICKS_PER_QN = 70  # with 500000 us/qn this is MUS's 140 Hz clock
+
+
+def midi_song(midi: bytes) -> tuple[str, str] | None:
+    """Title and artist from a MIDI's own text. Most of that text is instrument names, so only a title in quotes
+    counts, which is how the Doom community's composers write it."""
+    title = artist = ""
+    for match in MIDI_TEXT_RE.finditer(midi):
+        raw = midi[match.end():match.end() + match[1][0]]
+        try:
+            text = raw.decode("utf-8").strip()
+        except UnicodeDecodeError:
+            text = raw.decode("cp1252", "replace").strip()
+        if not title and (found := SONG_TITLE_RE.fullmatch(text)):
+            title, artist = found[1].strip(), found[2] or ""
+        elif not artist and (found := SONG_ARTIST_RE.fullmatch(text)):
+            artist = found[1]
+        if title and artist:
+            break
+    if not title or not title.isprintable():
+        return None
+    artist = re.split(r"[;,]| for ", artist)[0].strip()
+    return title, artist if artist.isprintable() else ""
+
+
+def tagged_song(tags: dict) -> tuple[str, str] | None:
+    """Title and artist from a streamed file's tags; either can be "" when only the other is there."""
+    title, artist = (str(tags.get(key) or "").strip() for key in ("title", "artist"))
+    if not title.isprintable() or SONG_JUNK_RE.fullmatch(title):
+        title = ""
+    if not artist.isprintable():
+        artist = ""
+    return (title, artist) if title or artist else None
 
 
 def _varlen(n: int) -> bytes:
@@ -442,8 +488,8 @@ class MidiRenderer:
         return self._synth
 
     def render(self, midi: bytes, cancel: threading.Event) -> tuple[array, float, float] | None:
-        """Float32 stereo PCM plus its peak and RMS. The synth's float output isn't clipped, so the
-        caller can normalize with channel volume (SDL scales before it clamps)."""
+        """Float32 stereo PCM plus its peak and loudness. The synth's float output isn't clipped, so the
+        caller can normalize it without distortion."""
         lower_current_thread_priority()
         from tinysoundfont import Sequencer, midi as tsf_midi
         from . import log
@@ -488,8 +534,7 @@ class MidiRenderer:
         stats = _pcm_stats(samples, cancel=cancel)
         if stats is None:
             return None
-        peak, rms = stats
-        return samples, peak, rms
+        return samples, *stats
 
 
 # ---------- playback ----------
@@ -501,29 +546,29 @@ class Prepared:
     volume: float
     sig: str = ""  # identifies the track itself, so presets sharing one can keep it playing
     format: str = ""
+    song: tuple[str, str] | None = None  # title and artist, when a MIDI says
+    archive: Path | None = None  # the wad or pk3 the track is in
 
 
-MIDI_TARGET_DB = -20.0  # matches typical mastered OGG/MP3 streams played at VOLUME (0.55)
 MIDI_LIMIT_KNEE = 0.80  # soft-limit only rare peaks above this so transients never crush track loudness
 MIDI_LIMIT_HEADROOM = 0.16  # tanh ceiling: 0.80 + 0.16 = 0.96 (< 1.0)
 
 
 def _normalize_pcm(
-    pcm: bytes | array, rms: float, chunk_size: int = 32_768,
+    pcm: bytes | array, loudness: float, chunk_size: int = 32_768,
     cancel: threading.Event | None = None,
 ) -> tuple[bytes, float, float, float] | None:
-    """Normalize float32 stereo PCM directly to MIDI_TARGET_DB with a gentle soft-knee limiter on peaks.
+    """Normalize float32 stereo PCM directly to LOUDNESS_DB with a gentle soft-knee limiter on peaks.
 
-    Normalizing with channel volume alone crushed spiky tracks like Doom II's D_DM2TTL down to vol=0.32 while
-    leaving quiet sparse MIDIs clamped at vol=1.00 (>10 dB swing). Scaling in float with soft-limiting brings
-    every track into a tight, consistent range without clipping.
+    Normalizing with channel volume alone crushed spiky tracks like Doom II's D_DM2TTL while leaving quiet sparse
+    MIDIs clamped at full volume (>10 dB swing). Scaling in float with soft-limiting brings every track into a
+    tight, consistent range without clipping.
     """
     if cancel is not None and cancel.is_set():
         return None
-    if rms <= 0.0:
+    if loudness <= 0.0:
         return (pcm.tobytes() if isinstance(pcm, array) else pcm), 1.0, 0.0, 0.0
-    target_rms = 10 ** (MIDI_TARGET_DB / 20)
-    gain = min(4.0, max(0.1, target_rms / rms))
+    gain = min(4.0, 10 ** (LOUDNESS_DB / 20) / loudness)  # no lower limit: some SoundFonts render 30 dB too hot
     if isinstance(pcm, array):
         samples = pcm  # render already returns the float array: normalize in place, no copy
     else:
@@ -557,11 +602,11 @@ def _normalize_pcm(
     return samples.tobytes(), gain, out_peak, out_rms
 
 
-def midi_volume(peak: float, rms: float) -> float:
-    """Channel volume that brings a rendered track to MIDI_LOUDNESS_DB without its peak passing PEAK_TARGET."""
-    if peak <= 0 or rms <= 0:
+def track_volume(peak: float, loudness: float) -> float:
+    """Volume that brings a track to LOUDNESS_DB without its peak passing PEAK_TARGET."""
+    if peak <= 0 or loudness <= 0:
         return VOLUME
-    return min(1.0, 10 ** (MIDI_LOUDNESS_DB / 20) / rms, PEAK_TARGET / peak)
+    return min(1.0, 10 ** (LOUDNESS_DB / 20) / loudness, PEAK_TARGET / peak)
 
 
 @lru_cache(maxsize=4)
@@ -574,24 +619,86 @@ _sum_squares = getattr(math, "sumprod", None) or (lambda a, b: sum(map(operator.
 
 
 def _pcm_stats(
-    samples: array, chunk_size: int = 32_768, cancel: threading.Event | None = None,
+    samples: array, rate: int = RATE, channels: int = 2, cancel: threading.Event | None = None,
 ) -> tuple[float, float] | None:
-    """Measure float PCM in bounded chunks so MIDI analysis yields to the UI thread.
+    """Peak and perceived loudness of float PCM, sampled in blocks so the analysis yields to the UI thread.
 
-    Each chunk is measured by C loops (max, min, a sum of products): a Python loop over 2.6 million samples took a
+    The loudness reads like an RMS level, but weighted for hearing and with silence and quiet passages left out
+    (BS.1770 gating), so a sparse intro doesn't make a track count as quiet.
+    Each block is measured by C loops (max, min, sums of products): a Python loop over 2.6 million samples took a
     fifth of a second of GIL time per rendered track, which the UI thread felt as dropped frames."""
     peak = 0.0
-    squares = 0.0
-    count = len(samples)
-    for start in range(0, count, chunk_size):
+    powers = []
+    size = max(1, int(rate * LOUDNESS_BLOCK_SECONDS)) * channels
+    for start in range(0, len(samples), size):
         if cancel is not None and cancel.is_set():
             return None
-        chunk = samples[start : start + chunk_size]
-        peak = max(peak, max(chunk), -min(chunk))
-        squares += _sum_squares(chunk, chunk)
+        part = samples[start : start + max(1, size // 3)]  # a third of each block tells enough, in a third of the time
+        peak = max(peak, max(part), -min(part))
+        power = 0.0
+        for frames, weight in LOUDNESS_WEIGHTS:
+            lag = frames * channels
+            power += weight * _sum_squares(part[: len(part) - lag], part[lag:]) if lag < len(part) else 0.0
+        powers.append(power / len(part))
         time.sleep(0.0002)  # give foreground Python threads a chance to run
-    rms = math.sqrt(squares / count) if count else 0.0
-    return peak, rms
+    powers = [p for p in powers if p > 1e-7]  # -70 dB: silence
+    if not powers:
+        return peak, 0.0
+    gate = sum(powers) / len(powers) / 10
+    powers = [p for p in powers if p >= gate]
+    return peak, math.sqrt(sum(powers) / len(powers))
+
+
+# Held while a stream is decoded, so the mixer is never closed under the decoder.
+_decode_lock = threading.Lock()
+
+
+def _measure_stream(data: bytes | Path, fmt: str, cancel: threading.Event) -> tuple[float, float] | None:
+    """Peak and loudness of a stream's opening. None when it can't be decoded or the mixer isn't float."""
+    limit = MEASURE_BYTES.get(fmt, -1)  # tracker modules are small, and useless when cut
+    if isinstance(data, Path):
+        with data.open("rb") as f:
+            head = f.read(limit)
+    else:
+        head = data if limit < 0 else data[:limit]
+    with _decode_lock:
+        if cancel.is_set():
+            raise InterruptedError("music measurement cancelled")
+        mixer = pygame.mixer.get_init()
+        if not mixer or abs(mixer[1]) != 32:
+            return None
+        rate, _, channels = mixer
+        sound = pygame.mixer.Sound(file=io.BytesIO(head))
+        samples = array("f")
+        samples.frombytes(memoryview(sound).cast("B")[: MEASURE_SECONDS * rate * channels * 4])
+    stats = _pcm_stats(samples, rate, channels, cancel)
+    if stats is None:
+        raise InterruptedError("music measurement cancelled")
+    return stats
+
+
+def _stream_volume(data: bytes | Path, fmt: str, cancel: threading.Event) -> float:
+    """Playback volume for a streamed track. A cached file's measurement is kept beside it, so it is made once."""
+    from . import log, music_cache
+
+    stats = music_cache.get_level(data) if isinstance(data, Path) else None
+    if stats is None:
+        t0 = time.monotonic()
+        try:
+            stats = _measure_stream(data, fmt, cancel)
+        except InterruptedError:
+            raise
+        except Exception as exc:
+            log.write("music: stream level unknown", str(exc))
+        if stats is None:
+            return VOLUME
+        log.write("music: stream measured", f"{fmt}: peak={stats[0]:.3f} loudness={stats[1]:.3f} in {time.monotonic() - t0:.2f}s")
+        if isinstance(data, Path):
+            try:
+                music_cache.put_level(data, *stats)
+            except Exception as exc:
+                log.write("music: level cache write failed", str(exc))
+    return track_volume(*stats)
 
 
 def _find_track(
@@ -668,6 +775,7 @@ def _prepare(
     track, sig = found
     if sig in ready:
         return ready[sig]  # another preset's copy of the same track, already rendered
+    archive = track.source.archive if track.source else None
     if track.kind == "midi":
         if renderer is None:
             log.write("music: cannot render MIDI", f"Track '{track.name}' ({len(track.midi_data or b'')} bytes) found, but MIDI renderer is disabled (no soundfont or tinysoundfont).")
@@ -684,20 +792,20 @@ def _prepare(
             if not cancel.is_set():
                 log.write("music: MIDI render failed", f"Track '{track.name}' produced no output after {elapsed:.2f}s")
             return None
-        samples, peak, rms = result
-        normalized = _normalize_pcm(samples, rms, cancel=cancel)
+        samples, peak, loudness = result
+        normalized = _normalize_pcm(samples, loudness, cancel=cancel)
         if normalized is None:
             return None
         pcm, gain, out_peak, out_rms = normalized
         vol = 1.0 if out_rms > 0 else VOLUME
-        log.write("music: MIDI rendered", f"Track '{track.name}': {len(track.midi_data or b'')} bytes MIDI -> {len(pcm)} bytes PCM in {elapsed:.2f}s (raw peak={peak:.3f} rms={rms:.3f} -> gain={gain:.2f}, out peak={out_peak:.3f} rms={out_rms:.3f}, vol={vol:.2f})")
-        return Prepared("pcm", pcm, vol, sig)
+        log.write("music: MIDI rendered", f"Track '{track.name}': {len(track.midi_data or b'')} bytes MIDI -> {len(pcm)} bytes PCM in {elapsed:.2f}s (raw peak={peak:.3f} loudness={loudness:.3f} -> gain={gain:.2f}, out peak={out_peak:.3f} rms={out_rms:.3f}, vol={vol:.2f})")
+        return Prepared("pcm", pcm, vol, sig, song=midi_song(track.midi_data or b""), archive=archive)
     if track.source is None:
         return None
     try:
         path = music_cache.cache_stream(track.source, track.format, cancel, protected_streams or ())
         log.write("music: streaming track cached", f"Track '{track.name}' ({track.format}, {track.source.size} bytes): {path}")
-        return Prepared("stream", path, VOLUME, sig, track.format)
+        return Prepared("stream", path, _stream_volume(path, track.format, cancel), sig, track.format, archive=archive)
     except InterruptedError:
         return None
     except Exception as exc:
@@ -706,7 +814,11 @@ def _prepare(
                 fallback = io.BytesIO()
                 track.source.copy_to(fallback, cancel)
                 log.write("music: cache unavailable", f"Using bounded memory fallback for {track.name}: {exc}")
-                return Prepared("stream", fallback.getvalue(), VOLUME, sig, track.format)
+                data = fallback.getvalue()
+                return Prepared("stream", data, _stream_volume(data, track.format, cancel), sig, track.format,
+                                archive=archive)
+            except InterruptedError:
+                return None
             except Exception as fallback_exc:
                 log.write("music: stream preparation failed", f"{track.name}: {fallback_exc}")
                 return None
@@ -755,6 +867,8 @@ class MusicPlayer:
     fade-out to finish instead of cutting it.
     """
 
+    _started = float("-inf")  # when the current PCM track started
+
     def __init__(self, soundfont: Path | None, channels: tuple[pygame.mixer.Channel, pygame.mixer.Channel]):
         from . import log
 
@@ -792,6 +906,8 @@ class MusicPlayer:
         self.cache: OrderedDict[str, Prepared] = OrderedDict()  # by track sig
         self.tracks: dict[tuple, str | None] = {}  # (iwad, files, font) -> track sig or no-title marker
         self.playing: str | None = None  # sig of the track currently audible (not fading out)
+        self.song: tuple[str, str] | None = None  # title and artist of `playing`, when its file says
+        self.archive: Path | None = None  # the wad or pk3 `playing` is in
         self.streaming = False
         self.stream_path: Path | None = None
         self.volume_scale = 1.0
@@ -996,8 +1112,12 @@ class MusicPlayer:
 
     def stop(self, fade_ms: int = FADE_OUT_MS) -> None:
         self._cancel()
-        self.playing = None
-        self.channels[self.active].fadeout(fade_ms)
+        self.playing = self.song = None
+        # SDL ignores a fade-out while a fade-in is still at zero, and the track would play on under the next one.
+        if time.monotonic() - self._started < FADE_CUT_SECONDS:
+            self.channels[self.active].stop()
+        else:
+            self.channels[self.active].fadeout(fade_ms)
         if self.streaming:
             pygame.mixer.music.fadeout(fade_ms)
             self.streaming = False
@@ -1047,7 +1167,7 @@ class MusicPlayer:
                 else:
                     pygame.mixer.music.load(io.BytesIO(prepared.data), prepared.format)
                 pygame.mixer.music.set_volume(prepared.volume * self.volume_scale)
-                pygame.mixer.music.play(fade_ms=FADE_IN_MS)
+                pygame.mixer.music.play(loops=-1, fade_ms=FADE_IN_MS)
                 self.streaming = True
                 self._playing_base_volume = prepared.volume
                 log.write("music: playback started", f"stream, volume={prepared.volume * self.volume_scale:.2f}")
@@ -1056,14 +1176,29 @@ class MusicPlayer:
                 snd = pygame.mixer.Sound(buffer=prepared.data)
                 snd.set_volume(prepared.volume * self.volume_scale)
                 self.sounds[self.active] = snd
-                self.channels[self.active].play(snd, fade_ms=FADE_IN_MS)
+                channel = self.channels[self.active]
+                # A track that ends by itself during its fade-out leaves the channel at the volume the fade had
+                # reached, and every later track on that channel would play that much quieter.
+                channel.stop()
+                channel.set_volume(1.0)
+                channel.play(snd, loops=-1, fade_ms=FADE_IN_MS)
+                self._started = time.monotonic()
                 self._playing_base_volume = prepared.volume
                 log.write("music: playback started", f"pcm on channel {self.active}, volume={prepared.volume * self.volume_scale:.2f}")
             self.playing = prepared.sig
+            self.archive = prepared.archive
+            self.song = self._stream_song() if prepared.kind == "stream" else prepared.song
         except Exception:
             import traceback
             log.write("music: playback error", f"Error playing {prepared.kind}:\n{traceback.format_exc()}")
         self.pending = None
+
+    @staticmethod
+    def _stream_song() -> tuple[str, str] | None:
+        try:
+            return tagged_song(pygame.mixer.music.get_metadata())
+        except (pygame.error, AttributeError, ValueError):
+            return None
 
     def _protected_stream_paths(self) -> set[Path]:
         paths = {self.stream_path} if self.stream_path is not None else set()
@@ -1099,6 +1234,8 @@ class MusicPlayer:
 
     def shutdown(self) -> None:
         self.stop(0)
+        with _decode_lock:
+            pass  # the caller closes the mixer next: let a decode in progress finish, cancelled ones don't start
         try:
             pygame.mixer.music.unload()
         except (pygame.error, AttributeError):

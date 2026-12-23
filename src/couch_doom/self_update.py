@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -56,6 +57,19 @@ def purge_stale_update_dirs(staging_root: Path) -> None:
         return
     for path in staging_root.iterdir():
         if path.is_dir() and path.name.startswith(STAGING_PREFIX):
+            shutil.rmtree(path, ignore_errors=True)
+
+
+def purge_old_installs(install_path: Path) -> None:
+    """Remove the copy of the last version an update sets aside, when a locked file kept it from being deleted then.
+    Only for the installed app to call: it is running, so nothing needs that copy any more."""
+    name = re.compile(rf"\.{re.escape(install_path.name)}\.(old|failed)-\d+")
+    try:
+        beside = list(install_path.parent.iterdir())
+    except OSError:
+        return
+    for path in beside:
+        if name.fullmatch(path.name) and path.is_dir() and not path.is_symlink():
             shutil.rmtree(path, ignore_errors=True)
 
 

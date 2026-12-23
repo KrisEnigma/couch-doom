@@ -6,11 +6,10 @@ and Eternity Engine. The port's files are only read, never written.
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 from pathlib import Path
 
-from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, xdg
+from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, on_path, xdg
 from ..i18n import Message
 from ..known import ADDON_IWADS, IWAD_NAMES, KNOWN
 from ..options import Engine, Options, OptionsError, Preset
@@ -99,11 +98,12 @@ def candidates() -> list[Path]:
     folders = [PROJECT_ROOT, PROJECT_ROOT.parent] if FROZEN else []
     if DEV_LAUNCHERS:
         folders.append(DEV_LAUNCHERS)
+    installed = on_path(PORTS)
     for port, (title, _family, _iwads) in PORTS.items():
         exe_name = f"{port}.exe" if os.name == "nt" else port
         found += [f / exe_name for f in folders]
-        if which := shutil.which(port):
-            found.append(Path(which))
+        if port in installed:
+            found.append(installed[port])
         if os.name == "nt":
             for base in _program_files():
                 found.append(base / title / exe_name)

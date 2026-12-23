@@ -241,8 +241,6 @@ def test_the_list_only_walks_rows_near_the_view(monkeypatch):
     app.drag = None
     app.hits = []
     app.scrollbars = {}
-    app.row_offset = {}
-    app.dt = 1 / 60
     app.theme = ui.HOUSE
     app.bar_surface = pygame.Surface((10, 48))
     app.commands = [SimpleNamespace(ok=True)] * len(app.opts.presets)

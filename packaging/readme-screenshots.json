@@ -1,6 +1,6 @@
 {
   "render_size": [1920, 1080],
-  "save_size": [1600, 900],
+  "save_size": [1920, 1080],
   "language": "en",
   "picker_paths": {
     "doomrunner": "C:\\Games\\DoomRunner\\options.json",
@@ -16,6 +16,11 @@
     {"file": "elementalism.jpg", "preset": "Elementalism"},
     {"file": "legacy-of-rust.jpg", "preset": "Legacy of Rust (KEX)"},
     {"file": "doom-2.jpg", "preset": "Doom II"},
+    {"file": "heretic.jpg", "preset": "Heretic"},
+    {"file": "hexen.jpg", "preset": "Hexen", "song": true},
+    {"file": "attract.jpg", "preset": "Sunlust", "screen": "attract", "song": true},
+    {"file": "attract-wall.jpg", "preset": "Sunlust", "screen": "attract", "wall": 1},
+    {"file": "melt.jpg", "preset": "Going Down", "screen": "melt"},
     {"file": "loading.jpg", "preset": "Harmony", "screen": "loading"},
     {"file": "category.jpg", "category": "Modern megawads"},
     {"file": "menu.jpg", "preset": "Chex Quest 3", "screen": "menu"},
@@ -23,5 +28,10 @@
     {"file": "readme.jpg", "preset": "Ancient Aliens", "screen": "readme"},
     {"file": "endoom.jpg", "preset": "Ancient Aliens", "screen": "endoom"},
     {"file": "launcher-picker.jpg", "preset": "Harmony", "screen": "picker"}
+  ],
+  "device_shots": [
+    {"file": "tv.jpg", "preset": "Doom II", "save": [1280, 720]},
+    {"file": "pc.jpg", "preset": "MyHouse", "keyboard": true, "save": [960, 540]},
+    {"file": "deck.jpg", "preset": "Ancient Aliens", "size": [1280, 800], "save": [960, 600]}
   ]
 }

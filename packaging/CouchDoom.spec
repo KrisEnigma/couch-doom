@@ -36,8 +36,13 @@ a = Analysis(
     binaries=[*tsf_binaries, *certifi_binaries, *bidi_binaries, *reshaper_binaries],
     datas=datas,
     hiddenimports=[*tsf_hidden, *certifi_hidden, *bidi_hidden, *reshaper_hidden],
-    excludes=["tkinter", "unittest", "pydoc", "pyaudio"],
+    # The app uses none of these, but pygame and the Arabic shaper pull them in where they happen to be installed.
+    excludes=["tkinter", "unittest", "pydoc", "pyaudio", "numpy", "PIL", "cv2", "fontTools"],
 )
+if sys.platform == "win32":
+    # pygame loads the DLLs in its own folder; the second and third copies of SDL at the top level are dead weight.
+    own = {Path(dest).name.lower() for dest, _, _ in a.binaries if Path(dest).parent.name == "pygame"}
+    a.binaries = [b for b in a.binaries if Path(b[0]).parent.name or (Path(b[0]).name.lower() not in own and b[0] != "SDL2")]
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,

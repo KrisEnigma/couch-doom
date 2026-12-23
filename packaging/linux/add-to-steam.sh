@@ -58,6 +58,7 @@ fi
 
 if command -v xdg-open >/dev/null 2>&1; then
     ENCODED="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$DESKTOP_FILE" 2>/dev/null || printf '%s' "$DESKTOP_FILE")"
+    touch /tmp/addnonsteamgamefile 2>/dev/null || true  # Steam ignores the link without it, as in SteamOS's own steamos-add-to-steam
     echo "Opening Steam's Add Non-Steam Game dialog..."
     xdg-open "steam://addnonsteamgame/$ENCODED" >/dev/null 2>&1 || true
 fi
@@ -70,6 +71,6 @@ Next steps:
    - Vertical capsule (600x900):  capsule.png
    - Wide capsule (920x430):      wide.png
    - Hero background (1920x620):  hero.png
-   - Logo (1291x213):             logo.png
+   - Logo (1262x163):             logo.png
    - Icon (256x256):              icon.png
 EOF

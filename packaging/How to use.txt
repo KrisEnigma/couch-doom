@@ -3,13 +3,13 @@ CouchDoom
 
 Play your Doom launcher setups with a gamepad, on the TV or a Steam Deck.
 Runs on Windows, macOS and Linux.
-Made by KrisEnigma: https://github.com/KrisEnigma/couch-doom
+Made by KrisEnigma: https://github.com/KrisEnigma/CouchDoom
 
 GETTING STARTED
 ---------------
 
 1. Set up presets in DoomRunner, ZDL, Doom Launcher or Doom Launcher 667. You can
-   also use GZDoom, UZDoom or VKDoom by itself, or a classic source port such as
+   also use UZDoom, GZDoom or VKDoom by itself, or a classic source port such as
    DSDA-Doom, Woof!, Nugget Doom, Crispy/Chocolate Doom, PrBoom+, Doom Retro or
    Eternity Engine; CouchDoom lists one preset for each compatible IWAD it finds.
 2. Start CouchDoom:
@@ -24,14 +24,14 @@ Use the Linux x64 download. In Desktop Mode, extract it, then run
 steam-deck/add-to-steam.sh. It installs a menu entry and icon and opens Steam's
 "Add a Non-Steam Game" dialog. You can also add CouchDoom by hand with "Add a
 Non-Steam Game" and browse to it. It then starts from Game Mode like any other
-game. GZDoom and DoomRunner from Discover are detected automatically.
+game. UZDoom, GZDoom and DoomRunner from Discover are detected automatically.
 
 Optional library art is included in the steam-deck folder:
   capsule.png (600x900)   wide.png (920x430)   hero.png (1920x620)
-  logo.png (1291x213)     icon.png (256x256)
+  logo.png (1262x163)     icon.png (256x256)
 
 The same art lives at:
-https://github.com/KrisEnigma/couch-doom/tree/main/packaging/steam
+https://github.com/KrisEnigma/CouchDoom/tree/main/packaging/steam
 
 FINDING YOUR PRESETS
 --------------------
@@ -77,18 +77,28 @@ Jump to the last game played: L3 (press the left stick)
 Page up / down: LT/RT (Xbox), L2/R2 (PlayStation), ZL/ZR (Switch)
 
 Keyboard: arrows to move, Enter to play, Esc for the menu, Tab for info, F1 for
-help, F3 for favorite, F5 for GitHub, Page Up and Page Down to page,
-Home and End for the ends of the list or browser, or type to search.
+help, F3 for favorite, Ctrl for the last game played, Alt+Enter for full screen
+or a window, Page Up and Page Down to page, Home and End for the ends of the list
+or browser, or type to search. In Help, F5 opens GitHub and Tab opens Donate.
+
+On-screen keyboard (Xbox names): A types, X deletes, Y adds a space, LB/RB move the
+cursor, Start is done, B cancels.
 
 Mouse: click once to select a preset and again to play. The wheel scrolls,
 right-click goes back, and the button hints at the bottom are clickable.
+
+Starting a game melts the screen into its loading art. Press any button, Enter or
+Esc to skip the melt.
+
+The info sheet shows a game's readme and, when it has its own, its ENDOOM screen.
 
 MENU
 ----
 
 Start or Esc opens the menu: return to the list, refresh launcher data, choose a
-launcher, toggle title music or menu sounds, cycle Colors and Language, turn the
-optional Recently played group on or off, open Help, or quit.
+launcher, toggle title music or menu sounds, switch between full screen and a
+window, set the Attract mode timer, cycle Colors and Language, turn the optional
+Recently played group on or off, open Help, or quit.
 
 Language follows your system on first run when CouchDoom supports it (32
 languages including English, Spanish, Portuguese, French, German, Italian,
@@ -101,11 +111,13 @@ IDLE ATTRACT MODE
 
 After 120 seconds without input on the game list, CouchDoom starts a full-bleed
 slideshow of your presets' title art with gentle panning, logos and each slide's
-title music. Any button, key or click wakes it without launching anything.
+title music. Now and then a wall of covers from your library slides past. Any
+button, key or click wakes it without launching anything.
 Mouse motion and Alt-Tabbing do not wake it.
 
-Set attract_seconds in state/settings.ini to change the wait (0 turns it off),
-and attract_music to "slide" (default), "keep" or "off".
+Change the timer or turn it off from the menu, or set attract_seconds in
+state/settings.ini (0 turns it off). Set attract_music there to "slide" (default),
+"keep" or "off".
 
 SETTINGS
 --------

@@ -15,7 +15,7 @@ import certifi
 
 from . import log
 
-API = "https://api.github.com/repos/KrisEnigma/couch-doom/releases/latest"
+API = "https://api.github.com/repos/KrisEnigma/CouchDoom/releases/latest"
 TIMEOUT = 10.0
 MAX_NOTES = 5
 
