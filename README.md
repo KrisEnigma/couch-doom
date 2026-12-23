@@ -6,7 +6,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/KrisEnigma/CouchDoom?label=release&color=de381e)](https://github.com/KrisEnigma/CouchDoom/releases/latest) [![Downloads](https://img.shields.io/github/downloads/KrisEnigma/CouchDoom/total?color=de381e)](https://github.com/KrisEnigma/CouchDoom/releases) [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Steam%20Deck-444)](#install) [![MIT license](https://img.shields.io/github/license/KrisEnigma/CouchDoom?color=444)](LICENSE) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/krisenigma)
 
-[**Download**](https://github.com/KrisEnigma/CouchDoom/releases/latest) · [Website](https://couchdoom.krisenigma.com) · [What it works with](#what-it-works-with) · [Install](#install) · [Controls](#controls) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/KrisEnigma/CouchDoom/issues)
+[**Download**](https://github.com/KrisEnigma/CouchDoom/releases/latest) · [Website](https://couchdoom.krisenigma.com) · [Trailer](https://youtu.be/VKtDGIHg5BQ) · [What it works with](#what-it-works-with) · [Install](#install) · [Controls](#controls) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/KrisEnigma/CouchDoom/issues)
 
 </div>
 
@@ -14,7 +14,7 @@ CouchDoom puts your Doom presets on a big, controller-friendly screen. It reads 
 
 Use it from the couch, at your desk or on a Steam Deck. Runs on Windows, macOS and Linux. CouchDoom reads your launcher settings but never changes them; keep setting up presets in your usual launcher.
 
-![CouchDoom showing an Eviternity II preset with its title art, logo and description](docs/screenshots/eviternity-2.jpg)
+[![Watch the CouchDoom trailer on YouTube](docs/images/trailer.jpg)](https://youtu.be/VKtDGIHg5BQ)
 
 **Highlights**
 
