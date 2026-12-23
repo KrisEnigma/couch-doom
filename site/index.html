@@ -110,7 +110,7 @@
           </a>
         </div>
 
-        <!-- Hero Trailer Player (shows placeholder until TRAILER_CONFIG has a YouTube ID) -->
+        <!-- Hero Trailer Player -->
         <div class="hero-stage">
           <div class="hero-frame">
             <div id="trailer-viewport" class="trailer-viewport">
@@ -125,22 +125,12 @@
               />
               <video id="trailer-clip" class="trailer-clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
               <div class="trailer-overlay">
-                <button
-                  id="trailer-play-btn"
-                  type="button"
-                  class="trailer-play-btn"
-                  aria-label="Play trailer"
-                >
+                <button id="trailer-play-btn" type="button" class="trailer-play-btn">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M8 5.14v14l11-7-11-7z" />
                   </svg>
+                  <span data-i18n="trailerPlayLabel">Watch trailer</span>
                 </button>
-                <span id="trailer-status-badge" class="trailer-status-badge" data-i18n="trailerReadyBadge">
-                  Click to play on YouTube
-                </span>
-                <p id="trailer-caption" class="trailer-caption" data-i18n="trailerReadyCaption">
-                  Plays in privacy-enhanced mode (youtube-nocookie.com).
-                </p>
               </div>
             </div>
           </div>

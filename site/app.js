@@ -43,10 +43,7 @@ const TRANSLATIONS = {
     heroGithub: "View on GitHub",
 
     trailerPosterAlt: "CouchDoom trailer preview",
-    trailerReadyBadge: "Click to play on YouTube",
-    trailerReadyCaption: "Plays in privacy-enhanced mode (youtube-nocookie.com).",
-    trailerPendingBadge: "Trailer coming soon",
-    trailerPlayLabel: "Play trailer",
+    trailerPlayLabel: "Watch trailer",
 
     showcaseTitle: "Screenshots",
     showcaseDesc: "Reads title art, music, READMEs, and ENDOOM straight from each WAD. Nothing to scrape or download.",
@@ -194,10 +191,7 @@ const TRANSLATIONS = {
     heroGithub: "Ver en GitHub",
 
     trailerPosterAlt: "Vista previa del tráiler de CouchDoom",
-    trailerReadyBadge: "Haz clic para ver en YouTube",
-    trailerReadyCaption: "Se reproduce en modo sin cookies (youtube-nocookie.com).",
-    trailerPendingBadge: "Tráiler próximamente",
-    trailerPlayLabel: "Reproducir tráiler",
+    trailerPlayLabel: "Ver tráiler",
 
     showcaseTitle: "Capturas",
     showcaseDesc: "Lee el arte de título, la música, el Readme y la pantalla ENDOOM directo desde cada WAD. No hay que descargar nada aparte.",
@@ -409,7 +403,7 @@ function updateVersionEyebrow() {
 
 
 /* ==========================================================================
-   Trailer Embed Slot (a silent clip until YouTube IDs are configured)
+   Trailer (a silent clip of it until someone presses play)
    ========================================================================== */
 function getActiveTrailerId() {
   return (TRAILER_CONFIG[currentLang] || TRAILER_CONFIG.en || "").trim();
@@ -417,8 +411,6 @@ function getActiveTrailerId() {
 
 function renderTrailerSlot() {
   const videoId = getActiveTrailerId();
-  const dict = TRANSLATIONS[currentLang];
-
   const viewport = document.getElementById("trailer-viewport");
   if (!viewport) return;
 
@@ -439,26 +431,6 @@ function renderTrailerSlot() {
       clip.play().catch(() => {});
     }
   }
-
-  const overlay = viewport.querySelector(".trailer-overlay");
-  if (overlay) overlay.classList.toggle("is-pending", !videoId);
-
-  const badge = document.getElementById("trailer-status-badge");
-  const caption = document.getElementById("trailer-caption");
-  const playBtn = document.getElementById("trailer-play-btn");
-  if (!badge || !caption || !playBtn) return;
-
-  if (!videoId) {
-    badge.textContent = dict.trailerPendingBadge;
-    caption.textContent = "";
-    playBtn.hidden = true;
-    return;
-  }
-
-  badge.textContent = dict.trailerReadyBadge;
-  caption.textContent = dict.trailerReadyCaption;
-  playBtn.hidden = false;
-  playBtn.setAttribute("aria-label", dict.trailerPlayLabel);
 }
 
 function initTrailerSlot() {
@@ -466,7 +438,9 @@ function initTrailerSlot() {
   const playBtn = document.getElementById("trailer-play-btn");
   if (!viewport || !playBtn) return;
 
-  playBtn.addEventListener("click", () => {
+  // The whole picture plays it, as on YouTube; the button is there to be seen and for the keyboard.
+  viewport.addEventListener("click", () => {
+    if (viewport.querySelector("iframe")) return;
     const videoId = getActiveTrailerId();
     if (!videoId) return;
 
