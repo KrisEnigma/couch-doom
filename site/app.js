@@ -9,8 +9,8 @@
  * with a "coming soon" badge and no play button.
  */
 const TRAILER_CONFIG = {
-  en: "Wu8VyNkDAkc",
-  es: "br6xacQ15Xo",
+  en: "VKtDGIHg5BQ",
+  es: "T4sgS81Zzd8",
 };
 
 const REPO = "KrisEnigma/CouchDoom";
