@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Tulossa versiossa 2.0: CouchDoomista tulee oma käynnistimensä. Luo esiasetuksia, valitse modit ja niiden järjestys, kaikki ohjaimella, tai tuo ne, jotka sinulla jo on.",
+    "Korjattu Linuxissa ja Steam Deckissä: Discoverista tai Flathubista asennetut UZDoom ja GZDoom eivät voineet avata WAD-tiedostoja ja modeja omista kansioistasi tai SD-kortilta.",
+    "Korjattu Linuxissa ja macOS:ssä: juuri ladattu portti ei käynnistynyt, vaan antoi virheen ”Permission denied”.",
+    "Korjattu: jotkin DoomRunnerin esiasetukset ilmoittivat tiedostojen puuttuvan, vaikka ne olivat paikallaan.",
+    ".pk7-modit näyttävät nyt kuvansa, musiikkinsa ja tietonsa, ja readme-tiedostot löytyvät useammilla nimillä, kuten ”MyMap README.txt”."
+  ],
   "1.4.2": [
     "Korjattu: Esittelytila käynnistyi itsestään, kun palasit pelistä tai kun tietokone heräsi lepotilasta.",
     "B sulkee nyt ensin näyttönäppäimistön ja säilyttää haun. Tyhjennä haku painamalla uudelleen."

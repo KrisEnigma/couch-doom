@@ -15,6 +15,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from . import sevenzip
 from .atomic import replace_when_free
 from .endoom import Endoom
 from .options import Preset
@@ -160,6 +161,8 @@ def key_for(preset: Preset, iwad: Path | None, files: list[Path]) -> str:
     parts: list[str] = ["v5", preset.name, preset.section, preset.engine_id or "",
                         "maps-after-mods" if preset.load_maps_after_mods else "maps-before-mods",
                         *(f"map:{p}" for p in preset.mappacks), *(f"mod:{p}" for p in preset.mods)]
+    if any(p.suffix.lower() in sevenzip.EXTS for p in (*files, *([iwad] if iwad else []))):
+        parts.append("7z")  # up to 1.4.2 these weren't read, and "nothing found" was cached
     if iwad:
         try:
             st = iwad.stat()

@@ -2,6 +2,14 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it.
 
+**New in 1.4.3**
+
+- Coming in 2.0: CouchDoom becomes its own launcher. Build presets, pick mods and set their order, all with your controller, or import the ones you already have.
+- Fixed on Linux and Steam Deck: UZDoom and GZDoom from Discover or Flathub couldn't open WADs and mods in your own folders or on the SD card.
+- Fixed on Linux and macOS: a port you had just downloaded failed with "Permission denied".
+- Fixed: some DoomRunner presets showed files as missing when they were there.
+- Mods in .pk7 now show their art, music and info, and readmes are found under more names, like "MyMap README.txt".
+
 **New in 1.4.2**
 
 - Fixed: Attract mode started by itself when you came back from a game or the computer woke from sleep.

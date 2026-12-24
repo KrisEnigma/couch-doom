@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Demnächst in 2.0: CouchDoom wird ein eigener Launcher. Erstelle Presets, wähle Mods und lege ihre Reihenfolge fest, alles mit dem Controller, oder importiere deine vorhandenen.",
+    "Behoben unter Linux und auf dem Steam Deck: UZDoom und GZDoom aus Discover oder Flathub konnten WADs und Mods in deinen eigenen Ordnern oder auf der SD-Karte nicht öffnen.",
+    "Behoben unter Linux und macOS: Ein gerade heruntergeladener Port brach mit „Permission denied“ ab.",
+    "Behoben: Manche Presets aus DoomRunner meldeten fehlende Dateien, obwohl sie da waren.",
+    "Mods im Format .pk7 zeigen jetzt Bild, Musik und Infos, und Readmes werden unter mehr Namen gefunden, etwa „MyMap README.txt“."
+  ],
   "1.4.2": [
     "Behoben: Der Attract-Modus startete von selbst, wenn man aus einem Spiel zurückkam oder der Computer aus dem Ruhezustand aufwachte.",
     "B schließt jetzt zuerst die Bildschirmtastatur und behält die Suche. Noch einmal drücken löscht sie."

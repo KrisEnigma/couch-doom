@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Se viene en la 2.0: CouchDoom será su propio launcher. Crea presets, elige mods y ordénalos, todo con el control, o importa los que ya tienes.",
+    "Corregido en Linux y Steam Deck: UZDoom y GZDoom de Discover o Flathub no podían abrir los WADs y mods de tus carpetas o de la tarjeta SD.",
+    "Corregido en Linux y macOS: un port recién descargado fallaba con “Permission denied”.",
+    "Corregido: algunos presets de DoomRunner mostraban archivos como faltantes cuando sí estaban.",
+    "Los mods .pk7 ahora muestran su arte, música e info, y se encuentran readmes con más nombres, como “MyMap README.txt”."
+  ],
   "1.4.2": [
     "Corregido: el Modo demo se iniciaba solo al volver de un juego o cuando el computador salía de la suspensión.",
     "B ahora cierra primero el teclado en pantalla y conserva la búsqueda. Presiónalo otra vez para borrarla."

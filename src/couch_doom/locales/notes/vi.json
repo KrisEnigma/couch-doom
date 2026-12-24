@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Sắp có trong 2.0: CouchDoom sẽ là trình khởi chạy riêng. Tạo preset, chọn mod và sắp xếp thứ tự, tất cả bằng tay cầm, hoặc nhập những preset bạn đã có.",
+    "Đã sửa trên Linux và Steam Deck: UZDoom và GZDoom cài từ Discover hoặc Flathub không mở được WAD và mod trong thư mục của bạn hoặc trên thẻ SD.",
+    "Đã sửa trên Linux và macOS: port vừa tải về không chạy được và báo “Permission denied”.",
+    "Đã sửa: một số preset DoomRunner báo thiếu tệp dù tệp vẫn ở đó.",
+    "Mod .pk7 giờ hiển thị hình ảnh, nhạc và thông tin, và tìm được readme với nhiều tên hơn, như “MyMap README.txt”."
+  ],
   "1.4.2": [
     "Đã sửa: Chế độ trình diễn tự bắt đầu khi bạn quay lại từ một trò chơi hoặc khi máy tính thức dậy từ chế độ ngủ.",
     "Nút B giờ đóng bàn phím trên màn hình trước và giữ nguyên nội dung tìm kiếm. Nhấn lần nữa để xóa."

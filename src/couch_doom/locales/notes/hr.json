@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Stiže u verziji 2.0: CouchDoom postaje samostalan pokretač. Izradi profile, odaberi modove i posloži ih, sve kontrolerom, ili uvezi one koje već imaš.",
+    "Ispravljeno na Linuxu i Steam Decku: UZDoom i GZDoom iz Discovera ili Flathuba nisu mogli otvoriti WAD-ove i modove iz tvojih mapa ili sa SD kartice.",
+    "Ispravljeno na Linuxu i macOS-u: tek preuzeti port javljao je „Permission denied”.",
+    "Ispravljeno: neki profili iz DoomRunnera prikazivali su datoteke kao da nedostaju iako su bile ondje.",
+    "Modovi .pk7 sada prikazuju svoju sliku, glazbu i informacije, a readme datoteke pronalaze se pod više imena, npr. „MyMap README.txt”."
+  ],
   "1.4.2": [
     "Ispravljeno: Demo način pokretao se sam pri povratku iz igre ili kad bi se računalo probudilo iz mirovanja.",
     "B sada prvo zatvara zaslonsku tipkovnicu i zadržava pretragu. Pritisni ga ponovno za brisanje pretrage."

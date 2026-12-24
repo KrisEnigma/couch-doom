@@ -4,15 +4,17 @@ from __future__ import annotations
 import json
 import os
 import sys
+from functools import cached_property
 from pathlib import Path
 
 from .. import engine_traits
-from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, xdg
+from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, on_path, xdg
 from ..options import Engine, Options, Preset
 
 NAME = "DoomRunner"
 EXES = ("doomrunner.exe", "doomrunner")
 SETTINGS_NAMES = ("options.json",)
+FLATPAK = "io.github.Youda008.DoomRunner"
 
 # DoomRunner's OptionsStorage enum.
 DONT_STORE, STORE_GLOBALLY, STORE_TO_PRESET = 0, 1, 2
@@ -44,8 +46,8 @@ def candidates() -> list[Path]:
         found.append(home() / "Library" / "Application Support" / "DoomRunner" / "options.json")
     else:
         found += [xdg("XDG_DATA_HOME", ".local/share") / "DoomRunner" / "options.json",
-                  home() / ".var/app/io.github.Youda008.DoomRunner/data/DoomRunner/options.json",
-                  home() / ".var/app/io.github.Youda008.DoomRunner/.local/share/DoomRunner/options.json"]
+                  home() / f".var/app/{FLATPAK}/data/DoomRunner/options.json",
+                  home() / f".var/app/{FLATPAK}/.local/share/DoomRunner/options.json"]
     return found
 
 
@@ -57,21 +59,54 @@ def _section_title(raw: str) -> str:
     return raw.strip().strip("-").strip() or "Presets"
 
 
-def _path(base: Path, value: str | None) -> Path | None:
-    if not value:
-        return None
-    p = Path(value)
-    return p if p.is_absolute() else (base / p)
+def _program_dirs(settings_dir: Path) -> list[Path]:
+    """Where DoomRunner's program may be when its settings are elsewhere. Its relative paths start at the program."""
+    if (settings_dir / EXES[os.name != "nt"]).is_file():
+        return []
+    if FLATPAK in settings_dir.parts:
+        return [Path("/app/bin")]
+    found = [p.resolve().parent for p in on_path(("DoomRunner",)).values()]
+    if os.name == "nt":
+        found += [Path(d) / "DoomRunner" for k in ("ProgramFiles", "ProgramFiles(x86)") if (d := os.environ.get(k))]
+        found += [d for d in (PROJECT_ROOT, PROJECT_ROOT.parent, PROJECT_ROOT.parent / "DoomRunner")
+                  if FROZEN and (d / "DoomRunner.exe").is_file()]
+    return list(dict.fromkeys(found))
+
+
+class _Paths:
+    """Turns the paths in options.json into absolute ones."""
+
+    def __init__(self, base: Path) -> None:
+        self.base = base
+
+    @cached_property
+    def others(self) -> list[Path]:
+        return _program_dirs(self.base)
+
+    def __call__(self, value: str | None) -> Path | None:
+        if not value:
+            return None
+        p = Path(value)
+        if p.is_absolute():
+            return p
+        here = self.base / p
+        if here.exists():
+            return here
+        # The program's folder may not exist out here (a Flatpak's /app/bin), so ".." is resolved by name.
+        moved = [Path(os.path.normpath(d / p)) for d in self.others]
+        if p.parts[0] == "..":  # wherever the program is, enough ".." end at the root
+            moved.append(Path(self.base.anchor, *(part for part in p.parts if part != "..")))
+        return next((m for m in moved if m.exists()), here)
 
 
 def load(path: Path) -> Options:
     data = json.loads(path.read_text(encoding="utf-8"))
-    base = path.parent
+    locate = _Paths(path.parent)
 
     engines_block = data.get("engines") or {}
     engines: dict[str, Engine] = {}
     for e in engines_block.get("engine_list") or []:
-        exe = _path(base, e.get("path"))
+        exe = locate(e.get("path"))
         if not exe:
             continue
         eid = e.get("id") or e.get("name") or str(exe)
@@ -79,7 +114,7 @@ def load(path: Path) -> Options:
             id=eid,
             name=e.get("name") or exe.stem,
             path=exe,
-            config_dir=_path(base, e.get("config_dir")),
+            config_dir=locate(e.get("config_dir")),
             family=engine_traits.detect(e.get("family"), exe),
         )
 
@@ -115,24 +150,24 @@ def load(path: Path) -> Options:
                 continue
             if m.get("cmd_argument"):
                 entries.append(m.get("value") or "")
-            elif p := _path(base, m.get("path")):
+            elif p := locate(m.get("path")):
                 entries.append(p)
 
         alternative_paths = dict(raw.get("alternative_paths") or {})
         for key in ("config_dir", "save_dir", "demo_dir", "screenshot_dir"):
             if value := alternative_paths.get(key):
-                alternative_paths[key] = str(_path(base, value))
+                alternative_paths[key] = str(locate(value))
 
         presets.append(
             Preset(
                 name=raw.get("name", "Unnamed"),
                 section=section,
                 engine_id=raw.get("selected_engine") or "",
-                iwad=_path(base, raw.get("selected_IWAD")),
+                iwad=locate(raw.get("selected_IWAD")),
                 mods=[e for e in entries if isinstance(e, Path)],
                 mod_entries=entries,
                 mappacks=[
-                    p for v in raw.get("selected_mappacks") or [] if (p := _path(base, v))
+                    p for v in raw.get("selected_mappacks") or [] if (p := locate(v))
                 ],
                 load_maps_after_mods=bool(raw.get("load_maps_after_mods")),
                 additional_args=raw.get("additional_args") or "",

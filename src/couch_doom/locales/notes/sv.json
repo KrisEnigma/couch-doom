@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "På väg i 2.0: CouchDoom blir ett eget startprogram. Skapa förval, välj moddar och bestäm ordningen, allt med handkontrollen, eller importera dem du redan har.",
+    "Åtgärdat i Linux och på Steam Deck: UZDoom och GZDoom från Discover eller Flathub kunde inte öppna WAD-filer och moddar i dina egna mappar eller på SD-kortet.",
+    "Åtgärdat i Linux och macOS: en port du just hade laddat ner misslyckades med ”Permission denied”.",
+    "Åtgärdat: vissa förval från DoomRunner visade filer som saknade fast de fanns.",
+    "Moddar i .pk7 visar nu sin bild, musik och info, och readme-filer hittas under fler namn, till exempel ”MyMap README.txt”."
+  ],
   "1.4.2": [
     "Åtgärdat: Visningsläget startade av sig självt när du kom tillbaka från ett spel eller när datorn vaknade ur viloläget.",
     "B stänger nu först skärmtangentbordet och behåller sökningen. Tryck igen för att rensa den."

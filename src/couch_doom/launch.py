@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import log
+from .config import home
 from .engine_traits import FAMILIES, Traits, compat_flag_args
 from .i18n import Message
 from .known import ADDON_IWADS
@@ -29,6 +31,7 @@ class LaunchCommand:
     cwd: Path | None
     env: dict[str, str]
     issues: list[Message] = field(default_factory=list)  # str() each one where it is shown
+    program: Path | None = None  # the port's own file, when that is what gets started
 
     @property
     def ok(self) -> bool:
@@ -270,6 +273,51 @@ def engine_environ(environ, frozen: bool | None = None) -> dict[str, str]:
                 env.pop(name, None)
     return env
 
+
+_FLATPAK = re.compile(r"^(.*/flatpak)/(?:app/([^/]+)/|exports/bin/([^/]+)$)")
+
+
+def flatpak_app(exe: Path) -> tuple[str, Path] | None:
+    """The app id and install folder when `exe` belongs to a Flatpak: its exported command, or the program inside the
+    app's own files, which is what DoomRunner saves."""
+    m = _FLATPAK.match(exe.as_posix())
+    return (m[2] or m[3], Path(m[1]) / "app" / (m[2] or m[3])) if m else None
+
+
+def _flatpak_run(app: str, preset: Preset, config: Path | None) -> list[str]:
+    """How DoomRunner starts a Flatpak port. The program inside can't run on its own, as its libraries are only there in
+    the sandbox, and the sandbox hides the player's folders: each one the preset uses is shared for this game."""
+    files = [preset.iwad, config, *load_order(preset)]
+    folders = {f.parent.as_posix() for f in files if f}
+    folders |= {Path(d).as_posix() for d in preset.alternative_paths.values() if d}
+    own = (home() / ".var" / "app" / app).as_posix()
+    shared: list[str] = []
+    for folder in sorted(folders):  # a folder sorts ahead of what is inside it
+        if not any(Path(folder).is_relative_to(top) for top in (own, *shared)):
+            shared.append(folder)
+    escaped = (folder.replace("\\", "\\\\").replace(":", "\\:") for folder in shared)
+    return ["flatpak", "run", *(f"--filesystem={folder}" for folder in escaped), app]
+
+
+def allow_running(program: Path | None) -> None:
+    """A port or AppImage fresh from the browser isn't marked as a program, and Linux and macOS refuse to start it."""
+    if program is None or os.name == "nt":
+        return
+    try:
+        if not program.is_file() or os.access(program, os.X_OK):
+            return
+        with program.open("rb") as f:
+            head = f.read(4)
+        if head == b"\x7fELF" or head[:2] == b"#!" or head in _MACH_O:
+            program.chmod(program.stat().st_mode | 0o100)
+            log.write("marked as a program", str(program))
+    except OSError as exc:
+        log.write("couldn't mark as a program", f"{program}: {exc}")
+
+
+_MACH_O = (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
+
+
 def build_commands(opts: Options) -> list[LaunchCommand]:
     """Every preset's command. The process environment is cleaned once for all of them: copying it per preset
     was most of the time a large library spent building its list."""
@@ -284,11 +332,12 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
 
     if engine is None:
         return LaunchCommand([], None, env, [Message("problem.engine_unset", engine=preset.engine_id)])
-    if not engine.path.exists():
+    flatpak = None if preset.game_file else flatpak_app(engine.path)  # RetroDECK can already see its own folders
+    if not engine.path.exists() and not (flatpak and flatpak[1].is_dir()):
         issues.append(Message("problem.engine_missing", path=str(engine.path)))
 
-    argv = [*split_args(opts.cmd_prefix), str(engine.path)]
-
+    argv = []
+    cfg = None
     if preset.selected_config:
         cfg = Path(preset.selected_config)
         if not cfg.is_absolute():
@@ -298,16 +347,16 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
 
     if preset.iwad:
         if not _present(preset, preset.iwad):
-            issues.append(Message("problem.iwad_missing", name=preset.iwad.name))
+            issues.append(Message("problem.iwad_missing", name=preset.iwad.name, path=str(preset.iwad)))
         if not preset.game_file:
             argv += ["-iwad", str(preset.iwad)]
 
     for mp in preset.mappacks:
         if not mp.exists():
-            issues.append(Message("problem.mappack_missing", name=mp.name))
+            issues.append(Message("problem.mappack_missing", name=mp.name, path=str(mp)))
     for mod in preset.mods:
         if not _present(preset, mod):
-            issues.append(Message("problem.mod_missing", name=mod.name))
+            issues.append(Message("problem.mod_missing", name=mod.name, path=str(mod)))
     if preset.game_file:
         argv += ["-s", "doom", str(preset.game_file)]  # RetroDECK's own command line, which takes nothing else
     elif engine.family in FAMILIES:
@@ -325,7 +374,11 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
     argv += split_args(opts.global_args)
     argv += split_args(preset.additional_args)
 
-    return LaunchCommand(argv, engine.path.parent, env, issues)
+    start = _flatpak_run(flatpak[0], preset, cfg) if flatpak else [str(engine.path)]
+    cwd = engine.path.parent
+    if flatpak and not cwd.is_dir():
+        cwd = None  # an update of the app replaced the folder
+    return LaunchCommand([*split_args(opts.cmd_prefix), *start, *argv], cwd, env, issues, None if flatpak else engine.path)
 
 
 @dataclass

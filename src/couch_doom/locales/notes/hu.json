@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Hamarosan a 2.0-ban: a CouchDoom önálló indító lesz. Hozz létre beállításokat, válassz modokat és rendezd sorba őket, mindezt kontrollerrel, vagy importáld a meglévőket.",
+    "Javítva Linuxon és Steam Decken: a Discoverből vagy a Flathubról telepített UZDoom és GZDoom nem tudta megnyitni a saját mappáidban vagy az SD-kártyán lévő WAD-okat és modokat.",
+    "Javítva Linuxon és macOS-en: a frissen letöltött port „Permission denied” hibával leállt.",
+    "Javítva: egyes DoomRunner-beállítások hiányzónak jeleztek fájlokat, pedig megvoltak.",
+    "A .pk7 modok mostantól megjelenítik a képüket, zenéjüket és adataikat, a readme fájlokat pedig több néven is megtalálja, például „MyMap README.txt”."
+  ],
   "1.4.2": [
     "Javítva: a Bemutató mód magától elindult, amikor visszatértél egy játékból, vagy amikor a számítógép felébredt alvó módból.",
     "A B most először a képernyő-billentyűzetet zárja be, és megtartja a keresést. Nyomd meg újra a törléséhez."

@@ -1,4 +1,4 @@
-"""Minimal read-only access to WAD and PK3/ZIP lumps."""
+"""Minimal read-only access to WAD, PK3/ZIP and PK7/7z lumps."""
 from __future__ import annotations
 
 import re
@@ -11,10 +11,17 @@ from hashlib import sha256
 from pathlib import Path
 from typing import BinaryIO
 
-ZIP_EXTS = {".pk3", ".ipk3", ".zip", ".pke"}
+from . import sevenzip
+
+ZIP_EXTS = {".pk3", ".ipk3", ".zip", ".pke"} | sevenzip.EXTS
 WAD_EXTS = {".wad", ".iwad"}
 _MAPINFO = ("zmapinfo", "mapinfo")
 _INCLUDE_RE = re.compile(rb'^\s*include\s+"?([^"\s]+)"?', re.IGNORECASE | re.MULTILINE)
+
+
+def open_zip(path: Path) -> zipfile.ZipFile | sevenzip.SevenZipFile:
+    """A .pk7 is a 7z file; ports go by the content, not the extension."""
+    return sevenzip.SevenZipFile(path) if sevenzip.is_7z(path) else zipfile.ZipFile(path)
 
 
 def _search_mapinfo(read, data: bytes, pattern: re.Pattern, seen: set[str]) -> str | None:
@@ -77,7 +84,7 @@ class ArchiveSource:
             f = self.archive.open("rb")
             f.seek(self.offset)
             return f, f
-        z = zipfile.ZipFile(self.archive)
+        z = open_zip(self.archive)
         try:
             f = z.open(self.member)
             if self.kind == "embedded":
@@ -207,7 +214,7 @@ class Wad:
 class Zip:
     def __init__(self, path: Path):
         self.path = path
-        self.z = zipfile.ZipFile(path)
+        self.z = open_zip(path)
         self.names = {n.lower(): n for n in self.z.namelist() if not n.endswith("/")}
 
     def read(self, real: str) -> bytes:

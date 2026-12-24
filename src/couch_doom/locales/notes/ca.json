@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Properament a la 2.0: CouchDoom serà un llançador propi. Crea predefinits, tria mods i ordena'ls, tot amb el comandament, o importa els que ja tens.",
+    "Corregit a Linux i Steam Deck: UZDoom i GZDoom de Discover o Flathub no podien obrir WAD ni mods de les teves carpetes o de la targeta SD.",
+    "Corregit a Linux i macOS: un port acabat de baixar fallava amb «Permission denied».",
+    "Corregit: alguns predefinits de DoomRunner marcaven fitxers com a absents quan hi eren.",
+    "Els mods .pk7 ara mostren la seva imatge, música i informació, i es troben readmes amb més noms, com ara «MyMap README.txt»."
+  ],
   "1.4.2": [
     "Corregit: el Mode presentació s’iniciava tot sol en tornar d’un joc o quan l’ordinador sortia de la suspensió.",
     "B ara tanca primer el teclat en pantalla i conserva la cerca. Torna’l a prémer per esborrar-la."

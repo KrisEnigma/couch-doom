@@ -37,7 +37,7 @@ from .gamepad import Action, Input, keyboard_repeat_timing
 from .glyphs import BUTTON_NAMES, Glyphs
 from .i18n import LANGUAGES, current_language, set_language
 from .i18n import t as tr  # not `t`: draw helpers bind local `t` to ease floats
-from .launch import LaunchCommand, build_commands, load_order, load_rows, presented_files, split_args
+from .launch import LaunchCommand, allow_running, build_commands, load_order, load_rows, presented_files, split_args
 from . import log
 from .log import closed_early, last_line, needs_extract_retry, spawn
 from .crt import Tube
@@ -4711,6 +4711,7 @@ class App:
         preset = self.opts.presets[self.current]
         cmd = self.commands[self.current]
         if not cmd.ok:
+            log.write(f"not started: {preset.name}", "\n".join(f"{m} ({m.args['path']})" if "path" in m.args else str(m) for m in cmd.issues))
             self._notify(str(cmd.issues[0]), ERROR)
             self._sound("error")
             return
@@ -4725,6 +4726,7 @@ class App:
             self.music.stop(int(LAUNCH_WIPE_SECONDS * 1000))
         self._play_wipe(preset.name)
         self._warm_allowed.clear()
+        allow_running(cmd.program)
         try:
             proc = spawn(cmd.argv, cmd.cwd, cmd.env, preset.name, cmd.display())
         except OSError as exc:

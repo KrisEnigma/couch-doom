@@ -13,7 +13,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 from . import log
@@ -150,7 +150,7 @@ def _beside(path: Path) -> Path | None:
 
 _ABOUT_STEMS = ("about",)
 _SKIP_STEMS = re.compile(r"change|history|credit|licen[sc]e|install|manual|added|todo|whatsnew|news|errata|bugs", re.I)
-_GAME_FILE_EXTS = {".wad", ".pk3", ".pk7", ".ipk3", ".pke"}
+_GAME_FILE_EXTS = {".wad", ".pk3", ".pk7", ".ipk3", ".ipk7", ".pke"}
 _VERSION_TAIL_RE = re.compile(r"[ _\-]+v?\d+([._]\d+)*[a-z]?$", re.I)
 
 
@@ -198,12 +198,12 @@ def _squash(stem: str) -> str:
 
 @dataclass(frozen=True)
 class _Folder:
-    """What `_beside_fuzzy` needs from one folder: its readme-looking texts and how many game files sit there."""
+    """What `_beside_fuzzy` needs from one folder: its readme-looking texts and the game files that sit there."""
 
     stamp: int  # the folder's own mtime: adding, removing or renaming an entry changes it
     listed: float  # monotonic time of the listing
     texts: tuple[tuple[Path, str, str], ...]  # (path, stem lower-cased, squashed stem)
-    games: int
+    games: frozenset[str]  # names, lower-cased
 
 
 # Libraries often keep hundreds of WADs in one folder, and every preset there asks about the same listing, twice
@@ -225,7 +225,7 @@ def _folder(folder: Path) -> _Folder:
     if cached is not None and cached.stamp == stamp and now - cached.listed < _FOLDER_TTL:
         return cached
     texts: list[tuple[Path, str, str]] = []
-    games = 0
+    games: set[str] = set()
     with os.scandir(key) as scan:
         for item in scan:
             try:
@@ -237,12 +237,12 @@ def _folder(folder: Path) -> _Folder:
             dot = name.rfind(".")
             suffix = name[dot:].lower() if dot > 0 else ""
             if suffix in _GAME_FILE_EXTS:
-                games += 1
+                games.add(name.lower())
             elif suffix in (".txt", ".md", ".nfo"):
                 stem = name[:dot]
                 if not _SKIP_STEMS.search(stem):
                     texts.append((folder / name, stem.lower(), _squash(stem)))
-    entry = _Folder(stamp, now, tuple(texts), games)
+    entry = _Folder(stamp, now, tuple(texts), frozenset(games))
     with _folders_lock:
         if len(_folders) >= _FOLDER_CACHE_SIZE:
             _folders.clear()
@@ -250,12 +250,37 @@ def _folder(folder: Path) -> _Folder:
     return entry
 
 
-def _beside_fuzzy(path: Path) -> Path | None:
+@lru_cache(maxsize=256)
+def _lone_text(txt: Path, _stamp: tuple[int, int]) -> tuple[str, bool]:
+    """A text lower-cased, and whether it is written like a readme: a title, an author or a description."""
+    try:
+        with txt.open("rb") as f:
+            text = _decode(f.read(MAX_BYTES))
+    except OSError:
+        return "", False
+    return text.lower(), not {"title", "author", "description"}.isdisjoint(parse_fields(text))
+
+
+def _speaks_for(txt: Path, path: Path, alone: bool) -> bool:
+    """Whether the only text in the folder is about `path`: it names the file, or nothing else there (`alone`) could
+    be what it is about."""
+    try:
+        st = txt.stat()
+    except OSError:
+        return False
+    text, formal = _lone_text(txt, (st.st_mtime_ns, st.st_size))
+    if alone and (formal or re.search(r"read[ _]?me", txt.stem, re.I)):
+        return True
+    return re.search(rf"(?<![\w.-]){re.escape(path.name.lower())}(?!\w)", text) is not None
+
+
+def _beside_fuzzy(path: Path, loaded: frozenset[str] = frozenset()) -> Path | None:
     """A text file beside `path` that is plainly its readme although the name doesn't match exactly.
 
-    Two safe cases: the names agree once spacing and version tails are ignored, or the folder holds only this one
-    game file and a single readme-looking text. A folder of unrelated downloads gets no guess at all: a blank
-    beats another mod's text."""
+    Three safe cases: the names agree once spacing and version tails are ignored, the folder holds only this one
+    game file and a single readme-looking text, or it holds a single text that speaks for this file. `loaded` are
+    the names of the files the preset uses: a folder with nothing else in it is one set. A folder of unrelated
+    downloads gets no guess at all: a blank beats another mod's text."""
     try:
         listing = _folder(path.parent)
     except OSError:
@@ -268,12 +293,14 @@ def _beside_fuzzy(path: Path) -> Path | None:
         if len(close) == 1:
             return close[0]
     texts = [f for f, _ in texts]
-    if listing.games <= 1:
+    if len(listing.games) <= 1:
         looks = [f for f in texts if re.search(r"read[ _]?me", f.stem, re.I)]
         if len(looks) > 1:
             looks = [f for f in looks if re.search(r"(^|[ _\-])(eng|en|english)([ _\-]|$)", f.stem, re.I)]
         if len(looks) == 1:
             return looks[0]
+    if len(texts) == 1 == len(listing.texts) and _speaks_for(texts[0], path, listing.games <= loaded | {path.name.lower()}):
+        return texts[0]
     return None
 
 
@@ -432,8 +459,10 @@ def beside_stamp(preset: Preset) -> str:
 
     The asset key ignores those files, so a cache hit can see that one of them changed without opening the wad."""
     parts = [_descriptions_token()]
-    for path in _readme_files(preset):
-        for candidate in (_beside(path), _beside_fuzzy(path)):
+    files = _readme_files(preset)
+    loaded = frozenset(f.name.lower() for f in files)
+    for path in files:
+        for candidate in (_beside(path), _beside_fuzzy(path, loaded)):
             if candidate is None:
                 continue
             try:
@@ -493,6 +522,7 @@ def _find_readme(preset: Preset) -> Readme | None:
         if found := _override_readme(files or ([preset.iwad] if preset.iwad else []), table):
             return found
     embedded = None
+    loaded = frozenset(f.name.lower() for f in files)
     for path in files:
         if not path.is_file():
             continue
@@ -505,7 +535,7 @@ def _find_readme(preset: Preset) -> Readme | None:
             return Readme(f"{path.name} \u203a {inside[0]}", _decode(inside[1]), parse_fields(_decode(inside[1])))
         if found := _mod_metadata(path):
             return found
-        if (txt := _beside_fuzzy(path)) and (found := _read_beside(txt)):
+        if (txt := _beside_fuzzy(path, loaded)) and (found := _read_beside(txt)):
             return found
         if inside:  # only credits or an about file
             text = _decode(inside[1])

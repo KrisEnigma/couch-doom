@@ -14,10 +14,12 @@ import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..archive import open_zip
 from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, on_path, xdg
 from ..i18n import Message
 from ..known import IWAD_NAMES
 from ..options import Engine, Options, OptionsError, Preset
+from ..sevenzip import is_7z
 
 NAME = "GZDoom"
 SECTION = "IWADs"
@@ -390,8 +392,8 @@ def _short_names(path: Path) -> set[str] | None:
     """What the port compares MustContain against: lump names, archive file names without extension,
     and map names from maps/*.wad."""
     try:
-        if zipfile.is_zipfile(path):
-            with zipfile.ZipFile(path) as zf:
+        if is_7z(path) or zipfile.is_zipfile(path):
+            with open_zip(path) as zf:
                 names = set()
                 for n in zf.namelist():
                     if n.endswith("/"):
@@ -409,8 +411,8 @@ def _short_names(path: Path) -> set[str] | None:
 def _own_iwadinfo_name(path: Path) -> str | None:
     """A .iwad/.ipk3 names itself in its own IWADINFO."""
     try:
-        if zipfile.is_zipfile(path):
-            with zipfile.ZipFile(path) as zf:
+        if is_7z(path) or zipfile.is_zipfile(path):
+            with open_zip(path) as zf:
                 member = next((n for n in zf.namelist() if n.lower() in ("iwadinfo.txt", "iwadinfo")), None)
                 text = zf.read(member).decode("latin-1") if member else None
         else:

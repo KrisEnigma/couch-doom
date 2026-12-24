@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Chystá se ve verzi 2.0: CouchDoom bude samostatný spouštěč. Vytvářejte předvolby, vybírejte mody a řaďte je, to vše ovladačem, nebo importujte ty, které už máte.",
+    "Opraveno v Linuxu a na Steam Decku: UZDoom a GZDoom z Discoveru nebo Flathubu neuměly otevřít WADy a mody z vašich složek ani z SD karty.",
+    "Opraveno v Linuxu a macOS: právě stažený port selhal s hláškou „Permission denied“.",
+    "Opraveno: některé předvolby z DoomRunneru hlásily chybějící soubory, i když existovaly.",
+    "Mody .pk7 teď ukazují svůj obrázek, hudbu a informace a readme se najde i pod jinými názvy, třeba „MyMap README.txt“."
+  ],
   "1.4.2": [
     "Opraveno: Režim ukázky se spouštěl sám po návratu ze hry nebo po probuzení počítače z režimu spánku.",
     "B teď nejdřív zavře klávesnici na obrazovce a hledání zachová. Dalším stiskem ho vymažete."

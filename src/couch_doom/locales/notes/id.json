@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Segera di 2.0: CouchDoom menjadi launcher sendiri. Buat preset, pilih mod, dan atur urutannya, semuanya dengan kontroler, atau impor yang sudah Anda punya.",
+    "Diperbaiki di Linux dan Steam Deck: UZDoom dan GZDoom dari Discover atau Flathub tidak bisa membuka WAD dan mod di folder Anda sendiri atau di kartu SD.",
+    "Diperbaiki di Linux dan macOS: port yang baru diunduh gagal dengan “Permission denied”.",
+    "Diperbaiki: beberapa preset DoomRunner menandai file sebagai hilang padahal ada.",
+    "Mod .pk7 kini menampilkan gambar, musik, dan infonya, dan readme ditemukan dengan lebih banyak nama, seperti “MyMap README.txt”."
+  ],
   "1.4.2": [
     "Diperbaiki: Mode demo mulai sendiri saat kembali dari game atau saat komputer bangun dari mode tidur.",
     "B kini menutup keyboard di layar dulu dan mempertahankan pencarian. Tekan lagi untuk menghapusnya."

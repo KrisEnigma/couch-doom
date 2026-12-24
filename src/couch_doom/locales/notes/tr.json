@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "2.0 ile geliyor: CouchDoom kendi başına bir başlatıcı oluyor. Önayar oluşturun, modları seçin ve sıralayın, hepsi oyun kumandasıyla; ya da mevcut önayarlarınızı içe aktarın.",
+    "Linux ve Steam Deck'te düzeltildi: Discover veya Flathub'dan kurulan UZDoom ve GZDoom, kendi klasörlerinizdeki ya da SD karttaki WAD ve modları açamıyordu.",
+    "Linux ve macOS'ta düzeltildi: yeni indirilen bir port “Permission denied” hatasıyla açılmıyordu.",
+    "Düzeltildi: bazı DoomRunner önayarları, var olan dosyaları eksik gösteriyordu.",
+    ".pk7 modları artık görsellerini, müziklerini ve bilgilerini gösteriyor; readme dosyaları da “MyMap README.txt” gibi daha fazla adla bulunuyor."
+  ],
   "1.4.2": [
     "Düzeltildi: Demo modu, bir oyundan dönünce veya bilgisayar uykudan uyanınca kendiliğinden başlıyordu.",
     "B artık önce ekran klavyesini kapatıyor ve aramayı koruyor. Aramayı temizlemek için tekrar bas."

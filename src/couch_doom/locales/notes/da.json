@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "På vej i 2.0: CouchDoom bliver sit eget startprogram. Lav presets, vælg mods og bestem rækkefølgen, alt sammen med controlleren, eller importér dem, du allerede har.",
+    "Rettet på Linux og Steam Deck: UZDoom og GZDoom fra Discover eller Flathub kunne ikke åbne WAD-filer og mods i dine egne mapper eller på SD-kortet.",
+    "Rettet på Linux og macOS: en port, du lige havde hentet, fejlede med “Permission denied”.",
+    "Rettet: nogle presets fra DoomRunner viste filer som manglende, selvom de var der.",
+    "Mods i .pk7 viser nu deres billeder, musik og info, og readme-filer findes under flere navne, f.eks. “MyMap README.txt”."
+  ],
   "1.4.2": [
     "Rettet: Demotilstand startede af sig selv, når du kom tilbage fra et spil, eller når computeren vågnede fra dvale.",
     "B lukker nu først skærmtastaturet og beholder din søgning. Tryk igen for at rydde den."

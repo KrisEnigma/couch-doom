@@ -1,4 +1,11 @@
 {
+  "1.4.3": [
+    "Prihaja v 2.0: CouchDoom postane samostojen zaganjalnik. Ustvarite prednastavitve, izberite mode in določite vrstni red, vse s kontrolerjem, ali uvozite tiste, ki jih že imate.",
+    "Popravljeno v Linuxu in na Steam Decku: UZDoom in GZDoom iz Discoverja ali Flathuba nista mogla odpreti WAD-ov in modov iz vaših map ali s kartice SD.",
+    "Popravljeno v Linuxu in macOS: pravkar prenesen port se ni zagnal in je javil »Permission denied«.",
+    "Popravljeno: nekatere prednastavitve iz DoomRunnerja so datoteke prikazale kot manjkajoče, čeprav so obstajale.",
+    "Modi .pk7 zdaj prikažejo svojo sliko, glasbo in podatke, datoteke readme pa najde pod več imeni, na primer »MyMap README.txt«."
+  ],
   "1.4.2": [
     "Popravljeno: Predstavitveni način se je zagnal sam ob vrnitvi iz igre ali ko se je računalnik prebudil iz spanja.",
     "B zdaj najprej zapre zaslonsko tipkovnico in ohrani iskanje. Pritisni znova, da ga počistiš."
