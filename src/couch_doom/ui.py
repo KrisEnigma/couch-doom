@@ -102,7 +102,7 @@ ATTRACT_SCRIM = 0.50  # how dark the bottom edge gets, under the logo and the hi
 ATTRACT_CAPTION_DROP = 40  # room kept under a caption's baseline, for descenders and shadows
 ATTRACT_PAN_FRACTION = 0.08  # pan travel as a fraction of min(screen w, h); same speed on every image
 ATTRACT_WALL_EVERY = 5  # games shown between two passes of the cover wall
-ATTRACT_WALL_ROWS = (5, 4, 3)  # a smaller library gets fewer, bigger rows; too small for three gets no wall
+ATTRACT_WALL_ROWS = (5, 4, 3, 2)  # a smaller library gets fewer, bigger rows; too small for two gets no wall
 ATTRACT_WALL_WIDTH = (1.4, 1.25)  # screens wide: most, least. The rest slides past during its turn
 ATTRACT_WALL_SPEED = 0.043  # screens per second, slow enough to look at each cover
 ATTRACT_MUSIC_MODES = ("slide", "keep", "off")
@@ -673,7 +673,8 @@ def _music_owner(archive: Path | None, presets: list[Preset]) -> str:
     if game := known.music_game(archive.name):
         return game
     # Everyone names presets their own way ("SIGIL + soundtrack"), so one speaks for a file only when it loads just that.
-    alone = [p for p in presets if archive in (p.iwad, *p.mods, *p.mappacks) and not {*p.mods, *p.mappacks} - {archive}]
+    # A name with a "+" lists what the preset loads ("PB + DOOM"), and the track is from only one of those.
+    alone = [p for p in presets if "+" not in p.name and archive in (p.iwad, *p.mods, *p.mappacks) and not {*p.mods, *p.mappacks} - {archive}]
     if len(alone) == 1:
         return alone[0].name
     return _file_title(archive.stem)
@@ -3619,6 +3620,7 @@ class App:
         order = order[used:] + order[:used]
         grid = _attract_wall_grid(self.w, self.h, self.s, len(covers))
         if grid is None:
+            log.write("attract: no wall", f"{len(covers)} different covers in {len(opts.presets)} presets")
             return None, order
         size, places, width = grid
         wall = pygame.Surface((width, self.h), 0, 32)

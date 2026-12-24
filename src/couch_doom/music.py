@@ -20,12 +20,13 @@ import time
 from array import array
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
 import pygame
 
+from . import known
 from .archive import ArchiveSource, Archives
 from .background import lower_current_thread_priority
 from .config import DATA_DIR, PROJECT_ROOT, home, xdg
@@ -762,6 +763,13 @@ def _find_track(
     return track, sig
 
 
+def _track_origin(track: Track) -> Path | None:
+    """The file to credit for a track: the one it's in, unless that is a copy of Doom's or Doom II's."""
+    if track.midi_data and (original := known.TRACK_ORIGIN.get(hashlib.sha1(track.midi_data).hexdigest())):
+        return Path(original)
+    return track.source.archive if track.source else None
+
+
 def _prepare(
     iwad: Path | None, files: list[Path], renderer: MidiRenderer | None, cancel: threading.Event,
     ready: dict[str, Prepared], selection_key: str | None = None,
@@ -774,8 +782,9 @@ def _prepare(
         return None
     track, sig = found
     if sig in ready:
-        return ready[sig]  # another preset's copy of the same track, already rendered
-    archive = track.source.archive if track.source else None
+        # Another preset's copy of the same track, already rendered.
+        return replace(ready[sig], archive=_track_origin(track))
+    archive = _track_origin(track)
     if track.kind == "midi":
         if renderer is None:
             log.write("music: cannot render MIDI", f"Track '{track.name}' ({len(track.midi_data or b'')} bytes) found, but MIDI renderer is disabled (no soundfont or tinysoundfont).")

@@ -420,8 +420,20 @@ MUSIC_GAME: dict[str, str] = {
     "hrmus.wad": "Hell Revealed",
     "jpcp.wad": "Japanese Community Project",
     "mm2mus.wad": "Memento Mori II",
+    "project brutality": "Project Brutality",
+    "project-brutality": "Project Brutality",
+    "project_brutality": "Project Brutality",
+    "projectbrutality": "Project Brutality",
     "reqmus.wad": "Requiem",
     "sigil_shreds.wad": "SIGIL",
+}
+
+
+# Doom's and Doom II's title tracks (SHA-1 of the lump as MIDI). Final Doom's Plutonia, No Rest for the Living and
+# others carry their own copy, but the track is still from the game named here.
+TRACK_ORIGIN: dict[str, str] = {
+    "3aaa612f4934e6a5fa39f0aa83b8eacfa508c0e6": "doom.wad",
+    "f8c9b35a16c859f73bd893abc801411b112af9aa": "doom2.wad",
 }
 
 

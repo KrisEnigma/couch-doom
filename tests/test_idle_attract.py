@@ -380,10 +380,10 @@ def test_normalize_pcm_evens_out_spiky_and_quiet_tracks():
 
 def test_attract_wall_grid_covers_the_screen_without_repeats():
     for w, h in ((1920, 1080), (1280, 800), (3440, 1440), (1024, 768)):
-        for covers in (12, 16, 24, 40, 500):
+        for covers in (6, 8, 12, 16, 24, 40, 500):
             grid = ui._attract_wall_grid(w, h, h / 1080, covers)
             if grid is None:
-                assert covers <= 24
+                assert covers < 8
                 continue
             (tw, th), places, width = grid
             assert len(places) <= covers and len(set(places)) == len(places)
@@ -392,7 +392,8 @@ def test_attract_wall_grid_covers_the_screen_without_repeats():
                 row = [x for x, other in places if other == y]
                 assert min(row) <= 0 and max(row) + tw >= width
             assert min(y for _, y in places) <= 0 and max(y for _, y in places) + th >= h
-    assert ui._attract_wall_grid(1920, 1080, 1.0, 6) is None
+    assert ui._attract_wall_grid(1920, 1080, 1.0, 5) is None
+    assert ui._attract_wall_grid(1920, 1080, 1.0, 6) is not None  # a small library has its wall too
 
 
 def test_attract_wall_comes_between_games_and_walks_the_whole_library(monkeypatch):
