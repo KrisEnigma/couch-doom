@@ -1,15 +1,38 @@
 name: Release
 
+# A push to main with a version that isn't out yet builds its packages, and the v* tag publishes them.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  actions: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}  # only the newest commit of main can be released next
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      build: ${{ steps.plan.outputs.build }}
+      run: ${{ steps.plan.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash packaging/release-plan.sh
+
   build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -83,8 +106,7 @@ jobs:
         id: pkg
         shell: bash
         run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"; else version="dev-${GITHUB_SHA::7}"; fi
-          name="CouchDoom-$version-${{ matrix.target }}"
+          name="CouchDoom-${{ needs.plan.outputs.name }}-${{ matrix.target }}"
           sudo chown -R "$(id -u):$(id -g)" dist 2>/dev/null || true
           mkdir -p "stage/CouchDoom"
           python packaging/make_changelog_txt.py CHANGELOG.md stage/CouchDoom/CHANGELOG.txt
@@ -149,9 +171,15 @@ jobs:
           path: ${{ steps.pkg.outputs.file }}
 
   publish:
-    needs: build
-    if: github.ref_type == 'tag'
+    needs: [plan, build]
+    # Either this run built all the packages, or an earlier one did.
+    if: >-
+      !cancelled() && github.ref_type == 'tag' && needs.plan.result == 'success'
+      && (needs.build.result == 'success' || (needs.build.result == 'skipped' && needs.plan.outputs.run != ''))
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v7
 
@@ -159,6 +187,8 @@ jobs:
         with:
           path: assets
           merge-multiple: true
+          run-id: ${{ needs.plan.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Write this release's notes
         run: |

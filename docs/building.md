@@ -42,7 +42,7 @@ Windows (PowerShell):
 
 Pillow is not in `requirements.txt`. The Mac bundle converts `packaging/couch-doom.png` to an icns, and that step needs it.
 
-Do not build a Windows or Linux app on a Mac, or a Mac app on Windows. The spec does not cross-compile. Release builds for every target run in `.github/workflows/release.yml` when a `v*` tag is pushed.
+Do not build a Windows or Linux app on a Mac, or a Mac app on Windows. The spec does not cross-compile. Release builds for every target run in `.github/workflows/release.yml` when `main` gets a version that has no tag yet. Pushing its `v*` tag publishes those packages, or builds them if there are none for that commit.
 
 ## Asian fonts
 
