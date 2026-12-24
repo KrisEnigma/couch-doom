@@ -120,7 +120,7 @@ const TRANSLATIONS = {
     setupStandaloneDesc:
       "No external launcher needed. CouchDoom lists one preset for each IWAD your source port can find, ready to play.",
     setupStandaloneNote:
-      "Reads DOOMWADDIR and DOOMWADPATH, and auto-detects common installs including UZDoom, GZDoom and DoomRunner from Discover on Steam Deck.",
+      "Reads DOOMWADDIR and DOOMWADPATH, and auto-detects common installs including UZDoom, GZDoom, DoomRunner and RetroDECK from Discover on Steam Deck.",
 
     howTitle: "How it works",
     howDesc:
@@ -269,7 +269,7 @@ const TRANSLATIONS = {
     setupStandaloneDesc:
       "No necesitas otro launcher. CouchDoom lista un preset por cada IWAD que tu source port encuentre, listo para jugar.",
     setupStandaloneNote:
-      "Lee DOOMWADDIR y DOOMWADPATH, y detecta instalaciones comunes automáticamente, incluyendo UZDoom, GZDoom y DoomRunner desde Discover en Steam Deck.",
+      "Lee DOOMWADDIR y DOOMWADPATH, y detecta instalaciones comunes automáticamente, incluyendo UZDoom, GZDoom, DoomRunner y RetroDECK desde Discover en Steam Deck.",
 
     howTitle: "Cómo funciona",
     howDesc:

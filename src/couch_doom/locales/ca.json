@@ -184,7 +184,7 @@
   "help.made_by": "Creat per",
   "help.update": "ACTUALITZA A v{version}",
   "help.0.title": "COMENÇA A JUGAR",
-  "help.0.body": "CouchDoom llegeix els predefinits que ja tens a DoomRunner, ZDL o Doom Launcher i deixa aquestes configuracions tal com les vas crear. Només amb UZDoom, GZDoom, DSDA-Doom, Woof! o VKDoom, llista un predefinit per cada IWAD que trobi el port. Tria un predefinit i juga.",
+  "help.0.body": "CouchDoom llegeix els predefinits que ja tens a DoomRunner, ZDL, Doom Launcher o RetroDECK i deixa aquestes configuracions tal com les vas crear. Només amb UZDoom, GZDoom, DSDA-Doom, Woof! o VKDoom, llista un predefinit per cada IWAD que trobi el port. Tria un predefinit i juga.",
   "help.1.title": "NO TROBES ELS TEUS PREDEFINITS?",
   "help.1.body": "CouchDoom normalment troba el teu llançador automàticament. Si en troba més d'un, tria el que vulguis. Si els predefinits encara no apareixen, obre el menú, tria «Tria el llançador» i després «Cerca manualment…» per cercar el llançador o el source port. També pots arrossegar la seva carpeta sobre la finestra de CouchDoom.",
   "help.2.title": "EXPLORA LA LLISTA",

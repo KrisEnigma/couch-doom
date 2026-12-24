@@ -184,7 +184,7 @@
   "help.made_by": "Skapad av",
   "help.update": "UPPDATERA TILL v{version}",
   "help.0.title": "BÖRJA SPELA",
-  "help.0.body": "CouchDoom läser förvalen du redan har i DoomRunner, ZDL eller Doom Launcher och lämnar dem orörda. Med enbart UZDoom, GZDoom, DSDA-Doom, Woof! eller VKDoom visas ett förval för varje IWAD porten hittar. Välj ett förval och spela.",
+  "help.0.body": "CouchDoom läser förvalen du redan har i DoomRunner, ZDL, Doom Launcher eller RetroDECK och lämnar dem orörda. Med enbart UZDoom, GZDoom, DSDA-Doom, Woof! eller VKDoom visas ett förval för varje IWAD porten hittar. Välj ett förval och spela.",
   "help.1.title": "HITTAR DU INTE DINA FÖRVAL?",
   "help.1.body": "CouchDoom hittar oftast ditt startprogram automatiskt. Om flera hittas väljer du vilket du vill använda. Annars öppnar du menyn, väljer “Välj startprogram” och sedan “Hitta själv…”. Du kan också dra dess mapp direkt till CouchDoom-fönstret.",
   "help.2.title": "BLÄDDRA I LISTAN",

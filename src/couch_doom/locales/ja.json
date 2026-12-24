@@ -184,7 +184,7 @@
   "help.made_by": "制作:",
   "help.update": "v{version} に更新",
   "help.0.title": "プレイを始める",
-  "help.0.body": "CouchDoom は DoomRunner、ZDL、または Doom Launcher にすでにあるプリセットを、作成した設定のまま読み込みます。UZDoom、GZDoom、DSDA-Doom、Woof!、または VKDoom 単体の場合は、ポートが見つけた IWAD ごとに 1 つのプリセットを表示します。プリセットを選んでプレイしましょう。",
+  "help.0.body": "CouchDoom は DoomRunner、ZDL、Doom Launcher、または RetroDECK にすでにあるプリセットを、作成した設定のまま読み込みます。UZDoom、GZDoom、DSDA-Doom、Woof!、または VKDoom 単体の場合は、ポートが見つけた IWAD ごとに 1 つのプリセットを表示します。プリセットを選んでプレイしましょう。",
   "help.1.title": "プリセットが見つからない場合",
   "help.1.body": "通常、CouchDoom はランチャーを自動で見つけます。複数見つかった場合は使いたいものを選択してください。それでもプリセットが表示されない場合は、メニューを開き「ランチャーを選択」から「自分で探す…」を選んでランチャーやソースポートを指定してください。フォルダーを CouchDoom ウィンドウにドロップすることもできます。",
   "help.2.title": "リストの操作",

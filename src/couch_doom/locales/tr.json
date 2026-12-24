@@ -184,7 +184,7 @@
   "help.made_by": "Yapımcı:",
   "help.update": "v{version} SÜRÜMÜNE GÜNCELLE",
   "help.0.title": "OYNAMAYA BAŞLA",
-  "help.0.body": "CouchDoom, DoomRunner, ZDL veya Doom Launcher içindeki mevcut önayarlarını okur ve olduğu gibi bırakır. Yalnızca UZDoom, GZDoom, DSDA-Doom, Woof! veya VKDoom ile her IWAD için bir önayar listeler.",
+  "help.0.body": "CouchDoom, DoomRunner, ZDL, Doom Launcher veya RetroDECK içindeki mevcut önayarlarını okur ve olduğu gibi bırakır. Yalnızca UZDoom, GZDoom, DSDA-Doom, Woof! veya VKDoom ile her IWAD için bir önayar listeler.",
   "help.1.title": "ÖNAYARLARIN BULUNAMADI MI?",
   "help.1.body": "CouchDoom başlatıcını genelde otomatik bulur. Birden fazla bulursa istediğini seç. Önayarların hâlâ listelenmiyorsa menüyü aç, “Başlatıcı seç” ve sonra “Kendim bulayım…” yolunu izle ya da başlatıcı veya kaynak port klasörünü CouchDoom penceresine sürükle.",
   "help.2.title": "LİSTEDE GEZİN",

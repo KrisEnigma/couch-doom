@@ -184,7 +184,7 @@
   "help.made_by": "Laget av",
   "help.update": "OPPDATER TIL v{version}",
   "help.0.title": "KOM I GANG",
-  "help.0.body": "CouchDoom leser forhåndsinnstillingene du allerede har i DoomRunner, ZDL eller Doom Launcher, og lar dem være slik du laget dem. Med bare UZDoom, GZDoom, DSDA-Doom, Woof! eller VKDoom viser den én forhåndsinnstilling for hver IWAD porten finner. Velg en forhåndsinnstilling og spill.",
+  "help.0.body": "CouchDoom leser forhåndsinnstillingene du allerede har i DoomRunner, ZDL, Doom Launcher eller RetroDECK, og lar dem være slik du laget dem. Med bare UZDoom, GZDoom, DSDA-Doom, Woof! eller VKDoom viser den én forhåndsinnstilling for hver IWAD porten finner. Velg en forhåndsinnstilling og spill.",
   "help.1.title": "FINNER DU IKKE FORHÅNDSINNSTILLINGENE?",
   "help.1.body": "CouchDoom finner vanligvis startprogrammet ditt automatisk. Hvis den finner flere, velger du det du vil bruke. Hvis forhåndsinnstillingene dine fortsatt ikke står på listen, åpne menyen, velg “Velg startprogram” og deretter “Finn det selv…” for å bla til startprogrammet eller kildeporten. Du kan også slippe mappen på CouchDoom-vinduet.",
   "help.2.title": "BLA GJENNOM LISTEN",

@@ -184,7 +184,7 @@
   "help.made_by": "Izradio",
   "help.update": "AŽURIRAJ NA v{version}",
   "help.0.title": "POČNI IGRATI",
-  "help.0.body": "CouchDoom čita profile koje već imaš u DoomRunner, ZDL ili Doom Launcher i ostavlja te postavke netaknutima. Samo uz UZDoom, GZDoom, DSDA-Doom, Woof! ili VKDoom prikazuje po jedan profil za svaki IWAD koji port pronađe. Odaberi profil i igraj.",
+  "help.0.body": "CouchDoom čita profile koje već imaš u DoomRunner, ZDL, Doom Launcher ili RetroDECK i ostavlja te postavke netaknutima. Samo uz UZDoom, GZDoom, DSDA-Doom, Woof! ili VKDoom prikazuje po jedan profil za svaki IWAD koji port pronađe. Odaberi profil i igraj.",
   "help.1.title": "NE PRONALAZIŠ SVOJE PROFILE?",
   "help.1.body": "CouchDoom obično automatski pronalazi tvoj pokretač. Ako ih pronađe više, odaberi onaj koji želiš. Ako tvoji profili i dalje nisu na popisu, otvori izbornik, odaberi „Odaberi pokretač”, pa „Pronađi ručno…” kako bi pronašao pokretač ili source port. Također možeš ispustiti njegovu mapu na prozor aplikacije CouchDoom.",
   "help.2.title": "PREGLEDAJ POPIS",

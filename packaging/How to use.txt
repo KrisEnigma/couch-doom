@@ -8,10 +8,11 @@ Made by KrisEnigma: https://github.com/KrisEnigma/CouchDoom
 GETTING STARTED
 ---------------
 
-1. Set up presets in DoomRunner, ZDL, Doom Launcher or Doom Launcher 667. You can
-   also use UZDoom, GZDoom or VKDoom by itself, or a classic source port such as
-   DSDA-Doom, Woof!, Nugget Doom, Crispy/Chocolate Doom, PrBoom+, Doom Retro or
-   Eternity Engine; CouchDoom lists one preset for each compatible IWAD it finds.
+1. Set up presets in DoomRunner, ZDL, Doom Launcher or Doom Launcher 667, or use
+   the .doom files you already have in RetroDECK. You can also use UZDoom,
+   GZDoom or VKDoom by itself, or a classic source port such as DSDA-Doom,
+   Woof!, Nugget Doom, Crispy/Chocolate Doom, PrBoom+, Doom Retro or Eternity
+   Engine; CouchDoom lists one preset for each compatible IWAD it finds.
 2. Start CouchDoom:
    Windows: Run CouchDoom.exe.
    macOS: Open the DMG, drag CouchDoom.app to Applications, then open it there.
@@ -24,7 +25,8 @@ Use the Linux x64 download. In Desktop Mode, extract it, then run
 steam-deck/add-to-steam.sh. It installs a menu entry and icon and opens Steam's
 "Add a Non-Steam Game" dialog. You can also add CouchDoom by hand with "Add a
 Non-Steam Game" and browse to it. It then starts from Game Mode like any other
-game. UZDoom, GZDoom and DoomRunner from Discover are detected automatically.
+game. UZDoom, GZDoom, DoomRunner and RetroDECK from Discover are detected
+automatically.
 
 Optional library art is included in the steam-deck folder:
   capsule.png (600x900)   wide.png (920x430)   hero.png (1920x620)

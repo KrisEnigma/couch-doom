@@ -184,7 +184,7 @@
   "help.made_by": "Készítette:",
   "help.update": "FRISSÍTÉS: v{version}",
   "help.0.title": "JÁTÉK INDÍTÁSA",
-  "help.0.body": "A CouchDoom beolvassa a meglévő DoomRunner, ZDL vagy Doom Launcher profiljaidat anélkül, hogy módosítaná őket. Önálló UZDoom, GZDoom, DSDA-Doom, Woof! vagy VKDoom esetén minden talált IWAD-hoz egy bejegyzést mutat.",
+  "help.0.body": "A CouchDoom beolvassa a meglévő DoomRunner, ZDL, Doom Launcher vagy RetroDECK profiljaidat anélkül, hogy módosítaná őket. Önálló UZDoom, GZDoom, DSDA-Doom, Woof! vagy VKDoom esetén minden talált IWAD-hoz egy bejegyzést mutat.",
   "help.1.title": "NEM TALÁLOD A PROFILOKAT?",
   "help.1.body": "A CouchDoom többnyire automatikusan megtalálja az indítót. Ha több is van, választhatsz. Egyébként nyisd meg a menüt: “Indító választása”, majd “Megkeresem magam…”, vagy húzd rá a mappát.",
   "help.2.title": "LISTA BÖNGÉSZÉSE",

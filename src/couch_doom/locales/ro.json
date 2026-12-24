@@ -184,7 +184,7 @@
   "help.made_by": "Creat de",
   "help.update": "ACTUALIZEAZĂ LA v{version}",
   "help.0.title": "ÎNCEPE SĂ JOCI",
-  "help.0.body": "CouchDoom citește preseturile pe care le ai deja în DoomRunner, ZDL sau Doom Launcher și lasă acele configurații așa cum le-ai făcut. Cu UZDoom, GZDoom, DSDA-Doom, Woof! sau VKDoom singure, listează câte un preset pentru fiecare IWAD găsit de acel port. Alege un preset și joacă.",
+  "help.0.body": "CouchDoom citește preseturile pe care le ai deja în DoomRunner, ZDL, Doom Launcher sau RetroDECK și lasă acele configurații așa cum le-ai făcut. Cu UZDoom, GZDoom, DSDA-Doom, Woof! sau VKDoom singure, listează câte un preset pentru fiecare IWAD găsit de acel port. Alege un preset și joacă.",
   "help.1.title": "NU ÎȚI GĂSEȘTI PRESETURILE?",
   "help.1.body": "De obicei CouchDoom îți găsește launcherul automat. Dacă găsește mai multe, alege-l pe cel dorit. Dacă preseturile tot nu apar, deschide meniul, alege „Alege launcherul”, apoi „Caută manual…” pentru a căuta launcherul sau source portul. Poți și să tragi folderul lui peste fereastra CouchDoom.",
   "help.2.title": "RĂSFOIEȘTE LISTA",

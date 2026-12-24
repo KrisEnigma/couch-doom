@@ -184,7 +184,7 @@
   "help.made_by": "Ustvaril",
   "help.update": "POSODOBI NA v{version}",
   "help.0.title": "ZAČNI IGRATI",
-  "help.0.body": "CouchDoom prebere prednastavitve, ki jih že imaš v DoomRunner, ZDL ali Doom Launcher, in pusti te nastavitve takšne, kot si jih ustvaril. Samo z UZDoom, GZDoom, DSDA-Doom, Woof! ali VKDoom prikaže po eno prednastavitev za vsak IWAD, ki ga port najde. Izberi prednastavitev in igraj.",
+  "help.0.body": "CouchDoom prebere prednastavitve, ki jih že imaš v DoomRunner, ZDL, Doom Launcher ali RetroDECK, in pusti te nastavitve takšne, kot si jih ustvaril. Samo z UZDoom, GZDoom, DSDA-Doom, Woof! ali VKDoom prikaže po eno prednastavitev za vsak IWAD, ki ga port najde. Izberi prednastavitev in igraj.",
   "help.1.title": "NE NAJDEŠ SVOJIH PREDNASTAVITEV?",
   "help.1.body": "CouchDoom običajno samodejno najde tvoj zaganjalnik. Če najde več kot enega, izberi želenega. Če tvojih prednastavitev še vedno ni na seznamu, odpri meni, izberi »Izberi zaganjalnik« in nato »Poišči ročno…«, da poiščeš zaganjalnik ali source port. Njegovo mapo lahko tudi spustiš na okno aplikacije CouchDoom.",
   "help.2.title": "BRSKAJ PO SEZNAMU",

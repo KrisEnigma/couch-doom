@@ -184,7 +184,7 @@
   "help.made_by": "Lavet af",
   "help.update": "OPDATER TIL v{version}",
   "help.0.title": "KOM I GANG",
-  "help.0.body": "CouchDoom læser de presets, du allerede har i DoomRunner, ZDL eller Doom Launcher, og lader dem være, som du lavede dem. Med UZDoom, GZDoom, DSDA-Doom, Woof! eller VKDoom alene viser den ét preset for hver IWAD, porten kan finde. Vælg et preset og spil.",
+  "help.0.body": "CouchDoom læser de presets, du allerede har i DoomRunner, ZDL, Doom Launcher eller RetroDECK, og lader dem være, som du lavede dem. Med UZDoom, GZDoom, DSDA-Doom, Woof! eller VKDoom alene viser den ét preset for hver IWAD, porten kan finde. Vælg et preset og spil.",
   "help.1.title": "KAN DU IKKE FINDE DINE PRESETS?",
   "help.1.body": "CouchDoom finder normalt dit startprogram automatisk. Finder den flere, vælger du det ønskede. Vises dine presets stadig ikke, så åbn menuen, vælg “Vælg startprogram” og derefter “Find det selv…” for at finde dit startprogram eller din source port. Du kan også trække dens mappe ind på CouchDoom-vinduet.",
   "help.2.title": "BLADR I LISTEN",

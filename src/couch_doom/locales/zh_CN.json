@@ -184,7 +184,7 @@
   "help.made_by": "制作：",
   "help.update": "更新至 v{version}",
   "help.0.title": "开始游玩",
-  "help.0.body": "CouchDoom 会读取你在 DoomRunner、ZDL 或 Doom Launcher 中已有的预设，并保持这些设置原样不变。若只使用 UZDoom、GZDoom、DSDA-Doom、Woof! 或 VKDoom，它会为移植版找到的每个 IWAD 列出一个预设。选择预设即可游玩。",
+  "help.0.body": "CouchDoom 会读取你在 DoomRunner、ZDL、Doom Launcher 或 RetroDECK 中已有的预设，并保持这些设置原样不变。若只使用 UZDoom、GZDoom、DSDA-Doom、Woof! 或 VKDoom，它会为移植版找到的每个 IWAD 列出一个预设。选择预设即可游玩。",
   "help.1.title": "找不到你的预设？",
   "help.1.body": "CouchDoom 通常会自行找到你的启动器。如果找到多个，请选择你要的那个。如果预设仍未列出，请打开菜单，选择“选择启动器”，再选“我自己找…”来浏览你的启动器或源移植版。你也可以把它的文件夹拖到 CouchDoom 窗口上。",
   "help.2.title": "浏览列表",

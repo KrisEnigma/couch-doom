@@ -184,7 +184,7 @@
   "help.made_by": "Tekijä:",
   "help.update": "PÄIVITÄ VERSIOON v{version}",
   "help.0.title": "ALOITA PELAAMINEN",
-  "help.0.body": "CouchDoom lukee esiasetukset, jotka sinulla on jo DoomRunnerissa, ZDL:ssä tai Doom Launcherissa, eikä muuta niitä. Jos käytössä on vain UZDoom, GZDoom, DSDA-Doom, Woof! tai VKDoom, se listaa yhden esiasetuksen jokaiselle IWAD:lle, jonka portti löytää. Valitse esiasetus ja pelaa.",
+  "help.0.body": "CouchDoom lukee esiasetukset, jotka sinulla on jo DoomRunnerissa, ZDL:ssä, Doom Launcherissa tai RetroDECKissä, eikä muuta niitä. Jos käytössä on vain UZDoom, GZDoom, DSDA-Doom, Woof! tai VKDoom, se listaa yhden esiasetuksen jokaiselle IWAD:lle, jonka portti löytää. Valitse esiasetus ja pelaa.",
   "help.1.title": "ETKÖ LÖYDÄ ESIASETUKSIA?",
   "help.1.body": "CouchDoom löytää käynnistimesi yleensä automaattisesti. Jos se löytää useamman, valitse haluamasi. Jos esiasetuksesi eivät vieläkään näy, avaa valikko, valitse “Valitse käynnistin” ja sitten “Etsi itse…” selataksesi käynnistintäsi tai lähdeporttia. Voit myös pudottaa sen kansion CouchDoom-ikkunaan.",
   "help.2.title": "SELAA LISTAA",

@@ -184,7 +184,7 @@
   "help.made_by": "Autor:",
   "help.update": "AKTUALIZUJ DO v{version}",
   "help.0.title": "ZACZNIJ GRAĆ",
-  "help.0.body": "CouchDoom odczytuje presety, które już masz w DoomRunner, ZDL lub Doom Launcher, i pozostawia te konfiguracje tak, jak je utworzyłeś. Przy samym UZDoom, GZDoom, DSDA-Doom, Woof! lub VKDoom wyświetla po jednym presecie dla każdego IWAD, jaki ten port znajdzie. Wybierz preset i graj.",
+  "help.0.body": "CouchDoom odczytuje presety, które już masz w DoomRunner, ZDL, Doom Launcher lub RetroDECK, i pozostawia te konfiguracje tak, jak je utworzyłeś. Przy samym UZDoom, GZDoom, DSDA-Doom, Woof! lub VKDoom wyświetla po jednym presecie dla każdego IWAD, jaki ten port znajdzie. Wybierz preset i graj.",
   "help.1.title": "NIE MOŻESZ ZNALEŹĆ SWOICH PRESETÓW?",
   "help.1.body": "CouchDoom zazwyczaj automatycznie znajduje Twój launcher. Jeśli znajdzie więcej niż jeden, wybierz ten, którego chcesz używać. Jeśli Twoje presety nadal nie są widoczne, otwórz menu, wybierz „Wybierz launcher”, a następnie „Znajdź samodzielnie…”, aby wskazać launcher lub source port. Możesz też upuścić jego folder na okno CouchDoom.",
   "help.2.title": "PRZEGLĄDAJ LISTĘ",

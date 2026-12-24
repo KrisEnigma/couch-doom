@@ -184,7 +184,7 @@
   "help.made_by": "Tạo bởi",
   "help.update": "CẬP NHẬT LÊN v{version}",
   "help.0.title": "BẮT ĐẦU CHƠI",
-  "help.0.body": "CouchDoom đọc các preset bạn đã có trong DoomRunner, ZDL hoặc Doom Launcher và giữ nguyên các thiết lập đó. Khi chỉ dùng UZDoom, GZDoom, DSDA-Doom, Woof! hoặc VKDoom, nó liệt kê một preset cho mỗi IWAD mà port đó tìm thấy. Chọn một preset và chơi.",
+  "help.0.body": "CouchDoom đọc các preset bạn đã có trong DoomRunner, ZDL, Doom Launcher hoặc RetroDECK và giữ nguyên các thiết lập đó. Khi chỉ dùng UZDoom, GZDoom, DSDA-Doom, Woof! hoặc VKDoom, nó liệt kê một preset cho mỗi IWAD mà port đó tìm thấy. Chọn một preset và chơi.",
   "help.1.title": "KHÔNG TÌM THẤY PRESET?",
   "help.1.body": "CouchDoom thường tự tìm trình khởi chạy của bạn. Nếu tìm thấy nhiều hơn một, hãy chọn trình bạn muốn. Nếu preset vẫn chưa hiện ra, hãy mở menu, chọn “Chọn trình khởi chạy”, rồi chọn “Tự tìm…” để duyệt tìm trình khởi chạy hoặc source port. Bạn cũng có thể thả thư mục của nó vào cửa sổ CouchDoom.",
   "help.2.title": "DUYỆT DANH SÁCH",

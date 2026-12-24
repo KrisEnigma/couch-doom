@@ -184,7 +184,7 @@
   "help.made_by": "Vytvoril",
   "help.update": "AKTUALIZOVAŤ NA v{version}",
   "help.0.title": "ZAČNITE HRAŤ",
-  "help.0.body": "CouchDoom číta predvoľby, ktoré už máte v DoomRunner, ZDL alebo Doom Launcher, a tieto nastavenia necháva tak, ako ste ich vytvorili. Pri samotnom UZDoom, GZDoom, DSDA-Doom, Woof! alebo VKDoom zobrazí jednu predvoľbu pre každý IWAD, ktorý port nájde. Vyberte predvoľbu a hrajte.",
+  "help.0.body": "CouchDoom číta predvoľby, ktoré už máte v DoomRunner, ZDL, Doom Launcher alebo RetroDECK, a tieto nastavenia necháva tak, ako ste ich vytvorili. Pri samotnom UZDoom, GZDoom, DSDA-Doom, Woof! alebo VKDoom zobrazí jednu predvoľbu pre každý IWAD, ktorý port nájde. Vyberte predvoľbu a hrajte.",
   "help.1.title": "NEVIETE NÁJSŤ PREDVOĽBY?",
   "help.1.body": "CouchDoom zvyčajne nájde váš spúšťač automaticky. Ak ich nájde viac, vyberte si ten, ktorý chcete. Ak sa vaše predvoľby stále nezobrazujú, otvorte menu, zvoľte „Vybrať spúšťač“ a potom „Nájsť ručne…“, aby ste našli spúšťač alebo source port. Môžete tiež pretiahnuť jeho priečinok na okno CouchDoom.",
   "help.2.title": "PRECHÁDZANIE ZOZNAMU",

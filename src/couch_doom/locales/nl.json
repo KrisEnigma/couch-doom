@@ -184,7 +184,7 @@
   "help.made_by": "Gemaakt door",
   "help.update": "BIJWERKEN NAAR v{version}",
   "help.0.title": "BEGINNEN MET SPELEN",
-  "help.0.body": "CouchDoom leest de presets die je al hebt in DoomRunner, ZDL of Doom Launcher en laat die instellingen ongemoeid. Met alleen UZDoom, GZDoom, DSDA-Doom, Woof! of VKDoom toont het één preset voor elke IWAD die die port kan vinden. Kies een preset en speel.",
+  "help.0.body": "CouchDoom leest de presets die je al hebt in DoomRunner, ZDL, Doom Launcher of RetroDECK en laat die instellingen ongemoeid. Met alleen UZDoom, GZDoom, DSDA-Doom, Woof! of VKDoom toont het één preset voor elke IWAD die die port kan vinden. Kies een preset en speel.",
   "help.1.title": "VIND JE JE PRESETS NIET?",
   "help.1.body": "CouchDoom vindt je launcher meestal automatisch. Als het er meerdere vindt, kies je degene die je wilt. Staan je presets er nog steeds niet tussen? Open dan het menu, kies ‘Launcher kiezen’ en daarna ‘Zelf zoeken…’ om naar je launcher of source port te bladeren. Je kunt ook de map ervan op het CouchDoom-venster slepen.",
   "help.2.title": "DOOR DE LIJST BLADEREN",

@@ -184,7 +184,7 @@
   "help.made_by": "제작:",
   "help.update": "v{version}(으)로 업데이트",
   "help.0.title": "플레이 시작",
-  "help.0.body": "CouchDoom은 DoomRunner, ZDL 또는 Doom Launcher에 이미 있는 프리셋을 기존 설정 그대로 불러옵니다. UZDoom, GZDoom, DSDA-Doom, Woof! 또는 VKDoom만 단독으로 사용할 경우 해당 포트가 찾은 IWAD마다 프리셋 하나씩을 표시합니다. 프리셋을 골라 플레이하세요.",
+  "help.0.body": "CouchDoom은 DoomRunner, ZDL, Doom Launcher 또는 RetroDECK에 이미 있는 프리셋을 기존 설정 그대로 불러옵니다. UZDoom, GZDoom, DSDA-Doom, Woof! 또는 VKDoom만 단독으로 사용할 경우 해당 포트가 찾은 IWAD마다 프리셋 하나씩을 표시합니다. 프리셋을 골라 플레이하세요.",
   "help.1.title": "프리셋이 보이지 않나요?",
   "help.1.body": "보통 CouchDoom이 런처를 자동으로 찾습니다. 여러 개가 발견되면 원하는 런처를 선택하세요. 그래도 프리셋이 나타나지 않으면 메뉴를 열고 “런처 선택” 다음 “직접 찾기…”를 눌러 런처나 소스 포트를 찾아 지정하세요. 폴더를 CouchDoom 창에 끌어다 놓을 수도 있습니다.",
   "help.2.title": "목록 탐색",
