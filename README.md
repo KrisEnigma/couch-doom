@@ -110,6 +110,7 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 | — | Alt+Enter | Switch between the full screen and a window |
 | Back / View | F1 | Quick help |
 | Start | Esc | Open the menu |
+| LB / RB (in Help) | Left / Right (in Help) | Switch between Help and What's new |
 | Y (in Help) | F5 (in Help) | Open CouchDoom's GitHub page |
 | X | Tab | Readme and ENDOOM info; on a group heading, expand or collapse every group |
 | Y | / or type | Search |
@@ -178,7 +179,7 @@ A source checkout uses `state/descriptions.json` in the project folder.
 
 ## A few extras
 
-- CouchDoom checks GitHub once after startup for updates. Packaged builds can install an update; source builds use the release page. "Don't remind me again" hides that release from the startup notice; Help has an Update button next to GITHUB that brings the window back. Turn the check off with `update_check` in `state/settings.ini`. Leftover folders from an interrupted update are cleaned up on the next launch.
+- CouchDoom checks GitHub once after startup for updates. Packaged builds can install an update; source builds use the release page. "Don't remind me again" hides that release from the startup notice; Help's What's new tab keeps the notes of past releases, and Help has an Update button next to GITHUB that brings the window back. If an update can't be installed, the version you have reopens and tells you. Turn the check off with `update_check` in `state/settings.ini`. Leftover folders from an interrupted update are cleaned up on the next launch.
 - Art and music cache normally live in your user folder. Set `cache_dir` in `state/settings.ini` if you want them somewhere else, such as next to CouchDoom. The file has a short comment on each option, and new options are filled in automatically. If you still have `last_played.json`, CouchDoom converts it on first launch.
 - Each game you've launched from CouchDoom shows how long you've played it and when you last did, kept in `state/playtime.json`. A game that fails to start doesn't count.
 - When nothing on screen moves for a moment, CouchDoom draws 30 frames a second instead of one per display refresh, which saves power on laptops and the Steam Deck; any input brings full speed back at once. Set `idle_fps` in `state/settings.ini` (or `COUCHDOOM_IDLE_FPS`) to change that rate, or to 0 to turn it off. The same file holds `renderer` (`auto`, `gpu` or `software`), `show_fps`, and the attract mode options.
