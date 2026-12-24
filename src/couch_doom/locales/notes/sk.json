@@ -1,8 +1,8 @@
 {
   "1.4.4": [
     "Režim ukážky: stena obalov sa teraz zobrazí aj pri malých knižniciach, od šiestich hier s rôznymi titulnými obrázkami.",
-    "Opravené: karta titulnej hudby niekedy uvádzala nesprávnu hru, napríklad Plutonia pri hudbe z DOOM II, alebo názov vášho presetu.",
-    "Opravené: keď DoomRunner ukladá pozície, nastavenia a snímky každej predvoľby do vlastného priečinka, CouchDoom teraz používa ten istý priečinok.",
+    "Opravené: karta titulnej hudby niekedy uvádzala nesprávnu hru, napríklad Plutonia pri hudbe z DOOM II, alebo názov vašej predvoľby.",
+    "Opravené: keď DoomRunner ukladá pozície, nastavenia a snímky obrazovky každej predvoľby do samostatného priečinka, CouchDoom teraz používa ten istý priečinok.",
     "Opravené: predvoľby z DoomRunnera 1.9.1 a staršieho sa nespúšťali.",
     "Opravené: niektoré predvoľby zo ZDL a Doom Launchera vynechávali mody alebo načítavali vypnuté."
   ],

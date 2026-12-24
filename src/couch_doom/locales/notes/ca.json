@@ -1,7 +1,7 @@
 {
   "1.4.4": [
     "Mode presentació: el mur de portades ara també surt amb biblioteques petites, a partir de sis jocs amb portades diferents.",
-    "Corregit: la targeta de la música del títol de vegades deia un altre joc, com Plutonia amb la música de DOOM II, o el nom del teu preset.",
+    "Corregit: la targeta de la música de títol de vegades indicava un altre joc, com Plutonia amb la música de DOOM II, o el nom del teu predefinit.",
     "Corregit: quan DoomRunner desa les partides, la configuració i les captures de cada predefinit en una carpeta pròpia, CouchDoom ara també fa servir aquesta carpeta.",
     "Corregit: els predefinits de DoomRunner 1.9.1 o anterior no s'iniciaven.",
     "Corregit: alguns predefinits de ZDL i Doom Launcher ometien mods o en carregaven que havies desactivat."

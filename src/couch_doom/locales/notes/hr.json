@@ -1,8 +1,8 @@
 {
   "1.4.4": [
     "Demo način: zid omota sada se pojavljuje i u malim bibliotekama, od šest igara s različitim naslovnim slikama.",
-    "Ispravljeno: kartica naslovne glazbe ponekad je navodila krivu igru, npr. Plutonia uz glazbu iz DOOM II, ili ime tvojeg preseta.",
-    "Ispravljeno: kad DoomRunner sprema spremljene igre, postavke i snimke zaslona svakog profila u zasebnu mapu, CouchDoom sada koristi istu mapu.",
+    "Ispravljeno: kartica glazbe naslova ponekad je navodila krivu igru, npr. Plutonia uz glazbu iz DOOM II, ili ime tvojeg profila.",
+    "Ispravljeno: kad DoomRunner drži spremljene igre, postavke i snimke zaslona svakog profila u zasebnoj mapi, CouchDoom sada koristi istu mapu.",
     "Ispravljeno: profili iz DoomRunnera 1.9.1 ili starijeg nisu se pokretali.",
     "Ispravljeno: neki profili iz ZDL-a i Doom Launchera izostavljali su modove ili učitavali one koje si isključio."
   ],

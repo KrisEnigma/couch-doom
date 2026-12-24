@@ -2,7 +2,7 @@
   "1.4.4": [
     "Predstavitveni način: stena naslovnic se zdaj pokaže tudi pri majhnih knjižnicah, od šestih iger z različnimi naslovnimi slikami.",
     "Popravljeno: kartica naslovne glasbe je včasih navedla napačno igro, na primer Plutonia pri glasbi iz DOOM II, ali ime tvoje prednastavitve.",
-    "Popravljeno: ko DoomRunner hrani shranjene igre, nastavitve in posnetke zaslona vsake prednastavitve v svoji mapi, CouchDoom zdaj uporablja isto mapo.",
+    "Popravljeno: ko DoomRunner hrani shranjene igre, nastavitve in posnetke zaslona vsake prednastavitve v ločeni mapi, CouchDoom zdaj uporablja isto mapo.",
     "Popravljeno: prednastavitve iz DoomRunnerja 1.9.1 ali starejšega se niso zagnale.",
     "Popravljeno: nekatere prednastavitve iz ZDL in Doom Launcherja so izpustile mode ali naložile izklopljene."
   ],
