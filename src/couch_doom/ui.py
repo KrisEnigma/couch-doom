@@ -1098,6 +1098,7 @@ _OPAQUE = pygame.Surface((1, 1), 0, 32, (0xFF0000, 0xFF00, 0xFF, 0))
 
 
 class App:
+    update_failed = False  # the last update didn't install, and this start says so
     screen = None  # set per window; the defaults let window code run before (or without) one
     refresh_hz = FALLBACK_FPS
 
@@ -1593,7 +1594,8 @@ class App:
                 info = None
             if info:
                 self.update_offer = info
-                if info.get("remind", True) or self.force_update:
+                # Offering the same update right after saying it failed reads as a contradiction. Help still has it.
+                if (info.get("remind", True) or self.force_update) and not self.update_failed:
                     self._update_pending_prompt = info
         pending = getattr(self, "_update_pending_prompt", None)
         if pending is not None and now - self.update_started >= UPDATE_DELAY_SECONDS:
@@ -1617,6 +1619,7 @@ class App:
                 return  # the What's new screen already says which version this is
             self.toast = Toast(tr("toast.updated", version=__version__), self.theme.label, time.monotonic(), ttl=6.0)
         else:
+            self.update_failed = True
             log.write("update failed", str(result.get("error", "")))
             self.toast = Toast(tr("toast.update_failed"), ERROR, time.monotonic(), ttl=8.0)
 

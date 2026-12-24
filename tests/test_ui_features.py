@@ -408,6 +408,31 @@ def test_help_keeps_update_button_after_later_and_while_help_is_open():
     assert app.update_offer is info
 
 
+def test_a_failed_update_is_reported_without_offering_it_again():
+    from couch_doom import self_update
+    from couch_doom.i18n import t as tr
+
+    app = make_app()
+    app.mode, app.force_update, app.ignore_until, app.update_started = "list", False, 0.0, 0.0
+    app.update_install_job = app._update_pending_prompt = None
+    info = {"version": "1.4.1", "remind": True, "url": "https://github.com/KrisEnigma/couch-doom/releases/tag/v1.4.1"}
+    opened = []
+    app._open_update = opened.append
+    with patch.object(self_update, "take_result", return_value={"ok": False, "error": "locked"}), patch.object(ui.log, "write"):
+        app._report_update_result()
+    assert app.toast.text == tr("toast.update_failed")
+
+    class DoneJob:
+        def done(self): return True
+        def result(self): return info
+
+    app.update_job = DoneJob()
+    app._poll_update(5.0)
+    assert opened == [] and app.update_offer is info
+    app.mode = "help"
+    assert any(label == tr("help.update", version="1.4.1") for _, label, _ in app._help_buttons())
+
+
 def test_f1_opens_separate_help_and_info_button_keeps_readme_default():
     app = make_app()
     help_action = gamepad.Input.__new__(gamepad.Input)
