@@ -12,7 +12,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type == 'branch' }}  # only the newest commit of main can be released next
 
 jobs:
