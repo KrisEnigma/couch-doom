@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Chế độ trình diễn: bức tường ảnh bìa giờ cũng xuất hiện với thư viện nhỏ, từ sáu trò chơi có ảnh tiêu đề khác nhau.",
+    "Đã sửa: thẻ nhạc tiêu đề đôi khi ghi sai trò chơi, như Plutonia cho nhạc của DOOM II, hoặc hiện tên preset của bạn."
+  ],
   "1.4.3": [
     "Sắp có trong 2.0: CouchDoom sẽ là trình khởi chạy riêng. Tạo preset, chọn mod và sắp xếp thứ tự, tất cả bằng tay cầm, hoặc nhập những preset bạn đã có.",
     "Đã sửa trên Linux và Steam Deck: UZDoom và GZDoom cài từ Discover hoặc Flathub không mở được WAD và mod trong thư mục của bạn hoặc trên thẻ SD.",

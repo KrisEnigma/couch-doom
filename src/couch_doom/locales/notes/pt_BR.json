@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Modo demo: o mural de capas agora também aparece em bibliotecas pequenas, a partir de seis jogos com capas diferentes.",
+    "Corrigido: o cartão da música de título às vezes citava o jogo errado, como Plutonia na música de DOOM II, ou o nome do seu preset."
+  ],
   "1.4.3": [
     "Vem aí na 2.0: o CouchDoom será seu próprio launcher. Crie presets, escolha mods e defina a ordem, tudo com o controle, ou importe os que você já tem.",
     "Corrigido no Linux e no Steam Deck: o UZDoom e o GZDoom do Discover ou Flathub não conseguiam abrir WADs e mods das suas pastas ou do cartão SD.",

@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Demotilstand: væggen af covers vises nu også i små biblioteker, fra seks spil med forskellige titelbilleder.",
+    "Rettet: kortet for titelmusikken nævnte nogle gange det forkerte spil, f.eks. Plutonia ved musikken fra DOOM II, eller navnet på dit preset."
+  ],
   "1.4.3": [
     "På vej i 2.0: CouchDoom bliver sit eget startprogram. Lav presets, vælg mods og bestem rækkefølgen, alt sammen med controlleren, eller importér dem, du allerede har.",
     "Rettet på Linux og Steam Deck: UZDoom og GZDoom fra Discover eller Flathub kunne ikke åbne WAD-filer og mods i dine egne mapper eller på SD-kortet.",

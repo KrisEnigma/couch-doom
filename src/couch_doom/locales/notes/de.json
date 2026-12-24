@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Attract-Modus: Die Wand aus Covern erscheint jetzt auch bei kleinen Bibliotheken, ab sechs Spielen mit verschiedenen Titelbildern.",
+    "Behoben: Die Karte zur Titelmusik nannte manchmal das falsche Spiel, etwa Plutonia bei der Musik von DOOM II, oder den Namen deines Presets."
+  ],
   "1.4.3": [
     "Demnächst in 2.0: CouchDoom wird ein eigener Launcher. Erstelle Presets, wähle Mods und lege ihre Reihenfolge fest, alles mit dem Controller, oder importiere deine vorhandenen.",
     "Behoben unter Linux und auf dem Steam Deck: UZDoom und GZDoom aus Discover oder Flathub konnten WADs und Mods in deinen eigenen Ordnern oder auf der SD-Karte nicht öffnen.",

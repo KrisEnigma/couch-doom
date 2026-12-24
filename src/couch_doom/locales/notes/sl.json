@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Predstavitveni način: stena naslovnic se zdaj pokaže tudi pri majhnih knjižnicah, od šestih iger z različnimi naslovnimi slikami.",
+    "Popravljeno: kartica naslovne glasbe je včasih navedla napačno igro, na primer Plutonia pri glasbi iz DOOM II, ali ime tvoje prednastavitve."
+  ],
   "1.4.3": [
     "Prihaja v 2.0: CouchDoom postane samostojen zaganjalnik. Ustvarite prednastavitve, izberite mode in določite vrstni red, vse s kontrolerjem, ali uvozite tiste, ki jih že imate.",
     "Popravljeno v Linuxu in na Steam Decku: UZDoom in GZDoom iz Discoverja ali Flathuba nista mogla odpreti WAD-ov in modov iz vaših map ali s kartice SD.",

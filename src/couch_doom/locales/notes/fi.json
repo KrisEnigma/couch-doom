@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Esittelytila: kansikuvien seinä näkyy nyt myös pienissä kirjastoissa, kun peleissä on vähintään kuusi eri kansikuvaa.",
+    "Korjattu: alkumusiikin kortti nimesi joskus väärän pelin, kuten Plutonian DOOM II:n musiikin kohdalla, tai näytti esiasetuksesi nimen."
+  ],
   "1.4.3": [
     "Tulossa versiossa 2.0: CouchDoomista tulee oma käynnistimensä. Luo esiasetuksia, valitse modit ja niiden järjestys, kaikki ohjaimella, tai tuo ne, jotka sinulla jo on.",
     "Korjattu Linuxissa ja Steam Deckissä: Discoverista tai Flathubista asennetut UZDoom ja GZDoom eivät voineet avata WAD-tiedostoja ja modeja omista kansioistasi tai SD-kortilta.",

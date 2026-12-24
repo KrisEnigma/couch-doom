@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Mode démo : le mur de jaquettes apparaît maintenant aussi avec une petite bibliothèque, à partir de six jeux aux images différentes.",
+    "Corrigé : la carte de la musique de titre nommait parfois le mauvais jeu, comme Plutonia pour la musique de DOOM II, ou affichait le nom de votre preset."
+  ],
   "1.4.3": [
     "Bientôt dans la 2.0 : CouchDoom devient son propre lanceur. Créez des presets, choisissez les mods et leur ordre, le tout à la manette, ou importez ceux que vous avez déjà.",
     "Corrigé sous Linux et Steam Deck : UZDoom et GZDoom installés depuis Discover ou Flathub ne pouvaient pas ouvrir les WAD et mods de vos dossiers ou de la carte SD.",

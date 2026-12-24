@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Režim ukážky: stena obalov sa teraz zobrazí aj pri malých knižniciach, od šiestich hier s rôznymi titulnými obrázkami.",
+    "Opravené: karta titulnej hudby niekedy uvádzala nesprávnu hru, napríklad Plutonia pri hudbe z DOOM II, alebo názov vášho presetu."
+  ],
   "1.4.3": [
     "Pripravujeme vo verzii 2.0: CouchDoom bude samostatný spúšťač. Vytvárajte predvoľby, vyberajte mody a usporiadajte ich, všetko ovládačom, alebo importujte tie, ktoré už máte.",
     "Opravené v Linuxe a na Steam Decku: UZDoom a GZDoom z Discoveru alebo Flathubu nevedeli otvoriť WADy a mody z vašich priečinkov ani z SD karty.",

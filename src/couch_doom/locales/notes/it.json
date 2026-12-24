@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Modalità demo: il muro di copertine ora appare anche con librerie piccole, a partire da sei giochi con copertine diverse.",
+    "Corretto: la scheda della musica del titolo a volte indicava il gioco sbagliato, come Plutonia per la musica di DOOM II, o il nome del tuo preset."
+  ],
   "1.4.3": [
     "In arrivo nella 2.0: CouchDoom diventa un launcher a sé. Crea preset, scegli le mod e il loro ordine, tutto con il controller, oppure importa quelli che hai già.",
     "Corretto su Linux e Steam Deck: UZDoom e GZDoom installati da Discover o Flathub non potevano aprire WAD e mod nelle tue cartelle o sulla scheda SD.",

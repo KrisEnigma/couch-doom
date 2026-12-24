@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Mod prezentare: peretele de coperte apare acum și la bibliotecile mici, de la șase jocuri cu imagini de titlu diferite.",
+    "Remediat: cardul muzicii de titlu numea uneori jocul greșit, de exemplu Plutonia la muzica din DOOM II, sau numele presetului tău."
+  ],
   "1.4.3": [
     "În curând în 2.0: CouchDoom devine propriul launcher. Creează preseturi, alege moduri și stabilește-le ordinea, totul cu controlerul, sau importă-le pe cele pe care le ai deja.",
     "Remediat pe Linux și Steam Deck: UZDoom și GZDoom din Discover sau Flathub nu puteau deschide WAD-uri și moduri din dosarele tale sau de pe cardul SD.",

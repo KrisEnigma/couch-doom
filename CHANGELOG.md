@@ -2,6 +2,11 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it.
 
+**New in 1.4.4**
+
+- Attract mode: the wall of covers now shows up in small libraries too, from six games with different title art.
+- Fixed: the title music card sometimes named the wrong game, like Plutonia for DOOM II's track, or showed your preset's name.
+
 **New in 1.4.3**
 
 - Coming in 2.0: CouchDoom becomes its own launcher. Build presets, pick mods and set their order, all with your controller, or import the ones you already have.

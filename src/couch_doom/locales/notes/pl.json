@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Tryb pokazu: ściana okładek pojawia się teraz także w małych bibliotekach, od sześciu gier z różnymi grafikami tytułowymi.",
+    "Naprawiono: karta muzyki tytułowej czasem podawała złą grę, np. Plutonia przy muzyce z DOOM II, albo nazwę Twojego presetu."
+  ],
   "1.4.3": [
     "Już w 2.0: CouchDoom stanie się samodzielnym launcherem. Twórz presety, wybieraj mody i ustalaj ich kolejność, wszystko kontrolerem, albo zaimportuj te, które już masz.",
     "Naprawiono w systemie Linux i na Steam Decku: UZDoom i GZDoom z Discover lub Flathub nie mogły otwierać WAD-ów i modów z twoich folderów ani z karty SD.",

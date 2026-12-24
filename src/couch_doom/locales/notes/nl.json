@@ -1,4 +1,8 @@
 {
+  "1.4.4": [
+    "Presentatiemodus: de muur van covers verschijnt nu ook bij kleine bibliotheken, vanaf zes spellen met verschillende titelbeelden.",
+    "Opgelost: de kaart van de titelmuziek noemde soms het verkeerde spel, zoals Plutonia bij de muziek van DOOM II, of de naam van je preset."
+  ],
   "1.4.3": [
     "Binnenkort in 2.0: CouchDoom wordt een eigen launcher. Maak presets, kies mods en bepaal hun volgorde, allemaal met de controller, of importeer wat je al hebt.",
     "Opgelost op Linux en Steam Deck: UZDoom en GZDoom uit Discover of Flathub konden geen WAD's en mods openen uit je eigen mappen of van de SD-kaart.",
