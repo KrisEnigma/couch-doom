@@ -2,7 +2,8 @@
   "1.4.4": [
     "Attract-Modus: Die Wand aus Covern erscheint jetzt auch bei kleinen Bibliotheken, ab sechs Spielen mit verschiedenen Titelbildern.",
     "Behoben: Die Karte zur Titelmusik nannte manchmal das falsche Spiel, etwa Plutonia bei der Musik von DOOM II, oder den Namen deines Presets.",
-    "Behoben: Wenn DoomRunner Spielstände, Einstellungen und Screenshots jedes Presets in einem eigenen Ordner ablegt, nutzt CouchDoom jetzt denselben Ordner."
+    "Behoben: Wenn DoomRunner Spielstände, Einstellungen und Screenshots jedes Presets in einem eigenen Ordner ablegt, nutzt CouchDoom jetzt denselben Ordner.",
+    "Behoben: Presets aus DoomRunner 1.9.1 oder älter starteten nicht."
   ],
   "1.4.3": [
     "Demnächst in 2.0: CouchDoom wird ein eigener Launcher. Erstelle Presets, wähle Mods und lege ihre Reihenfolge fest, alles mit dem Controller, oder importiere deine vorhandenen.",

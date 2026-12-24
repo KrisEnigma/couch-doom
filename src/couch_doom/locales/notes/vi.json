@@ -2,7 +2,8 @@
   "1.4.4": [
     "Chế độ trình diễn: bức tường ảnh bìa giờ cũng xuất hiện với thư viện nhỏ, từ sáu trò chơi có ảnh tiêu đề khác nhau.",
     "Đã sửa: thẻ nhạc tiêu đề đôi khi ghi sai trò chơi, như Plutonia cho nhạc của DOOM II, hoặc hiện tên preset của bạn.",
-    "Đã sửa: khi DoomRunner giữ tệp lưu, cài đặt và ảnh chụp màn hình của mỗi preset trong thư mục riêng, CouchDoom giờ cũng dùng thư mục đó."
+    "Đã sửa: khi DoomRunner giữ tệp lưu, cài đặt và ảnh chụp màn hình của mỗi preset trong thư mục riêng, CouchDoom giờ cũng dùng thư mục đó.",
+    "Đã sửa: preset từ DoomRunner 1.9.1 trở về trước không khởi động được."
   ],
   "1.4.3": [
     "Sắp có trong 2.0: CouchDoom sẽ là trình khởi chạy riêng. Tạo preset, chọn mod và sắp xếp thứ tự, tất cả bằng tay cầm, hoặc nhập những preset bạn đã có.",

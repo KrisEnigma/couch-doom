@@ -2,7 +2,8 @@
   "1.4.4": [
     "Demo modu: kapak duvarı artık küçük kitaplıklarda da görünüyor; farklı kapak görseli olan altı oyun yeterli.",
     "Düzeltildi: başlık müziği kartı bazen yanlış oyunu gösteriyordu (DOOM II müziğinde Plutonia gibi) ya da önayarınızın adını yazıyordu.",
-    "Düzeltildi: DoomRunner her önayarın kayıtlarını, ayarlarını ve ekran görüntülerini kendi klasöründe tutuyorsa CouchDoom artık aynı klasörü kullanıyor."
+    "Düzeltildi: DoomRunner her önayarın kayıtlarını, ayarlarını ve ekran görüntülerini kendi klasöründe tutuyorsa CouchDoom artık aynı klasörü kullanıyor.",
+    "Düzeltildi: DoomRunner 1.9.1 veya daha eski sürümlerin önayarları başlamıyordu."
   ],
   "1.4.3": [
     "2.0 ile geliyor: CouchDoom kendi başına bir başlatıcı oluyor. Önayar oluşturun, modları seçin ve sıralayın, hepsi oyun kumandasıyla; ya da mevcut önayarlarınızı içe aktarın.",
