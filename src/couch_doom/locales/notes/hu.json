@@ -1,10 +1,10 @@
 {
   "1.4.4": [
     "Bemutató mód: a borítók fala mostantól kis könyvtárnál is megjelenik, hat különböző címképű játéktól.",
-    "Javítva: a címzene kártyája néha rossz játékot nevezett meg, például a Plutoniát a DOOM II zenéjénél, vagy a beállításod nevét mutatta.",
-    "Javítva: ha a DoomRunner minden beállítás mentéseit, konfigurációját és képernyőképeit külön mappában tartja, a CouchDoom már ugyanazt a mappát használja.",
-    "Javítva: a DoomRunner 1.9.1-es vagy régebbi verziójának beállításai nem indultak el.",
-    "Javítva: a ZDL és a Doom Launcher néhány beállítása modokat hagyott ki, vagy kikapcsoltakat is betöltött."
+    "Javítva: a címzene kártyája néha rossz játékot nevezett meg, például a Plutoniát a DOOM II zenéjénél, vagy a profilod nevét mutatta.",
+    "Javítva: ha a DoomRunner minden profil mentéseit, beállításait és képernyőképeit külön mappában tartja, a CouchDoom már ugyanazt a mappát használja.",
+    "Javítva: a DoomRunner 1.9.1-es vagy régebbi verziójának profiljai nem indultak el.",
+    "Javítva: a ZDL és a Doom Launcher néhány profilja modokat hagyott ki, vagy kikapcsoltakat is betöltött."
   ],
   "1.4.3": [
     "Hamarosan a 2.0-ban: a CouchDoom önálló indító lesz. Hozz létre beállításokat, válassz modokat és rendezd sorba őket, mindezt kontrollerrel, vagy importáld a meglévőket.",
