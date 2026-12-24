@@ -5,6 +5,7 @@ import bisect
 import ctypes
 import gc
 import io
+import itertools
 import math
 import os
 import random
@@ -102,7 +103,8 @@ ATTRACT_SCRIM = 0.50  # how dark the bottom edge gets, under the logo and the hi
 ATTRACT_CAPTION_DROP = 40  # room kept under a caption's baseline, for descenders and shadows
 ATTRACT_PAN_FRACTION = 0.08  # pan travel as a fraction of min(screen w, h); same speed on every image
 ATTRACT_WALL_EVERY = 5  # games shown between two passes of the cover wall
-ATTRACT_WALL_ROWS = (5, 4, 3, 2)  # a smaller library gets fewer, bigger rows; too small for two gets no wall
+ATTRACT_WALL_ROWS = (5, 4, 3)  # a smaller library gets fewer, bigger rows
+ATTRACT_WALL_MIN = 6  # covers. Too few to fill three rows repeat, far apart; under this there is no wall
 ATTRACT_WALL_WIDTH = (1.4, 1.25)  # screens wide: most, least. The rest slides past during its turn
 ATTRACT_WALL_SPEED = 0.043  # screens per second, slow enough to look at each cover
 ATTRACT_MUSIC_MODES = ("slide", "keep", "off")
@@ -758,7 +760,8 @@ def _soften_sideways(surface: pygame.Surface) -> None:
 
 
 def _attract_wall_grid(w: int, h: int, s: float, covers: int) -> tuple[tuple[int, int], list[tuple[int, int]], int] | None:
-    """Cover size, places and total width of the attract mode wall, using each of `covers` at most once.
+    """Cover size, places and total width of the attract mode wall. Each of `covers` is there at most once, unless
+    they are too few for the fewest rows: then there are more places than covers.
     Every other row starts half a cover earlier, and the top and bottom rows run off the screen a little."""
     gap = max(2, int(16 * s))
     for rows in ATTRACT_WALL_ROWS:
@@ -767,11 +770,32 @@ def _attract_wall_grid(w: int, h: int, s: float, covers: int) -> tuple[tuple[int
         step = tw + gap
         widest, least = (math.ceil((w * k + tw // 2 + gap) / step) for k in ATTRACT_WALL_WIDTH)
         columns = min(covers // rows, widest)
+        if rows == ATTRACT_WALL_ROWS[-1] and covers >= ATTRACT_WALL_MIN:
+            columns = max(columns, least)
         if columns >= least:
             top = -int(h * 0.04)
             places = [(c * step - (tw // 2 if row % 2 else 0), top + row * (th + gap)) for row in range(rows) for c in range(columns)]
             return (tw, th), places, columns * step - gap - tw // 2
     return None
+
+
+def _attract_wall_spread(covers: int, places: list[tuple[int, int]]) -> list[int]:
+    """Which cover goes in each place, row by row. When some have to repeat, each row starts at the cover that keeps
+    copies furthest apart."""
+    if len(places) <= covers:
+        return list(range(len(places)))
+    rows = len({y for _, y in places})
+    columns = len(places) // rows
+
+    def order(starts: tuple[int, ...]) -> list[int]:
+        return [(start + c) % covers for start in (0, *starts) for c in range(columns)]
+
+    def spread(starts: tuple[int, ...]) -> tuple[int, float]:
+        shown = order(starts)
+        return len(set(shown)), min((math.dist(places[a], places[b]) for a, b in itertools.combinations(range(len(shown)), 2)
+                                     if shown[a] == shown[b]), default=math.inf)
+
+    return order(max(itertools.product(range(covers), repeat=rows - 1), key=spread))
 
 
 def _dark_backed(img: pygame.Surface) -> bool:
@@ -3627,9 +3651,9 @@ class App:
         wall.fill((8, 6, 6))
         mask = pygame.Surface(size, pygame.SRCALPHA)
         pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=max(2, int(12 * self.s)))
-        for cover, place in zip(covers, places, strict=False):
+        for n, place in zip(_attract_wall_spread(len(covers), places), places, strict=True):
             tile = pygame.Surface(size, pygame.SRCALPHA)
-            tile.blit(pygame.transform.smoothscale(cover, size), (0, 0))
+            tile.blit(pygame.transform.smoothscale(covers[n], size), (0, 0))
             tile.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
             wall.blit(tile, place)
             time.sleep(0.001)

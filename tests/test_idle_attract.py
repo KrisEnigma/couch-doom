@@ -1,4 +1,6 @@
 """Idle attract mode starts after inactivity on the list, ignores wake noise, cycles without repeats, and transitions cleanly."""
+import itertools
+import math
 from types import SimpleNamespace
 
 import pygame
@@ -378,15 +380,17 @@ def test_normalize_pcm_evens_out_spiky_and_quiet_tracks():
 
 
 
-def test_attract_wall_grid_covers_the_screen_without_repeats():
+def test_attract_wall_grid_covers_the_screen():
     for w, h in ((1920, 1080), (1280, 800), (3440, 1440), (1024, 768)):
         for covers in (6, 8, 12, 16, 24, 40, 500):
             grid = ui._attract_wall_grid(w, h, h / 1080, covers)
-            if grid is None:
-                assert covers < 8
-                continue
             (tw, th), places, width = grid
-            assert len(places) <= covers and len(set(places)) == len(places)
+            assert len(set(places)) == len(places) and len({y for _, y in places}) >= 3
+            shown = ui._attract_wall_spread(covers, places)
+            assert len(shown) == len(places) and len(set(shown)) == min(covers, len(places))
+            for a, b in itertools.combinations(range(len(places)), 2):  # copies are never next to each other
+                if shown[a] == shown[b]:
+                    assert math.dist(places[a], places[b]) > 1.4 * tw
             assert w * 1.2 <= width <= 8192  # room to slide, and a texture size every GPU takes
             for y in {y for _, y in places}:
                 row = [x for x, other in places if other == y]
