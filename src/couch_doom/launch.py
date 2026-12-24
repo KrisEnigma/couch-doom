@@ -47,15 +47,39 @@ def cmdline(argv: list[str]) -> str:
     return subprocess.list2cmdline(argv) if os.name == "nt" else shlex.join(argv)
 
 
-def split_args(text: str) -> list[str]:
-    """Split like a shell but keep Windows backslashes intact."""
-    if not text.strip():
-        return []
-    lex = shlex.shlex(text, posix=True)
-    lex.whitespace_split = True
-    lex.escape = ""
-    lex.commenters = ""
-    return list(lex)
+def split_args(text: str, strict: bool = True) -> list[str]:
+    """Split like this OS's command line, as DoomRunner does. On Windows only double quotes group, twice inside them
+    is a quote, and backslashes are part of the paths. `strict` raises ValueError on a quote that is never closed,
+    which otherwise lasts to the end."""
+    windows = os.name == "nt"
+    args: list[str] = []
+    current, quote, started = "", "", False
+    i = 0
+    while i < len(text):
+        char = text[i]
+        i += 1
+        if quote and char == quote:
+            if windows and text[i:i + 1] == '"':
+                current += '"'
+                i += 1
+            else:
+                quote = ""
+        elif not windows and char == "\\" and quote != "'" and i < len(text) and (not quote or text[i] in '"\\$`'):
+            current, started = current + text[i], True
+            i += 1
+        elif quote:
+            current += char
+        elif char == '"' or char == "'" and not windows:
+            quote, started = char, True
+        elif char.isspace():
+            if started:
+                args.append(current)
+            current, started = "", False
+        else:
+            current, started = current + char, True
+    if quote and strict:
+        raise ValueError("No closing quotation")
+    return [*args, current] if started else args
 
 
 def _expand_mappack(path: Path) -> list[Path]:
@@ -193,7 +217,7 @@ def _doomrunner_file_args(preset: Preset, traits: Traits) -> list[str]:
                 add(maps, f)
     for entry in preset.mod_entries or preset.mods:
         if isinstance(entry, str):
-            args += split_args(entry)
+            args += split_args(entry, strict=False)
         else:
             add(mods, entry)
 
@@ -375,14 +399,14 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
     else:
         argv += _file_args(load_order(preset))
 
-    argv += split_args(opts.global_args)
-    argv += split_args(preset.additional_args)
+    argv += split_args(opts.global_args, strict=False)
+    argv += split_args(preset.additional_args, strict=False)
 
     start = _flatpak_run(flatpak[0], preset, cfg) if flatpak else [str(engine.path)]
     cwd = engine.path.parent
     if flatpak and not cwd.is_dir():
         cwd = None  # an update of the app replaced the folder
-    return LaunchCommand([*split_args(opts.cmd_prefix), *start, *argv], cwd, env, issues, None if flatpak else engine.path, folders)
+    return LaunchCommand([*split_args(opts.cmd_prefix, strict=False), *start, *argv], cwd, env, issues, None if flatpak else engine.path, folders)
 
 
 @dataclass

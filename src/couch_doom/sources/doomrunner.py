@@ -116,6 +116,7 @@ def _own_folders(raw: dict, global_opts: dict, data_dir: Path | None, locate: _P
             by_name = kind != "config" and global_opts.get("use_preset_name_as_dir")
         value = _folder_name(raw.get("name") or "") if by_name else out.get(key)
         if not value:
+            out.pop(key, None)
             continue
         there = data_dir / value if data_dir else None  # an absolute one stays as it is
         beside = locate(value)
@@ -124,8 +125,41 @@ def _own_folders(raw: dict, global_opts: dict, data_dir: Path | None, locate: _P
     return out
 
 
+def _modern(data: dict) -> dict:
+    """Settings from before DoomRunner 1.7 in the shape they have had since."""
+    engines = data.get("engines") or {}
+    if "engine_list" in engines or "engines" not in engines:
+        return data
+
+    def split(holder: dict) -> dict:
+        every = holder.get("launch_options") or {}  # it held everything but the video and audio
+        skill = {"skill_idx": every["skill_num"]} if "skill_num" in every else {}
+        return {"launch_options": every, "gameplay_options": every | skill,
+                "compatibility_options": every, "alternative_paths": every}
+
+    mode = data.get("options_storage", STORE_GLOBALLY)
+    output = data.get("output_options") or {}
+    return data | split(data) | {
+        "engines": {"engine_list": engines["engines"]},
+        "options_storage": dict.fromkeys(("launch_opts", "gameplay_opts", "compat_opts"), mode),
+        "video_options": output, "audio_options": output,
+        "global_options": {k: data[k] for k in ("use_preset_name_as_dir", "additional_args", "cmd_prefix", "env_vars") if k in data},
+        "presets": [p | split(p) for p in data.get("presets") or []],
+    }
+
+
+def _current_names(groups: dict[str, dict]) -> dict[str, dict]:
+    """The options under the names DoomRunner writes today, with the skill it would pass."""
+    compat, gameplay = groups["compat"], groups["gameplay"]
+    if "compat_level" in compat:
+        groups["compat"] = {k: v for k, v in compat.items() if k != "compat_level"} | {"compat_mode": compat["compat_level"]}
+    if 1 <= gameplay.get("skill_idx", 0) <= 5:  # past those it is the number the player typed
+        groups["gameplay"] = gameplay | {"skill_num": gameplay["skill_idx"]}
+    return groups
+
+
 def load(path: Path) -> Options:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = _modern(json.loads(path.read_text(encoding="utf-8")))
     locate = _Paths(path.parent)
 
     engines_block = data.get("engines") or {}
@@ -136,7 +170,7 @@ def load(path: Path) -> Options:
         exe = locate(e.get("path"))
         if not exe:
             continue
-        eid = e.get("id") or e.get("name") or str(exe)
+        eid = e.get("id") or e["path"]  # before 1.9.2 presets named their port by its path
         engines[eid] = Engine(
             id=eid,
             name=e.get("name") or exe.stem,
@@ -164,7 +198,7 @@ def load(path: Path) -> Options:
 
         groups: dict[str, dict] = {}
         for group, (storage_key, json_key) in _STORAGE_KEYS.items():
-            mode = storage.get(storage_key, STORE_GLOBALLY)
+            mode = storage.get(storage_key, STORE_TO_PRESET if group == "compat" else STORE_GLOBALLY)
             if mode == STORE_TO_PRESET:
                 groups[group] = raw.get(json_key) or {}
             elif mode == STORE_GLOBALLY:
@@ -197,7 +231,7 @@ def load(path: Path) -> Options:
                 selected_config=raw.get("selected_config") or "",
                 alternative_paths=_own_folders(raw, global_opts, data_dirs.get(raw.get("selected_engine") or engines_block.get("default_engine") or ""), locate),
                 env_vars=raw.get("env_vars") or {},
-                groups=groups,
+                groups=_current_names(groups),
             )
         )
 
