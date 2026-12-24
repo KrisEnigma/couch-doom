@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Visningsmodus: veggen av omslag vises nå også i små biblioteker, fra seks spill med ulike tittelbilder.",
-    "Rettet: kortet for tittelmusikken nevnte noen ganger feil spill, som Plutonia ved musikken fra DOOM II, eller navnet på forhåndsinnstillingen din."
+    "Rettet: kortet for tittelmusikken nevnte noen ganger feil spill, som Plutonia ved musikken fra DOOM II, eller navnet på forhåndsinnstillingen din.",
+    "Rettet: når DoomRunner lagrer spill, innstillinger og skjermbilder for hver forhåndsinnstilling i en egen mappe, bruker CouchDoom nå samme mappe."
   ],
   "1.4.3": [
     "Kommer i 2.0: CouchDoom blir sitt eget startprogram. Lag forhåndsinnstillinger, velg modder og bestem rekkefølgen, alt med kontrolleren, eller importer dem du allerede har.",

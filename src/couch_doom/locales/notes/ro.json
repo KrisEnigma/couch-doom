@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Mod prezentare: peretele de coperte apare acum și la bibliotecile mici, de la șase jocuri cu imagini de titlu diferite.",
-    "Remediat: cardul muzicii de titlu numea uneori jocul greșit, de exemplu Plutonia la muzica din DOOM II, sau numele presetului tău."
+    "Remediat: cardul muzicii de titlu numea uneori jocul greșit, de exemplu Plutonia la muzica din DOOM II, sau numele presetului tău.",
+    "Remediat: când DoomRunner ține salvările, setările și capturile fiecărui preset într-un dosar propriu, CouchDoom folosește acum același dosar."
   ],
   "1.4.3": [
     "În curând în 2.0: CouchDoom devine propriul launcher. Creează preseturi, alege moduri și stabilește-le ordinea, totul cu controlerul, sau importă-le pe cele pe care le ai deja.",

@@ -6,6 +6,7 @@ Each release's notes on GitHub are its own section below, behind the download in
 
 - Attract mode: the wall of covers now shows up in small libraries too, from six games with different title art.
 - Fixed: the title music card sometimes named the wrong game, like Plutonia for DOOM II's track, or showed your preset's name.
+- Fixed: when DoomRunner keeps each preset's saves, settings and screenshots in a folder of its own, CouchDoom now uses that folder too.
 
 **New in 1.4.3**
 

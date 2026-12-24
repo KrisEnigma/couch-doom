@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Demo način: zid omota sada se pojavljuje i u malim bibliotekama, od šest igara s različitim naslovnim slikama.",
-    "Ispravljeno: kartica naslovne glazbe ponekad je navodila krivu igru, npr. Plutonia uz glazbu iz DOOM II, ili ime tvojeg preseta."
+    "Ispravljeno: kartica naslovne glazbe ponekad je navodila krivu igru, npr. Plutonia uz glazbu iz DOOM II, ili ime tvojeg preseta.",
+    "Ispravljeno: kad DoomRunner sprema spremljene igre, postavke i snimke zaslona svakog profila u zasebnu mapu, CouchDoom sada koristi istu mapu."
   ],
   "1.4.3": [
     "Stiže u verziji 2.0: CouchDoom postaje samostalan pokretač. Izradi profile, odaberi modove i posloži ih, sve kontrolerom, ili uvezi one koje već imaš.",

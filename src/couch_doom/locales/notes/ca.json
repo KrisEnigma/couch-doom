@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Mode presentació: el mur de portades ara també surt amb biblioteques petites, a partir de sis jocs amb portades diferents.",
-    "Corregit: la targeta de la música del títol de vegades deia un altre joc, com Plutonia amb la música de DOOM II, o el nom del teu preset."
+    "Corregit: la targeta de la música del títol de vegades deia un altre joc, com Plutonia amb la música de DOOM II, o el nom del teu preset.",
+    "Corregit: quan DoomRunner desa les partides, la configuració i les captures de cada predefinit en una carpeta pròpia, CouchDoom ara també fa servir aquesta carpeta."
   ],
   "1.4.3": [
     "Properament a la 2.0: CouchDoom serà un llançador propi. Crea predefinits, tria mods i ordena'ls, tot amb el comandament, o importa els que ja tens.",

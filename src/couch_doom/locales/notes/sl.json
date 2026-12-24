@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Predstavitveni način: stena naslovnic se zdaj pokaže tudi pri majhnih knjižnicah, od šestih iger z različnimi naslovnimi slikami.",
-    "Popravljeno: kartica naslovne glasbe je včasih navedla napačno igro, na primer Plutonia pri glasbi iz DOOM II, ali ime tvoje prednastavitve."
+    "Popravljeno: kartica naslovne glasbe je včasih navedla napačno igro, na primer Plutonia pri glasbi iz DOOM II, ali ime tvoje prednastavitve.",
+    "Popravljeno: ko DoomRunner hrani shranjene igre, nastavitve in posnetke zaslona vsake prednastavitve v svoji mapi, CouchDoom zdaj uporablja isto mapo."
   ],
   "1.4.3": [
     "Prihaja v 2.0: CouchDoom postane samostojen zaganjalnik. Ustvarite prednastavitve, izberite mode in določite vrstni red, vse s kontrolerjem, ali uvozite tiste, ki jih že imate.",

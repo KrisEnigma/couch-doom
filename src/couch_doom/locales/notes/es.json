@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Modo demo: el muro de portadas ahora también aparece con bibliotecas pequeñas, desde seis juegos con portadas distintas.",
-    "Corregido: la tarjeta de la música de título a veces nombraba otro juego, como Plutonia con el tema de DOOM II, o mostraba el nombre de tu preset."
+    "Corregido: la tarjeta de la música de título a veces nombraba otro juego, como Plutonia con el tema de DOOM II, o mostraba el nombre de tu preset.",
+    "Corregido: si DoomRunner guarda las partidas, la configuración y las capturas de cada preset en su propia carpeta, CouchDoom ahora usa esa misma carpeta."
   ],
   "1.4.3": [
     "Se viene en la 2.0: CouchDoom será su propio launcher. Crea presets, elige mods y ordénalos, todo con el control, o importa los que ya tienes.",

@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Režim ukázky: stěna obalů se teď objeví i u menších knihoven, od šesti her s různými titulními obrázky.",
-    "Opraveno: karta titulní hudby někdy uváděla špatnou hru, třeba Plutonia u hudby z DOOM II, nebo název vašeho presetu."
+    "Opraveno: karta titulní hudby někdy uváděla špatnou hru, třeba Plutonia u hudby z DOOM II, nebo název vašeho presetu.",
+    "Opraveno: když DoomRunner ukládá pozice, nastavení a snímky každé předvolby do vlastní složky, CouchDoom teď používá tutéž složku."
   ],
   "1.4.3": [
     "Chystá se ve verzi 2.0: CouchDoom bude samostatný spouštěč. Vytvářejte předvolby, vybírejte mody a řaďte je, to vše ovladačem, nebo importujte ty, které už máte.",

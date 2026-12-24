@@ -1,7 +1,8 @@
 {
   "1.4.4": [
     "Modalità demo: il muro di copertine ora appare anche con librerie piccole, a partire da sei giochi con copertine diverse.",
-    "Corretto: la scheda della musica del titolo a volte indicava il gioco sbagliato, come Plutonia per la musica di DOOM II, o il nome del tuo preset."
+    "Corretto: la scheda della musica del titolo a volte indicava il gioco sbagliato, come Plutonia per la musica di DOOM II, o il nome del tuo preset.",
+    "Corretto: quando DoomRunner tiene salvataggi, impostazioni e schermate di ogni preset in una cartella propria, ora CouchDoom usa la stessa cartella."
   ],
   "1.4.3": [
     "In arrivo nella 2.0: CouchDoom diventa un launcher a sé. Crea preset, scegli le mod e il loro ordine, tutto con il controller, oppure importa quelli che hai già.",
