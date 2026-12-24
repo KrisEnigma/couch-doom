@@ -39,7 +39,7 @@ jobs:
         include:
           - os: windows-latest
             target: windows-x64
-          - os: macos-latest
+          - os: macos-15
             target: macos-arm64
             deploy: "11.0"
           # GitHub's Intel Mac runner; Intel Macs top out at macOS 26, so this target has a limited lifespan.
