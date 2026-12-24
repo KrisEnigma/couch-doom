@@ -1,0 +1,38 @@
+{
+  "1.4.1": [
+    "Ak ste vynechali 1.4.0: priniesla Režim ukážky, roztápanie obrazovky ako v Doome, 32 jazykov a klasické source porty bez spúšťača.",
+    "Linux a Steam Deck: RetroDECK funguje ako spúšťač. CouchDoom zobrazí súbory .doom a IWADy z priečinka roms/doom a spustí ich cez RetroDECK.",
+    "Poznámky k vydaniam sú teraz vo vašom jazyku, počnúc verziou 1.4.0. Pomoc má kartu Novinky, kde si ich môžete znova prečítať.",
+    "Oznámenie o aktualizácii vymenuje verzie, ktoré ste vynechali, lebo aktualizácia obsahuje aj ich zmeny.",
+    "Opravené: v Linuxe si CouchDoom nevšimol okno hry nainštalovanej z Discoveru alebo Flathubu, a tak za ním ešte až 45 sekúnd vykresľoval načítavaciu obrazovku."
+  ],
+  "1.4.0": [
+    "Režim ukážky: po dvoch minútach nečinnosti vyplnia obrazovku titulné obrázky vašich hier s logami a hudbou a občas po obrazovke prejde vaša knižnica ako stena obalov. Čas zmeníte v menu, kde sa dá režim aj vypnúť.",
+    "Pri spustení hry sa obrazovka teraz roztopí a odhalí jej načítavací obrázok, ako pri prechode v samotnom Doome.",
+    "Ďalších 27 jazykov, spolu 32, vrátane taliančiny, poľštiny, ruštiny, japončiny a čínštiny.",
+    "Klasické source porty fungujú bez spúšťača: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro a Eternity Engine.",
+    "Obrazovky ENDOOM sa teraz zobrazujú na zapínajúcom sa PC monitore v štýle roku 1993, s písmom DOSu a blikajúcim textom. Svoje ukazujú aj pôvodné hry.",
+    "Ovládač: L3 teraz skočí na naposledy hranú hru, čo predtým robilo B. Na klávesnici na obrazovke LB a RB posúvajú kurzor v texte, Y napíše medzeru a Start dokončí písanie.",
+    "Názov titulnej skladby sa na začiatku na pár sekúnd zobrazí, aj s interpretom, ak je známy.",
+    "Titulná hudba sa teraz opakuje, kým zostávate na hre, namiesto toho, aby zaznela len raz.",
+    "Titulná hudba má medzi hrami vyrovnanejšiu hlasitosť. Vyrovnávajú sa už aj MP3, OGG a ďalšie nahrané skladby, nielen MIDI.",
+    "Steam Deck: balík pre Linux teraz obsahuje priečinok steam-deck so skriptom na pridanie do Steamu a voliteľnými obrázkami pre knižnicu.",
+    "Linux a Steam Deck: UZDoom nainštalovaný z Discoveru alebo Flathubu sa teraz nájde automaticky, ako predtým GZDoom.",
+    "Kategórie ukazujú na pozadí za názvom obaly svojich hier.",
+    "Čistejší zoznam: vybraná hra sa už neposúva doprava a počet hier vedľa skupiny sa zobrazí, len keď je zatvorená.",
+    "Nové logo a ikona CouchDoom.",
+    "Text sa lepšie číta na farbách prevzatých z obrázka hry, najmä na žltej, zelenej, modrej a fialovej.",
+    "Zoznam hier, tlačidlá, karty, posúvače a pomôcky tlačidiel sa teraz pod kurzorom myši rozsvietia, ako to už robili ponuky.",
+    "Novinky sa teraz dajú posúvať a obsahujú všetky zmeny, nielen prvých päť.",
+    "Súbory readme písané v Markdowne sa teraz zobrazujú bez formátovacích značiek.",
+    "SIGIL môže použiť logo z inej svojej kópie vo vašom zozname.",
+    "Pomoc má tlačidlo Prispieť a GITHUB tam otvára stránku projektu namiesto zoznamu problémov. Čakajúcu aktualizáciu ponúkne aj po voľbe Pripomenúť neskôr, nielen po Už nepripomínať.",
+    "state/settings.ini má nové voľby pre hudbu Režimu ukážky, snímkovú frekvenciu pri nečinnosti, renderer a počítadlo FPS. Posledné tri predtým vyžadovali premenné prostredia.",
+    "Opravené: keď bol CouchDoom na pozadí, prvé kliknutie ho len prenieslo do popredia. Teraz aj vykoná to, na čo ste klikli.",
+    "Opravené: titulná hudba sa mohla pri prechádzaní zoznamu stišovať alebo hrať ďalej pod ďalšou skladbou.",
+    "Opravené: preklep v state/settings.ini vymazal vaše nastavenia a obľúbené a uloženie súboru v inom kódovaní mohlo zabrániť spusteniu CouchDoom. Ak sa časť súboru nedá prečítať, teraz sa uloží jeho kópia ako settings-damaged.ini.",
+    "Opravené: mody, ktoré obsahujú len kópiu ENDOOM niektorej hry, ju ukazovali ako vlastnú.",
+    "Opravené: v macOS sa pri zapnutom prirodzenom posúvaní posúvalo opačným smerom.",
+    "Prvé spustenie po aktualizácii jednorazovo znova pripraví titulné obrázky a hudbu. Počítadlo ukazuje, ako ďaleko je."
+  ]
+}

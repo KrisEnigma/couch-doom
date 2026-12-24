@@ -5,12 +5,15 @@ see the ones in between. The new build has the whole changelog, so it fills that
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
+from . import i18n
 from .config import FROZEN, PROJECT_ROOT
-from .update import _plain, parse_version
+from .update import _plain, in_step, parse_version
 
 CHANGELOG = Path(sys._MEIPASS) / "CHANGELOG.md" if FROZEN else PROJECT_ROOT / "CHANGELOG.md"
 _HEADING = re.compile(r"\*\*New in ([^*]+)\*\*")
@@ -37,14 +40,29 @@ def since(text: str, previous: str | None, current: str) -> list[tuple[str, list
     return sorted(picked, key=lambda item: parse_version(item[0]), reverse=True)
 
 
-def history(current: str, path: Path | None = None) -> dict | None:
-    """Every release up to `current`, in the shape of pending(), to read again from Help."""
+@lru_cache(maxsize=4)
+def history(current: str, path: Path | None = None) -> list[tuple[str, list[str]]]:
+    """Every release up to `current`, newest first, for Help."""
     try:
         text = (path or CHANGELOG).read_text(encoding="utf-8")
     except OSError:
-        return None
-    found = since(text, "0", current)
-    return {"version": current, "history": True, "sections": found} if found else None
+        return []
+    return since(text, "0", current)
+
+
+@lru_cache(maxsize=4)
+def _translations(language: str) -> dict[str, list[str]]:
+    """{version: bullets} in this language, in the changelog's order. Releases before 1.4.0 are only in English."""
+    try:
+        data = json.loads((i18n.LOCALES_DIR / "notes" / f"{language}.json").read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def translated(version: str, notes: list[str]) -> list[str]:
+    """These bullets in the current language, or as they are when the translation is missing or out of step."""
+    return in_step(_translations(i18n.current_language()).get(version), notes)
 
 
 def pending(previous: str | None, returning: bool, current: str, path: Path | None = None) -> dict | None:

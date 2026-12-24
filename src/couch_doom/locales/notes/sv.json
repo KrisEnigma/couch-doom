@@ -1,0 +1,38 @@
+{
+  "1.4.1": [
+    "Om du hoppade över 1.4.0: den gav Visningsläget, Dooms smältande skärm, 32 språk och klassiska source ports utan startprogram.",
+    "Linux och Steam Deck: RetroDECK fungerar som startprogram. CouchDoom listar .doom-filerna och IWAD-filerna i mappen roms/doom och startar dem via RetroDECK.",
+    "Versionsnyheterna finns nu på ditt språk, från och med 1.4.0. Hjälpen har en flik, Nyheter, där du kan läsa dem igen.",
+    "Uppdateringsmeddelandet nämner versionerna du hoppat över, eftersom deras ändringar också följer med.",
+    "Åtgärdat: i Linux märkte CouchDoom inte fönstret för ett spel som installerats från Discover eller Flathub, så laddningsskärmen fortsatte ritas bakom det i upp till 45 sekunder."
+  ],
+  "1.4.0": [
+    "Visningsläge: efter två minuter utan aktivitet fyller dina spels titelbilder skärmen med sina logotyper och sin musik, och då och då passerar ditt bibliotek som en vägg av omslag. Ändra tiden eller stäng av det i menyn.",
+    "När du startar ett spel smälter skärmen nu ner till dess laddningsbild, precis som Dooms egen skärmövergång.",
+    "27 språk till, 32 totalt, bland annat italienska, polska, ryska, japanska och kinesiska.",
+    "Klassiska source ports fungerar utan startprogram: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro och Eternity Engine.",
+    "ENDOOM-skärmar visas nu på en PC-skärm i 1993 års stil som slås på, med DOS-typsnittet och blinkande text. Originalspelen visar också sina.",
+    "Handkontroll: L3 hoppar nu till det senast spelade spelet, vilket B gjorde förut. På skärmtangentbordet flyttar LB och RB nu en markör i texten, Y skriver ett mellanslag och Start bekräftar.",
+    "Titellåtens namn visas några sekunder när den börjar, med artist om den är känd.",
+    "Titelmusiken upprepas nu så länge du stannar på ett spel, i stället för att spelas en gång.",
+    "Titelmusiken håller jämnare volym mellan spel. Nu jämnas även MP3, OGG och andra inspelade låtar ut, inte bara MIDI.",
+    "Steam Deck: Linux-nedladdningen innehåller nu mappen steam-deck med ett skript som lägger till CouchDoom i Steam och valfria bilder till biblioteket.",
+    "Linux och Steam Deck: UZDoom som installerats från Discover eller Flathub hittas nu automatiskt, precis som GZDoom redan gjorde.",
+    "Kategorier visar sina spels omslag bakom namnet.",
+    "Renare lista: det valda spelet flyttas inte längre åt höger, och antalet spel bredvid en grupp visas bara när den är stängd.",
+    "Ny logotyp och ikon för CouchDoom.",
+    "Texten är lättare att läsa på färgerna från ett spels bild, främst gula, gröna, blå och lila.",
+    "Listan med spel, knappar, flikar, rullningslister och knapptips lyser nu upp under muspekaren, som menyerna redan gjorde.",
+    "Nyheter går nu att rulla och listar alla ändringar, inte bara de fem första.",
+    "Readme-filer skrivna i Markdown visas nu utan formateringstecken.",
+    "SIGIL kan använda logotypen från ett annat exemplar i din lista.",
+    "Hjälpen har en Donera-knapp, och GITHUB öppnar där projektsidan i stället för dess ärenden. Den erbjuder också en väntande uppdatering efter Påminn mig senare, inte bara efter Påminn mig inte igen.",
+    "state/settings.ini har nya alternativ för Visningslägets musik, bildfrekvensen i viloläge, renderaren och en FPS-räknare. De tre sista krävde tidigare miljövariabler.",
+    "Åtgärdat: när CouchDoom låg i bakgrunden tog det första klicket bara fram det. Nu gör det också det du klickade på.",
+    "Åtgärdat: titelmusiken kunde bli tystare medan du bläddrade, eller fortsätta under nästa låt.",
+    "Åtgärdat: ett skrivfel i state/settings.ini återställde dina inställningar och favoriter, och om filen sparades med en annan teckenkodning kunde CouchDoom vägra starta. Om en del av filen inte kan läsas sparas nu en kopia som settings-damaged.ini.",
+    "Åtgärdat: moddar som bara innehåller en kopia av ett spels ENDOOM visade den som sin egen.",
+    "Åtgärdat: i macOS gick rullningen åt fel håll när naturlig rullning var på.",
+    "Första starten efter uppdateringen förbereder titelbilder och musik på nytt, en enda gång. En räknare visar hur långt det har kommit."
+  ]
+}

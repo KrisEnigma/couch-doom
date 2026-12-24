@@ -9,14 +9,16 @@ import ssl
 import subprocess
 import sys
 from dataclasses import dataclass
+import urllib.parse
 import urllib.request
 
 import certifi
 
-from . import log
+from . import i18n, log
 
 API = "https://api.github.com/repos/KrisEnigma/CouchDoom/releases/latest"
 ALL_API = "https://api.github.com/repos/KrisEnigma/CouchDoom/releases?per_page=50"
+NOTES_URL = "https://raw.githubusercontent.com/KrisEnigma/CouchDoom/{tag}/src/couch_doom/locales/notes/{language}.json"
 TIMEOUT = 10.0
 MAX_NOTES = 5
 
@@ -78,6 +80,31 @@ def _fetch_all() -> list:
     if os.environ.get("COUCHDOOM_UPDATE_TEST_MANIFEST"):
         return _fetch_latest().get("releases", [])
     return _get(ALL_API)
+
+
+def _fetch_notes(tag: str, language: str) -> dict:
+    if os.environ.get("COUCHDOOM_UPDATE_TEST_MANIFEST"):
+        return _fetch_latest().get("notes", {}).get(language, {})
+    return _get(NOTES_URL.format(tag=urllib.parse.quote(tag, safe=""), language=language))
+
+
+def in_step(translation, notes: list[str]) -> list[str]:
+    """The translated bullets, or the English ones when a translation is missing or doesn't match them one to one."""
+    if isinstance(translation, list) and len(translation) == len(notes) and all(isinstance(n, str) and n for n in translation):
+        return translation
+    return notes
+
+
+def _in_language(tag: str, version: str, notes: list[str]) -> list[str]:
+    """This copy can't carry the notes of a release newer than itself, so their translation comes from its tag."""
+    language = i18n.current_language()
+    if language == "en" or not notes:
+        return notes
+    try:
+        return in_step(_fetch_notes(tag, language).get(version), notes)
+    except (OSError, ValueError, AttributeError) as exc:
+        log.write("translated notes failed", f"{type(exc).__name__}: {exc}")
+        return notes
 
 
 def _between(current: str, latest: str) -> list[str]:
@@ -184,7 +211,7 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
         log.write("update check", f"Reinstalling {version}.")
     if switching:
         log.write("update check", f"This {_platform.machine()} build is running on {native_machine()}; offering {target} of {version}.")
-    notes = whats_new(body, version)
+    notes = _in_language(tag, version, whats_new(body, version))
     native_arm = (target or "").endswith("arm64")
     return {"version": version, "current": current, "notes": notes[:MAX_NOTES],
             "more_notes": len(notes) > MAX_NOTES, "between": _between(current, version), "url": url, "remind": not held, "arch_switch": switching,

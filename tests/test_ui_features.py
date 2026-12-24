@@ -42,6 +42,8 @@ def make_app(sections=("Section A", "Section B"), collapsed=(), filter_text=""):
     app.menu_opened = 0.0
     app.help_scroll = 0.0
     app.help_view = 0.0
+    app.help_tab = 0
+    app.help_scrolls = [0.0, 0.0]
     app.current = 0
     app.cur_row = -1
     app.rows = []

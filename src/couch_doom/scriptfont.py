@@ -43,6 +43,46 @@ def is_cjk(ch: str) -> bool:
     return _in(ch, _CJK_RANGES)
 
 
+def _spaceless(word: str) -> bool:
+    """Chinese or Japanese, which break between characters. Korean has spaces and keeps its words whole."""
+    return any(is_cjk(ch) for ch in word) and not any("\uac00" <= ch <= "\ud7a3" for ch in word)
+
+
+_NO_LINE_START = "、。，．！？：；」』）》〉】”’ー々っゃゅょッャュョ)]!?.,:;"
+_NO_LINE_END = "「『（《〈【“‘(["
+
+
+def break_spaceless(line: str, word: str, fits) -> list[str] | None:
+    """`word` continued on `line` and as many more lines as it needs, or None when it isn't Chinese or Japanese.
+    Latin words and numbers inside it stay whole, and no line starts with closing punctuation."""
+    if not _spaceless(word):
+        return None
+    units: list[str] = []
+    for ch in word:
+        if units and not is_cjk(ch) and not is_cjk(units[-1][-1]):
+            units[-1] += ch
+        else:
+            units.append(ch)
+    lines: list[str] = []
+    current = f"{line} " if line else ""
+    placed: list[str] = []
+    for unit in units:
+        if current and not fits(current + unit):
+            carried = ""
+            while placed and len(placed) > (not line or bool(lines)) and (
+                    (carried or unit)[0] in _NO_LINE_START or placed[-1][-1] in _NO_LINE_END):
+                last = placed.pop()
+                current = current[:-len(last)]
+                carried = last + carried
+            lines.append(current.rstrip())
+            current = carried
+            placed = [carried] if carried else []
+        current += unit
+        placed.append(unit)
+    return [*lines, current]
+
+
+@lru_cache(maxsize=8192)
 def is_arabic(ch: str) -> bool:
     return _in(ch, _ARABIC_RANGES)
 
@@ -52,6 +92,7 @@ def needs_complex_shaping(text: str) -> bool:
     return any(_in(ch, _ARABIC_RANGES) or _in(ch, _CJK_RANGES) or _in(ch, _THAI_RANGES) for ch in text)
 
 
+@lru_cache(maxsize=8192)  # wrapping text asks this for every letter, many times over
 def _kind(ch: str) -> str:
     if _in(ch, _ARABIC_RANGES):
         return "arabic"
@@ -67,7 +108,7 @@ def _kind(ch: str) -> str:
 @lru_cache(maxsize=4096)
 def _visual(text: str) -> str:
     """Bidi visual order plus Arabic presentation forms; Latin-only text is returned unchanged."""
-    if not any(is_arabic(ch) for ch in text):
+    if text.isascii() or not any(is_arabic(ch) for ch in text):
         return text
     if arabic_reshaper is None or get_display is None:
         return text
@@ -86,6 +127,7 @@ class ScriptFont:
         self.mono = mono
         self._primary = pygame.font.Font(str(FONTS / name), px)
         self._fallbacks: dict[str, pygame.font.Font] = {}
+        self._word_sizes: dict[str, tuple[int, int]] = {}
 
     def _font(self, kind: str) -> pygame.font.Font:
         if kind == "primary" or kind == "sans" and self.mono:
@@ -109,6 +151,8 @@ class ScriptFont:
     def _runs(self, text: str) -> list[tuple[pygame.font.Font, str]]:
         if not text:
             return []
+        if text.isascii():
+            return [(self._primary, text)]
         runs: list[tuple[pygame.font.Font, str]] = []
         kind = _kind(text[0])
         start = 0
@@ -144,6 +188,20 @@ class ScriptFont:
         return surface
 
     def size(self, text: str) -> tuple[int, int]:
+        if " " in text and any(is_arabic(ch) for ch in text):
+            # Shaping is slow and letters never join across a space, so wrapping measures each word once.
+            sizes = [self._word_size(word) for word in text.split(" ")]
+            return sum(w for w, _ in sizes) + text.count(" ") * self._word_size(" ")[0], max(h for _, h in sizes)
+        return self._size(text)
+
+    def _word_size(self, word: str) -> tuple[int, int]:
+        if word not in self._word_sizes:
+            if len(self._word_sizes) > 4096:
+                self._word_sizes.clear()
+            self._word_sizes[word] = self._size(word)
+        return self._word_sizes[word]
+
+    def _size(self, text: str) -> tuple[int, int]:
         runs = self._runs(_visual(text))
         if not runs:
             return self._primary.size(text)

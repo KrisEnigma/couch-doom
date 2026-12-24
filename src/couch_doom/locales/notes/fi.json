@@ -1,0 +1,38 @@
+{
+  "1.4.1": [
+    "Jos ohitit version 1.4.0: se toi Esittelytilan, Doomin ruudun sulamisefektin, 32 kieltä ja klassiset lähdeportit ilman käynnistintä.",
+    "Linux ja Steam Deck: RetroDECK toimii käynnistimenä. CouchDoom listaa sen roms/doom-kansion .doom-tiedostot ja IWAD-tiedostot ja käynnistää ne RetroDECK-ohjelmalla.",
+    "Julkaisutiedot ovat nyt omalla kielelläsi versiosta 1.4.0 alkaen. Ohjeessa on Uutta-välilehti, josta voit lukea ne uudelleen.",
+    "Päivitysilmoitus nimeää ohittamasi versiot, koska niidenkin muutokset tulevat mukana.",
+    "Korjattu: Linuxissa CouchDoom ei huomannut Discoverista tai Flathubista asennetun pelin ikkunaa, joten latausruutua piirrettiin sen takana jopa 45 sekuntia."
+  ],
+  "1.4.0": [
+    "Esittelytila: kahden minuutin käyttämättömyyden jälkeen peliesi kuvat täyttävät ruudun logoineen ja musiikkeineen, ja silloin tällöin kirjastosi kulkee ohi kansikuvien seinänä. Muuta odotusaikaa tai poista tila käytöstä valikossa.",
+    "Peliä käynnistettäessä ruutu sulaa nyt latauskuvaan, kuten Doomin omassa ruudunvaihdossa.",
+    "27 uutta kieltä, yhteensä 32, mukana italia, puola, venäjä, japani ja kiina.",
+    "Klassiset lähdeportit toimivat ilman käynnistintä: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro ja Eternity Engine.",
+    "ENDOOM-ruudut näkyvät nyt käynnistyvällä vuoden 1993 tyylisellä PC-näytöllä, jossa on DOS-fontti ja vilkkuva teksti. Alkuperäiset pelitkin näyttävät omansa.",
+    "Ohjain: L3 siirtyy nyt viimeksi pelattuun peliin, mikä oli ennen B. Näyttönäppäimistöllä LB ja RB siirtävät nyt kohdistinta tekstissä, Y lisää välilyönnin ja Start on Valmis.",
+    "Alkukappaleen nimi näkyy muutaman sekunnin sen alkaessa, ja esittäjäkin, jos se tiedetään.",
+    "Alkumusiikki toistuu nyt niin kauan kuin pysyt pelin kohdalla, eikä soi vain kerran.",
+    "Alkumusiikin voimakkuus pysyy tasaisempana pelistä toiseen. Nyt tasataan myös MP3-, OGG- ja muut äänitetyt kappaleet, ei vain MIDI.",
+    "Steam Deck: Linux-paketissa on nyt steam-deck-kansio, jossa on skripti CouchDoomin lisäämiseen Steamiin ja valinnaisia kirjastokuvia.",
+    "Linux ja Steam Deck: Discoverista tai Flathubista asennettu UZDoom löytyy nyt automaattisesti, kuten GZDoom jo aiemmin.",
+    "Kategoriat näyttävät peliensä kansikuvat nimen takana.",
+    "Siistimpi lista: valittu peli ei enää siirry oikealle, ja pelien määrä ryhmän vieressä näkyy vain, kun ryhmä on suljettu.",
+    "Uusi CouchDoom-logo ja -kuvake.",
+    "Teksti erottuu paremmin pelin kuvasta poimituista väreistä, varsinkin keltaisista, vihreistä, sinisistä ja violeteista.",
+    "Pelilista, painikkeet, välilehdet, vierityspalkit ja painikevihjeet korostuvat nyt hiiren alla, kuten valikot jo aiemmin.",
+    "Uutta-näkymää voi nyt vierittää, ja se näyttää kaikki muutokset, ei vain viittä ensimmäistä.",
+    "Markdownilla kirjoitetut readme-tiedostot näkyvät nyt ilman muotoilumerkkejä.",
+    "SIGIL voi käyttää listallasi olevan toisen kopion logoa.",
+    "Ohjeessa on Lahjoita-painike, ja GITHUB avaa siellä nyt projektin sivun eikä sen ongelmalistaa. Ohjeessa on tarjolla odottava päivitys myös valittuasi Muistuta myöhemmin, ei vain valinnan Älä muistuta enää jälkeen.",
+    "Tiedostossa state/settings.ini on uusia asetuksia Esittelytilan musiikille, käyttämättömän tilan kuvataajuudelle, renderöijälle ja FPS-laskurille. Kolme viimeistä vaativat ennen ympäristömuuttujia.",
+    "Korjattu: kun CouchDoom oli taustalla, ensimmäinen napsautus vain toi sen eteen. Nyt se tekee myös sen, mitä napsautit.",
+    "Korjattu: alkumusiikki saattoi hiljentyä selatessasi tai jäädä soimaan seuraavan kappaleen taustalle.",
+    "Korjattu: kirjoitusvirhe tiedostossa state/settings.ini nollasi asetuksesi ja suosikkisi, ja tiedoston tallentaminen toisella merkistöllä saattoi estää CouchDoomin käynnistymisen. Jos osaa tiedostosta ei voi lukea, siitä säilytetään nyt kopio nimellä settings-damaged.ini.",
+    "Korjattu: modit, joissa on vain kopio pelin ENDOOM-ruudusta, näyttivät sen omanaan.",
+    "Korjattu: macOS:ssä vieritys kulki väärään suuntaan, kun luonnollinen vieritys oli käytössä.",
+    "Ensimmäinen käynnistys päivityksen jälkeen valmistelee alkukuvat ja -musiikit uudelleen, vain kerran. Laskuri näyttää etenemisen."
+  ]
+}

@@ -37,7 +37,7 @@ def wanted() -> set[str]:
     chars = two_byte("shift_jis", range(0x81, 0xFD)) | two_byte("gb2312", range(0xA1, 0xF8))
     chars |= two_byte("big5", range(0xA1, 0xC7)) | two_byte("euc_kr", range(0xA1, 0xFE))
     chars |= {chr(c) for low, high in ((0x3000, 0x30FF), (0x3130, 0x318F), (0xFF00, 0xFFEF)) for c in range(low, high + 1)}
-    for path in LOCALES.glob("*.json"):
+    for path in LOCALES.rglob("*.json"):
         chars |= set(path.read_text(encoding="utf-8"))
     return {c for c in chars if ord(c) >= 0x1100}  # Latin, Greek and Cyrillic come from other fonts
 

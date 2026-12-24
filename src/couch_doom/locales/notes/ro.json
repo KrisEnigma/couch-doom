@@ -1,0 +1,38 @@
+{
+  "1.4.1": [
+    "Dacă ai sărit peste 1.4.0: a adus Modul prezentare, topirea ecranului din Doom, 32 de limbi și source porturi clasice fără launcher.",
+    "Linux și Steam Deck: RetroDECK funcționează ca launcher. CouchDoom listează fișierele .doom și IWAD-urile din folderul roms/doom și le pornește prin RetroDECK.",
+    "Notele de versiune sunt acum în limba ta, începând cu 1.4.0. Ajutorul are o filă Noutăți în care le poți reciti.",
+    "Anunțul de actualizare menționează versiunile peste care ai sărit, fiindcă sunt incluse și modificările lor.",
+    "Remediat: pe Linux, CouchDoom nu detecta fereastra unui joc instalat din Discover sau Flathub și continua să deseneze ecranul de încărcare în spatele ei timp de până la 45 de secunde."
+  ],
+  "1.4.0": [
+    "Mod prezentare: după două minute de inactivitate, imaginile jocurilor tale umplu ecranul cu logourile și muzica lor, iar din când în când biblioteca ta trece ca un perete de coperte. Schimbă timpul de așteptare sau dezactivează-l din meniu.",
+    "La pornirea unui joc, ecranul se topește acum dezvăluind imaginea lui de încărcare, ca tranziția din Doom.",
+    "Încă 27 de limbi, 32 în total, printre care italiana, poloneza, rusa, japoneza și chineza.",
+    "Source porturile clasice funcționează fără launcher: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro și Eternity Engine.",
+    "Ecranele ENDOOM apar acum pe un monitor de PC în stilul anului 1993 care se aprinde, cu fontul DOS și text care clipește. Și jocurile originale le arată pe ale lor.",
+    "Controler: L3 sare acum la ultimul joc jucat, ceea ce înainte făcea B. Pe tastatura de pe ecran, LB și RB mută acum un cursor prin text, Y scrie un spațiu, iar Start finalizează.",
+    "Numele piesei de titlu apare câteva secunde când începe, împreună cu artistul, dacă este cunoscut.",
+    "Muzica de titlu se repetă acum cât timp rămâi pe un joc, în loc să cânte o singură dată.",
+    "Muzica de titlu păstrează un volum mai uniform între jocuri. Acum sunt nivelate și MP3, OGG și alte piese înregistrate, nu doar MIDI.",
+    "Steam Deck: descărcarea pentru Linux include acum un folder steam-deck cu un script de adăugare în Steam și imagini opționale pentru bibliotecă.",
+    "Linux și Steam Deck: UZDoom instalat din Discover sau Flathub este găsit acum automat, așa cum era deja GZDoom.",
+    "Categoriile arată coperțile jocurilor lor în spatele numelui.",
+    "Listă mai curată: jocul selectat nu se mai deplasează spre dreapta, iar numărul de jocuri de lângă un grup apare doar când acesta este închis.",
+    "Logo și pictogramă noi pentru CouchDoom.",
+    "Textul este mai ușor de citit pe culorile preluate din imaginea unui joc, mai ales galben, verde, albastru și mov.",
+    "Lista de jocuri, butoanele, filele, barele de derulare și indicațiile de butoane se luminează acum sub cursorul mouse-ului, cum făceau deja meniurile.",
+    "Noutățile se pot derula acum și arată toate modificările, nu doar primele cinci.",
+    "Fișierele readme scrise în Markdown apar acum fără marcaje.",
+    "SIGIL poate folosi logoul altei copii a sale din lista ta.",
+    "Ajutorul are un buton Donează, iar GITHUB deschide acolo pagina proiectului în loc de lista de probleme. Oferă și o actualizare în așteptare după ce alegi Amintește-mi mai târziu, nu doar după Nu-mi mai aminti.",
+    "state/settings.ini are opțiuni noi pentru muzica din Modul prezentare, rata de cadre în repaus, motorul de randare și un contor FPS. Ultimele trei necesitau înainte variabile de mediu.",
+    "Remediat: când CouchDoom era în fundal, primul clic doar îl aducea în față. Acum execută și acțiunea pe care ai dat clic.",
+    "Remediat: muzica de titlu se putea auzi tot mai încet în timp ce navigai sau putea continua sub piesa următoare.",
+    "Remediat: o greșeală de scriere în state/settings.ini îți reseta setările și favoritele, iar salvarea fișierului în altă codificare putea împiedica pornirea CouchDoom. Dacă o parte a fișierului nu poate fi citită, acum se păstrează o copie ca settings-damaged.ini.",
+    "Remediat: modurile care includ doar o copie a ecranului ENDOOM al unui joc îl arătau ca fiind al lor.",
+    "Remediat: pe macOS, derularea mergea invers când derularea naturală era activată.",
+    "Prima pornire după actualizare pregătește din nou imaginile și muzica de titlu, o singură dată. Un contor arată progresul."
+  ]
+}

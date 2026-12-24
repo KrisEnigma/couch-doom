@@ -10,8 +10,9 @@ from couch_doom import i18n, update
 
 @pytest.fixture(autouse=True)
 def _no_release_list(monkeypatch):
-    """Tests that fake the latest release must not ask GitHub for the others."""
+    """Tests that fake the latest release must not ask GitHub for the others, or for translations."""
     monkeypatch.setattr(update, "_fetch_all", lambda: [])
+    monkeypatch.setattr(update, "_fetch_notes", lambda tag, language: {})
 
 
 @pytest.fixture(autouse=True)

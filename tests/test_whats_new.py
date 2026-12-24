@@ -113,31 +113,63 @@ def test_whats_new_screen_shows_all_notes_and_scrolls():
 
 def test_history_has_every_release_up_to_this_one(tmp_path):
     path = _log(tmp_path)
-    assert [v for v, _ in whats_new.history("1.3.0", path)["sections"]] == ["1.3.0", "1.2.1", "1.2.0"]
-    assert [v for v, _ in whats_new.history("1.2.1", path)["sections"]] == ["1.2.1", "1.2.0"]
-    assert whats_new.history("1.3.0", tmp_path / "missing.md") is None
+    assert [v for v, _ in whats_new.history("1.3.0", path)] == ["1.3.0", "1.2.1", "1.2.0"]
+    assert [v for v, _ in whats_new.history("1.2.1", path)] == ["1.2.1", "1.2.0"]
+    assert whats_new.history("1.3.0", tmp_path / "missing.md") == []
 
 
-def test_the_bundled_changelog_covers_this_version():
-    from couch_doom import __version__
-    assert whats_new.history(__version__)["sections"][0][0] == __version__
+def test_every_release_since_1_4_0_is_translated_into_every_language():
+    """A release needs its notes in locales/notes/<language>.json, one entry per bullet, before it goes out."""
+    from couch_doom import __version__, i18n
+    from couch_doom.update import parse_version
+
+    releases = [(v, n) for v, n in whats_new.history(__version__) if parse_version(v) >= (1, 4, 0)]
+    assert releases[0][0] == __version__
+    for code in sorted(i18n.LANGUAGE_CODES - {"en"}):
+        i18n.set_language(code)
+        for version, notes in releases:
+            translation = whats_new.translated(version, notes)
+            assert translation != notes, f"{code} lacks {version}, or has another number of notes"
+            for ours, theirs in zip(notes, translation):
+                for name in ("CouchDoom", "RetroDECK", "UZDoom", "ENDOOM", "state/settings.ini", "LB", "GITHUB", "SIGIL"):
+                    assert name not in ours or name in theirs, f"{code} {version}: {name} in {theirs!r}"
 
 
-def test_help_opens_the_history_and_closing_it_returns_to_help():
+def test_a_translation_out_of_step_falls_back_to_english():
+    from couch_doom.update import in_step
+    assert in_step(["uno", "dos"], ["one", "two"]) == ["uno", "dos"]
+    for bad in (None, ["uno"], ["uno", ""], ["uno", 2], "ab"):
+        assert in_step(bad, ["one", "two"]) == ["one", "two"]
+
+
+def test_help_switches_between_the_guide_and_the_release_notes():
     from types import SimpleNamespace
     from couch_doom.gamepad import Action
-    from couch_doom.i18n import t as tr
     from couch_doom.ui import App
 
     app = App.__new__(App)
-    app.mode, app.whats_new, app.update_offer = "help", None, None
     app.input = SimpleNamespace(pad_mode=True, left_y=0.0, right_y=0.0)
     app._sound = lambda _name: None
-    assert ("L3", tr("update.whats_new")) in [(spec, label) for spec, label, _ in app._help_buttons()]
-    app._on_help_action(Action.LAUNCHER)
-    assert app.mode == "whatsnew" and app.whats_new["history"]
-    app._on_whats_new_action(Action.BACK)
-    assert app.mode == "help" and app.whats_new is None
+    app._open_help(1.0)
+    app.help_scroll = 50.0
+    app._on_help_action(Action.NEXT_SECTION)
+    assert (app.mode, app.help_tab, app.help_scroll) == ("help", 1, 0.0)
+    app._on_help_action(Action.LEFT)
+    assert (app.help_tab, app.help_scroll) == (0, 50.0)
+
+
+def test_update_notice_reads_the_new_release_in_the_players_language(monkeypatch):
+    from couch_doom import i18n, update
+
+    i18n.set_language("es")
+    monkeypatch.setattr(update, "_fetch_notes", lambda tag, language: {"1.6.0": [f"{tag} {language}"]})
+    assert update._in_language("v1.6.0", "1.6.0", ["One."]) == ["v1.6.0 es"]
+    assert update._in_language("v1.6.0", "1.6.0", ["One.", "Two."]) == ["One.", "Two."]
+
+    def missing(tag, language):
+        raise OSError("404")
+    monkeypatch.setattr(update, "_fetch_notes", missing)
+    assert update._in_language("v1.6.0", "1.6.0", ["One."]) == ["One."]
 
 
 def test_update_notice_names_the_skipped_releases(monkeypatch):

@@ -1,0 +1,38 @@
+{
+  "1.4.1": [
+    "1.4.0 sürümünü atladıysan: Demo modu, Doom'un ekran erimesi, 32 dil ve başlatıcı gerektirmeyen klasik kaynak port desteği o sürümle geldi.",
+    "Linux ve Steam Deck: RetroDECK bir başlatıcı olarak çalışır. CouchDoom, roms/doom klasöründeki .doom dosyalarını ve IWAD'ları listeler ve RetroDECK üzerinden başlatır.",
+    "Sürüm notları artık kendi dilinde, 1.4.0'dan itibaren. Yardım'daki Yenilikler sekmesinden onları yeniden okuyabilirsin.",
+    "Güncelleme bildirimi atladığın sürümleri de belirtir, çünkü onların değişiklikleri de birlikte gelir.",
+    "Düzeltildi: Linux'ta CouchDoom, Discover veya Flathub'dan kurulan bir oyunun penceresini fark etmiyor ve arkasında yükleme ekranını 45 saniyeye kadar çizmeye devam ediyordu."
+  ],
+  "1.4.0": [
+    "Demo modu: iki dakika boşta kalınca oyunlarının görselleri logoları ve müzikleriyle ekranı doldurur, arada bir de kitaplığın bir kapak duvarı olarak geçer. Süreyi menüden değiştir ya da oradan kapat.",
+    "Bir oyunu başlatınca ekran artık Doom'un kendi geçişindeki gibi eriyerek yükleme görseline dönüşür.",
+    "27 dil daha, toplam 32: İtalyanca, Lehçe, Rusça, Japonca ve Çince bunlardan bazıları.",
+    "Klasik kaynak portlar başlatıcı olmadan çalışır: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro ve Eternity Engine.",
+    "ENDOOM ekranları artık açılan 1993 tarzı bir PC monitöründe, DOS yazı tipi ve yanıp sönen metinle görünür. Orijinal oyunlar da kendilerininkini gösterir.",
+    "Oyun kumandası: L3 artık son oynanan oyuna atlar, bunu eskiden B yapıyordu. Ekran klavyesinde LB ve RB artık imleci metinde gezdirir, Y boşluk yazar, Start ise bitirir.",
+    "Başlık parçasının adı, çalmaya başladığında birkaç saniye görünür; biliniyorsa sanatçısıyla birlikte.",
+    "Başlık müziği artık bir kez çalmak yerine, bir oyunun üzerinde kaldığın sürece tekrarlanır.",
+    "Başlık müziğinin ses düzeyi oyunlar arasında daha dengeli. Artık yalnızca MIDI değil, MP3, OGG ve diğer kayıtlı parçalar da dengelenir.",
+    "Steam Deck: Linux paketi artık CouchDoom'u Steam'e ekleyen bir betik ve isteğe bağlı kitaplık görselleri içeren bir steam-deck klasörüyle gelir.",
+    "Linux ve Steam Deck: Discover veya Flathub'dan kurulan UZDoom artık, GZDoom gibi, otomatik bulunur.",
+    "Kategoriler, adlarının arkasında oyunlarının kapaklarını gösterir.",
+    "Daha sade liste: seçili oyun artık sağa kaymaz ve bir grubun yanındaki oyun sayısı yalnızca grup kapalıyken görünür.",
+    "Yeni CouchDoom logosu ve simgesi.",
+    "Metin, bir oyunun görselinden alınan renklerin üzerinde daha kolay okunur; özellikle sarı, yeşil, mavi ve morlarda.",
+    "Oyun listesi, düğmeler, sekmeler, kaydırma çubukları ve düğme ipuçları artık menüler gibi farenin altında aydınlanır.",
+    "Yenilikler artık kaydırılabilir ve yalnızca ilk beşi değil, tüm değişiklikleri listeler.",
+    "Markdown ile yazılmış readme dosyaları artık biçim işaretleri olmadan görünür.",
+    "SIGIL, listendeki başka bir kopyasının logosunu kullanabilir.",
+    "Yardım'da bir Bağış yap düğmesi var ve GITHUB orada artık sorunlar listesi yerine proje sayfasını açar. Yardım ayrıca bekleyen güncellemeyi yalnızca Bir daha hatırlatma'dan sonra değil, Sonra hatırlat'tan sonra da sunar.",
+    "state/settings.ini dosyasında Demo modu müziği, boştaki kare hızı, işleyici ve FPS sayacı için yeni seçenekler var. Son üçü önceden ortam değişkeni gerektiriyordu.",
+    "Düzeltildi: CouchDoom arka plandayken ilk tıklama onu yalnızca öne getiriyordu. Artık tıkladığın şeyi de yapıyor.",
+    "Düzeltildi: başlık müziği gezinirken kısılabiliyor ya da sonraki parçanın arka planında çalmaya devam edebiliyordu.",
+    "Düzeltildi: state/settings.ini içindeki bir yazım hatası ayarlarını ve favorilerini sıfırlıyordu; dosyayı başka bir kodlamayla kaydetmek de CouchDoom'un açılmasını engelleyebiliyordu. Dosyanın bir kısmı okunamazsa artık settings-damaged.ini adıyla bir kopyası saklanıyor.",
+    "Düzeltildi: yalnızca bir oyunun ENDOOM ekranının kopyasını içeren modlar onu kendilerininmiş gibi gösteriyordu.",
+    "Düzeltildi: macOS'ta doğal kaydırma açıkken kaydırma ters yönde çalışıyordu.",
+    "Güncellemeden sonraki ilk açılışta başlık görselleri ve müzikler bir kereliğine yeniden hazırlanır. Bir sayaç ne kadar ilerlediğini gösterir."
+  ]
+}

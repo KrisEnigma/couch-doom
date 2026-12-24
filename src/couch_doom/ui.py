@@ -46,7 +46,7 @@ from .melt import DoomMelt
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
 from .options import Options, OptionsError, Preset, prepare, unpack
 from .endoom import Endoom, find_endoom
-from .scriptfont import ScriptFont, is_arabic, is_cjk, needs_complex_shaping
+from .scriptfont import ScriptFont, break_spaceless, is_arabic, is_cjk, needs_complex_shaping
 from .readme import Readme, beside_stamp, find_readme, override_applies, stamp_needs_reread
 from .sfx import Sfx
 from .sources import SOURCES, Choice
@@ -1190,6 +1190,8 @@ class App:
         self.quit_at: float | None = None
         self.help_scroll = 0.0
         self.help_view = 0.0
+        self.help_tab = 0
+        self.help_scrolls = [0.0, 0.0]
         self.info_tab = 0
         self.info_scrolls = [0.0] * INFO_TAB_COUNT  # per-tab position, kept while the sheet is open
         self.info_scroll = 0.0
@@ -1448,24 +1450,9 @@ class App:
         self._sound("open")
 
     def _close_whats_new(self) -> None:
-        from_help = bool(self.whats_new and self.whats_new.get("history"))
         self.whats_new = None
         self.whats_new_scroll = self.whats_new_view = 0.0
         self._close_overlay()
-        if from_help:
-            self.mode = "help"
-
-    def _open_history(self) -> None:
-        """Every release's notes, from Help. The screen after an update shows once, so this is the way back to it."""
-        info = whats_new.history(__version__)
-        if info is None:
-            webbrowser.open(f"{REPO_URL}/releases")
-            return
-        self.whats_new = info
-        self.whats_new_opened = time.monotonic()
-        self.whats_new_scroll = self.whats_new_view = 0.0
-        self.mode = "whatsnew"
-        self._sound("open")
 
     # ---------- update notice ----------
 
@@ -4040,10 +4027,7 @@ class App:
                 self._on_action(Action.BACK, now, repeat=repeat)
             return
         if action == Action.HELP:
-            self.mode = "help"
-            self.help_scroll = self.help_view = 0.0
-            self.info_opened = now
-            self._sound("open")
+            self._open_help(now)
             return
         if action == Action.LAUNCHER:
             # The notice screen's hint names this button. Without it there was no way from a pad or keyboard to
@@ -4131,10 +4115,7 @@ class App:
         elif action == Action.RIGHT:
             self._set_menu_option(1, repeat=repeat)
         elif action == Action.HELP:
-            self.mode = "help"
-            self.help_scroll = self.help_view = 0.0
-            self.info_opened = time.monotonic()
-            self._sound("open")
+            self._open_help(time.monotonic())
         elif action == Action.CONFIRM:
             self._menu_pick(self.menu_sel)
 
@@ -4245,10 +4226,7 @@ class App:
         elif key == "launcher":
             self._open_picker()
         elif key == "help":
-            self.mode = "help"
-            self.help_scroll = self.help_view = 0.0
-            self.info_opened = time.monotonic()
-            self._sound("open")
+            self._open_help(time.monotonic())
         elif key == "quit":
             if self._sound("quit"):
                 self.quit_at = time.monotonic() + 0.7
@@ -4280,7 +4258,6 @@ class App:
         buttons: list[tuple[str, str, Callable]] = []
         if self.update_offer:
             buttons.append(("A" if pad else "KEY:ENTER", tr("help.update", version=self.update_offer.get("version", "")), lambda: self._open_update(self.update_offer)))
-        buttons.append(("L3" if pad else "KEY:F4", tr("update.whats_new"), self._open_history))
         buttons.append(("Y" if pad else "KEY:F5", tr("help.feedback"), lambda: webbrowser.open(REPO_URL)))
         buttons.append(("X" if pad else "KEY:TAB", tr("help.donate"), lambda: webbrowser.open(DONATE_URL)))
         return buttons
@@ -4313,14 +4290,31 @@ class App:
             self._open_update(self.update_offer)
         elif action == Action.CONFIRM:
             self._summon_caco(not self._caco)  # nothing else to confirm here, and nothing says so
-        elif action == Action.LAUNCHER:
-            self._open_history()
+        elif action in (Action.LEFT, Action.RIGHT, Action.PREV_SECTION, Action.NEXT_SECTION):
+            self._set_help_tab(1 - self.help_tab)
         elif action in (Action.SEARCH, Action.ISSUES):
             webbrowser.open(REPO_URL)
         elif action == Action.ALT:
             webbrowser.open(DONATE_URL)
         elif action in (Action.BACK, Action.HELP):
             self._close_overlay()
+
+    def _open_help(self, now: float) -> None:
+        self.mode = "help"
+        self.help_tab = 0
+        self.help_scrolls = [0.0, 0.0]
+        self.help_scroll = self.help_view = 0.0
+        self.info_opened = now
+        self._sound("open")
+
+    def _set_help_tab(self, tab: int) -> None:
+        """0 is the guide, 1 every release's notes: the screen after an update shows only once."""
+        if tab == self.help_tab:
+            return
+        self.help_scrolls[self.help_tab] = self.help_scroll
+        self.help_tab = tab
+        self.help_scroll = self.help_view = self.help_scrolls[tab]
+        self._sound("move")
 
     def _close_overlay(self) -> None:
         self.mode = "list"
@@ -5109,6 +5103,14 @@ class App:
             if font.size(trial)[0] <= max_w:
                 line = trial
                 continue
+            if broken := break_spaceless(line, word, lambda part: font.size(part)[0] <= max_w):
+                lines += broken[:-1]
+                line = broken[-1]
+                if max_lines is not None and len(lines) >= max_lines:
+                    lines = lines[:max_lines]
+                    lines[-1] = App._fit(lines[-1] + " …", font, max_w)
+                    return tuple(lines)
+                continue
             if line:
                 lines.append(line)
                 if max_lines is not None and len(lines) == max_lines:
@@ -5119,7 +5121,7 @@ class App:
                 line = word
                 continue
             if any(is_cjk(ch) for ch in word):
-                # Chinese/Japanese/Korean text has no spaces: wrap between characters.
+                # A Korean word wider than the line: wrap between characters.
                 for ch in word:
                     if line and font.size(line + ch)[0] > max_w:
                         lines.append(line)
@@ -5634,9 +5636,6 @@ class App:
             return [(("A",) if pad else ("KEY:ENTER",), tr("hint.choose"), (A.CONFIRM,)), (("B",) if pad else ("KEY:ESC",), tr("hint.close"), (A.BACK,))]
         if self.mode == "whatsnew":
             scrolls = self._whats_new_max_scroll() > 0
-            if self.whats_new and self.whats_new.get("history"):
-                scroll = [(("RS",) if pad else ("KEY:UP", "KEY:DOWN"), tr("hint.scroll"), () if pad else (A.UP, A.DOWN))]
-                return [*(scroll if scrolls else []), (("B",) if pad else ("KEY:ESC",), tr("hint.close"), (A.BACK,))]
             if pad:
                 scroll = [(("RS",), tr("hint.scroll"), ())] if scrolls else []
                 return [(("A",), tr("hint.continue"), (A.CONFIRM,)), *scroll]
@@ -6125,6 +6124,7 @@ class App:
         for version, notes in sections:
             if not notes:
                 continue
+            notes = whats_new.translated(version, notes)
             if labelled:
                 rows.append(("label", tr("whats_new.version", version=version)))
                 heights.append(label_h)
@@ -6173,14 +6173,9 @@ class App:
         self.hits.append(Hit(box, lambda: None, hand=False))
 
         x, y = box.x + pad, box.y + pad
-        history = bool(info.get("history"))
-        title = tr("update.whats_new") if history else tr("whats_new.title", version=info.get("version", ""))
-        self.screen.blit(self._text(title, self._font(40, bold=True), TEXT), (x, y))
+        self.screen.blit(self._text(tr("whats_new.title", version=info.get("version", "")), self._font(40, bold=True), TEXT), (x, y))
         previous = info.get("previous")
-        if history:
-            sub = tr("update.youre_on", current=info.get("version", ""))
-        else:
-            sub = tr("whats_new.from", previous=previous) if previous else tr("whats_new.updated")
+        sub = tr("whats_new.from", previous=previous) if previous else tr("whats_new.updated")
         self.screen.blit(self._text(sub, self._font(22), MUTED), (x, y + int(52 * s)))
 
         old_clip = self.screen.get_clip()
@@ -6188,10 +6183,9 @@ class App:
         line_y = body.y - int(view)
         for (kind, text), rh in zip(rows, heights):
             if line_y + rh >= body.y and line_y <= body.bottom:
-                if kind == "label":
-                    self.screen.blit(self._tracked(text, 15, self.theme.label, tracking=0.19), (body.x, line_y))
-                elif kind == "note":
-                    self.screen.blit(self._text(text, notes_font, MUTED), (body.x, line_y))
+                if text:
+                    ink = self._tracked(text, 15, self.theme.label, tracking=0.19) if kind == "label" else self._text(text, notes_font, MUTED)
+                    self.screen.blit(ink, (self._line_x(text, ink, body), line_y))
             line_y += rh
         self.screen.set_clip(old_clip)
 
@@ -6211,11 +6205,19 @@ class App:
         canvas.rect(self.screen, self.theme.accent, (rect.x, rect.y + int(10 * s), int(5 * s), rect.height - int(20 * s)))
         self.hits.append(Hit(rect, self._close_whats_new))
         font = self._font(31, bold=True)
-        self.screen.blit(self._text(tr("hint.close") if history else tr("whats_new.continue"), font, TEXT), (x, self._text_top(font, rect.centery)))
+        self.screen.blit(self._text(tr("whats_new.continue"), font, TEXT), (x, self._text_top(font, rect.centery)))
 
     def _help_rows(self, width: int) -> list[tuple[str, bool]]:
         body_font = self._font(21)
         rows: list[tuple[str, bool]] = []
+        if self.help_tab == 1:
+            for version, notes in whats_new.history(__version__):
+                rows.append((tr("whats_new.version", version=version), True))
+                for note in whats_new.translated(version, notes):
+                    wrapped = self._wrap(note, body_font, width - int(24 * self.s), None)
+                    rows.extend((("•  " if i == 0 else "    ") + line, False) for i, line in enumerate(wrapped))
+                rows.append(("", False))
+            return rows
         for heading, paragraph in help_sections():
             rows.append((heading, True))
             rows.extend((line, False) for line in self._wrap(paragraph, body_font, width, 100))
@@ -6225,11 +6227,11 @@ class App:
     def _help_metrics(self) -> tuple[pygame.Rect, pygame.Rect, list[tuple[str, bool]], list[int], int]:
         s = self.s
         width = min(self.w - 2 * self.margin, int(1040 * s))
-        height = min(self.h - self.footer_h - int(2 * self.margin), int(720 * s))
+        height = min(self.h - self.footer_h - int(2 * self.margin), int(766 * s))
         box = pygame.Rect(0, 0, width, height)
         box.center = (self.w // 2, (self.h - self.footer_h) // 2)
         pad = int(38 * s)
-        head_h = int(112 * s)
+        head_h = int(158 * s)  # the title, then the tabs
         foot_h = int(68 * s)  # the button row under the text
         body = pygame.Rect(box.x + pad, box.y + head_h, box.width - 2 * pad, box.height - head_h - foot_h - pad)
         rows = self._help_rows(body.width)
@@ -6259,11 +6261,12 @@ class App:
         title_font = self._font(40, bold=True)
         gap, inner, glyph_gap = int(12 * s), int(12 * s), int(8 * s)
         placed: list[tuple[pygame.Rect, pygame.Surface, pygame.Surface, Callable]] = []
-        self._draw_brand_title(tr("help.how_to"), title_font, x, y)
+        self._draw_brand_title(tr("help.how_to") if self.help_tab == 0 else f"CouchDoom {__version__}", title_font, x, y)
         if sofa := self._sofa(int(96 * s)):
             spot = sofa.get_rect(midright=(box.right - int(38 * s), y + title_font.get_height() // 2))
             self._blit_sofa(sofa, spot, now)
             self.hits.append(Hit(spot, lambda: self._summon_caco(not self._caco), hand=False))  # a secret, so nothing gives it away
+        self._draw_help_tabs(box, x, box.y + int(116 * s))
         # The buttons get their own row: beside the title they cut it off in most languages.
         left, buttons_cy = x, box.bottom - int(54 * s)
         logo = self._author_logo()
@@ -6301,10 +6304,9 @@ class App:
         line_y = body.y - int(self.help_view)
         for (text, is_head), row_h in zip(rows, heights):
             if line_y + row_h >= body.y and line_y <= body.bottom:
-                if is_head:
-                    self.screen.blit(self._tracked(text, 15, self.theme.label, tracking=0.19), (body.x, line_y))
-                elif text:
-                    self.screen.blit(self._text(text, self._font(21), (206, 194, 178)), (body.x, line_y))
+                if text:
+                    ink = self._tracked(text, 15, self.theme.label, tracking=0.19) if is_head else self._text(text, self._font(21), (206, 194, 178))
+                    self.screen.blit(ink, (self._line_x(text, ink, body), line_y))
             line_y += row_h
         self.screen.set_clip(old_clip)
         if total > body.height:
@@ -6316,6 +6318,45 @@ class App:
             track = pygame.Rect(track_x, body.y, max(2, int(4 * s)), body.height)
             self.screen.blit(draw.rounded_rect(track.width, thumb_h, 2 * s, TEXT if self._bar_lit("help", track) else MUTED), (track_x, thumb_y))
             self._scrollbar("help", track, thumb_h, max_scroll)
+
+    @staticmethod
+    def _line_x(text: str, ink: pygame.Surface, body: pygame.Rect) -> int:
+        """Arabic reads from the right edge."""
+        return body.right - ink.get_width() if any(is_arabic(ch) for ch in text) else body.x
+
+    def _draw_help_tabs(self, box: pygame.Rect, x: int, cy: int) -> None:
+        """The guide and the release notes, switched like the info sheet's tabs."""
+        s = self.s
+        pad_mode = self.input.pad_mode
+        font = self._font(17, bold=True)
+
+        def hit(width: int, click: Callable[[], None]) -> bool:
+            area = pygame.Rect(x - int(10 * s), cy - int(20 * s), width + int(20 * s), int(40 * s))
+            self.hits.append(Hit(area, click))
+            if hot := self._hot(area):
+                self.screen.blit(draw.rounded_rect(area.width, area.height, 8 * s, (255, 255, 255, 20)), area)
+            return hot
+
+        for side, action in (("left", Action.PREV_SECTION), ("right", Action.NEXT_SECTION)):
+            glyph = self.glyphs.get({"left": "LB", "right": "RB"}[side] if pad_mode else f"KEY:{side.upper()}")
+            if side == "right":
+                x -= int(8 * s)
+            hit(glyph.get_width(), self._act(action))
+            self.screen.blit(glyph, (x, cy - glyph.get_height() // 2))
+            x += glyph.get_width() + int(20 * s)
+            if side == "right":
+                break
+            for i, name in enumerate((tr("menu.help"), tr("update.whats_new"))):
+                name = name.upper()
+                active = i == self.help_tab
+                width = self._tracked(name, 17, TEXT, tracking=0.16).get_width()
+                lit = hit(width, lambda i=i: self._set_help_tab(i))
+                self.screen.blit(self._tracked(name, 17, TEXT if active or lit else DIM, tracking=0.16), (x, self._text_top(font, cy)))
+                if active:
+                    canvas.rect(self.screen, self.theme.accent, (x, cy + int(18 * s), width, max(2, int(3 * s))))
+                x += width + int(30 * s)
+        line_y = cy + int(24 * s)
+        canvas.rect(self.screen, (44, 37, 34), (box.x + int(38 * s), line_y, box.width - 2 * int(38 * s), max(1, int(s))))
 
     def _sofa(self, width: int) -> pygame.Surface | None:
         """CouchDoom's mark on its own, without the icon's tile."""

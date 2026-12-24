@@ -1,0 +1,38 @@
+{
+  "1.4.1": [
+    "Če si preskočil 1.4.0: prinesla je Predstavitveni način, Doomovo taljenje zaslona, 32 jezikov in klasične source porte brez zaganjalnika.",
+    "Linux in Steam Deck: RetroDECK deluje kot zaganjalnik. CouchDoom prikaže datoteke .doom in IWAD-e iz mape roms/doom ter jih zažene prek programa RetroDECK.",
+    "Opombe ob izdajah so zdaj v tvojem jeziku, od 1.4.0 naprej. Pomoč ima zavihek Kaj je novega, kjer jih lahko znova prebereš.",
+    "Obvestilo o posodobitvi našteje izdaje, ki si jih preskočil, saj posodobitev vključuje tudi njihove spremembe.",
+    "Popravljeno: v Linuxu CouchDoom ni zaznal okna igre, nameščene iz Discoverja ali Flathuba, zato je za njim še do 45 sekund risal nalagalni zaslon."
+  ],
+  "1.4.0": [
+    "Predstavitveni način: po dveh minutah nedejavnosti slike tvojih iger napolnijo zaslon z logotipi in glasbo, občasno pa se mimo zapelje tvoja knjižnica kot stena naslovnic. Čas spremeniš v meniju, kjer ga lahko tudi izklopiš.",
+    "Ob zagonu igre se zaslon zdaj stopi in razkrije njeno nalagalno sliko, kot pri prehodu v samem Doomu.",
+    "Še 27 jezikov, skupaj 32, med njimi italijanščina, poljščina, ruščina, japonščina in kitajščina.",
+    "Klasični source porti delujejo brez zaganjalnika: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro in Eternity Engine.",
+    "Zasloni ENDOOM se zdaj prikažejo na računalniškem monitorju v slogu leta 1993, ki se prižge, s pisavo DOS in utripajočim besedilom. Tudi izvirne igre pokažejo svoje.",
+    "Kontroler: L3 zdaj skoči na zadnjo igrano igro, kar je prej počel B. Na zaslonski tipkovnici LB in RB zdaj premikata kazalec po besedilu, Y vstavi presledek, Start pa konča vnos.",
+    "Ime naslovne skladbe se ob začetku prikaže za nekaj sekund, skupaj z izvajalcem, če je znan.",
+    "Naslovna glasba se zdaj ponavlja, dokler ostaneš na igri, namesto da bi se predvajala le enkrat.",
+    "Naslovna glasba ima med igrami bolj enakomerno glasnost. Zdaj se izravnajo tudi MP3, OGG in druge posnete skladbe, ne le MIDI.",
+    "Steam Deck: prenos za Linux zdaj vsebuje mapo steam-deck s skriptom za dodajanje v Steam in izbirnimi slikami za knjižnico.",
+    "Linux in Steam Deck: UZDoom, nameščen iz Discoverja ali Flathuba, se zdaj najde samodejno, tako kot prej GZDoom.",
+    "Kategorije v ozadju za imenom pokažejo naslovnice svojih iger.",
+    "Preglednejši seznam: izbrana igra se ne zamakne več v desno, število iger ob skupini pa se prikaže le, ko je zaprta.",
+    "Nov logotip in ikona CouchDoom.",
+    "Besedilo je bolje berljivo na barvah, vzetih iz slike igre, predvsem na rumeni, zeleni, modri in vijolični.",
+    "Seznam iger, gumbi, zavihki, drsniki in namigi za gumbe se zdaj pod kazalcem miške osvetlijo, kot so se že prej meniji.",
+    "Zaslon Kaj je novega zdaj omogoča pomikanje in pokaže vse spremembe, ne le prvih pet.",
+    "Datoteke readme, napisane v Markdownu, se zdaj prikažejo brez oznak.",
+    "SIGIL lahko uporabi logotip druge svoje kopije na tvojem seznamu.",
+    "Pomoč ima gumb Doniraj, GITHUB pa tam odpre stran projekta namesto seznama težav. Čakajočo posodobitev ponudi tudi po izbiri Opomni me pozneje, ne le po Ne opominjaj me več.",
+    "state/settings.ini ima nove možnosti za glasbo Predstavitvenega načina, hitrost sličic v mirovanju, izrisovalnik in števec FPS. Zadnje tri so prej zahtevale okoljske spremenljivke.",
+    "Popravljeno: ko je bil CouchDoom v ozadju, ga je prvi klik le prinesel v ospredje. Zdaj tudi izvede, kar si kliknil.",
+    "Popravljeno: naslovna glasba je lahko med brskanjem postajala tišja ali igrala naprej pod naslednjo skladbo.",
+    "Popravljeno: tipkarska napaka v state/settings.ini je ponastavila tvoje nastavitve in priljubljene, shranjevanje datoteke v drugem kodiranju pa je lahko preprečilo zagon programa CouchDoom. Če dela datoteke ni mogoče prebrati, se zdaj ohrani kopija kot settings-damaged.ini.",
+    "Popravljeno: modi, ki vsebujejo le kopijo zaslona ENDOOM iz igre, so ga kazali kot svojega.",
+    "Popravljeno: v macOS je pomikanje ob vklopljenem naravnem pomikanju teklo v napačno smer.",
+    "Prvi zagon po posodobitvi enkrat znova pripravi naslovne slike in glasbo. Števec kaže napredek."
+  ]
+}

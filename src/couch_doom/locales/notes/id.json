@@ -1,0 +1,38 @@
+{
+  "1.4.1": [
+    "Jika Anda melewatkan 1.4.0: versi itu menghadirkan Mode demo, efek layar meleleh khas Doom, 32 bahasa, dan source port klasik tanpa launcher.",
+    "Linux dan Steam Deck: RetroDECK berfungsi sebagai launcher. CouchDoom menampilkan file .doom dan IWAD di folder roms/doom miliknya, lalu menjalankannya melalui RetroDECK.",
+    "Catatan rilis kini tersedia dalam bahasa Anda, mulai dari 1.4.0. Bantuan memiliki tab Yang baru untuk membacanya lagi.",
+    "Pemberitahuan pembaruan menyebutkan versi yang Anda lewatkan, karena perubahannya juga ikut disertakan.",
+    "Diperbaiki: di Linux, CouchDoom tidak mendeteksi jendela game yang dipasang dari Discover atau Flathub, sehingga layar pemuatan terus digambar di belakangnya hingga 45 detik."
+  ],
+  "1.4.0": [
+    "Mode demo: setelah dua menit tanpa aktivitas, gambar judul game Anda memenuhi layar bersama logo dan musiknya, dan sesekali koleksi Anda lewat sebagai dinding sampul. Ubah waktunya atau matikan di menu.",
+    "Saat memulai game, layar kini meleleh menjadi gambar pemuatannya, seperti transisi layar Doom sendiri.",
+    "27 bahasa tambahan, total 32, termasuk Italia, Polandia, Rusia, Jepang, dan Tionghoa.",
+    "Source port klasik berfungsi tanpa launcher: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro, dan Eternity Engine.",
+    "Layar ENDOOM kini muncul di monitor PC bergaya 1993 yang menyala, dengan font DOS dan teks berkedip. Game aslinya juga menampilkan miliknya.",
+    "Kontroler: L3 kini melompat ke game yang terakhir dimainkan, yang sebelumnya memakai B. Di keyboard layar, LB dan RB kini menggerakkan kursor di dalam teks, Y mengetik spasi, dan Start untuk selesai.",
+    "Nama lagu judul tampil beberapa detik saat mulai diputar, beserta artisnya jika diketahui.",
+    "Musik layar judul kini berulang selama Anda berada di sebuah game, bukan hanya diputar sekali.",
+    "Volume musik layar judul lebih merata antar-game. Volume lagu MP3, OGG, dan rekaman lainnya kini juga disetarakan, bukan hanya MIDI.",
+    "Steam Deck: unduhan Linux kini menyertakan folder steam-deck berisi skrip untuk menambahkan CouchDoom ke Steam dan gambar pustaka opsional.",
+    "Linux dan Steam Deck: UZDoom yang dipasang dari Discover atau Flathub kini ditemukan secara otomatis, seperti GZDoom sebelumnya.",
+    "Kategori menampilkan sampul game di belakang namanya.",
+    "Daftar lebih rapi: game yang dipilih tidak lagi bergeser ke kanan, dan jumlah game di samping grup hanya tampil saat grup ditutup.",
+    "Logo dan ikon CouchDoom baru.",
+    "Teks lebih mudah dibaca di atas warna yang diambil dari gambar game, terutama kuning, hijau, biru, dan ungu.",
+    "Daftar game, tombol, tab, bilah gulir, dan petunjuk tombol kini menyala di bawah mouse, seperti halnya menu selama ini.",
+    "Yang baru kini bisa digulir dan menampilkan semua perubahan, bukan hanya lima yang pertama.",
+    "Readme yang ditulis dalam Markdown kini tampil tanpa tanda formatnya.",
+    "SIGIL bisa memakai logo dari salinan lain di daftar Anda.",
+    "Bantuan memiliki tombol Donasi, dan GITHUB di sana membuka halaman proyek, bukan daftar masalahnya. Bantuan juga menawarkan pembaruan yang tertunda setelah Anda memilih Ingatkan nanti, bukan hanya setelah Jangan ingatkan lagi.",
+    "state/settings.ini memiliki opsi baru untuk musik Mode demo, laju bingkai saat diam, perender, dan penghitung FPS. Tiga yang terakhir sebelumnya memerlukan variabel lingkungan.",
+    "Diperbaiki: saat CouchDoom ada di latar belakang, klik pertama hanya membawanya ke depan. Kini klik itu juga menjalankan apa yang Anda klik.",
+    "Diperbaiki: musik layar judul bisa mengecil saat Anda menjelajah, atau terus diputar di latar belakang lagu berikutnya.",
+    "Diperbaiki: salah ketik di state/settings.ini mereset pengaturan dan favorit Anda, dan menyimpan file dengan pengodean lain bisa membuat CouchDoom gagal dibuka. Jika sebagian file tidak bisa dibaca, salinannya kini disimpan sebagai settings-damaged.ini.",
+    "Diperbaiki: mod yang hanya berisi salinan ENDOOM sebuah game menampilkannya sebagai miliknya sendiri.",
+    "Diperbaiki: di macOS, arah gulir terbalik saat pengguliran alami aktif.",
+    "Pembukaan pertama setelah pembaruan menyiapkan ulang gambar dan musik judul, sekali saja. Penghitung menunjukkan kemajuannya."
+  ]
+}

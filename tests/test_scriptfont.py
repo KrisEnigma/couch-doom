@@ -55,6 +55,34 @@ def test_cjk_text_wraps_between_characters():
     assert all(font.size(line)[0] <= 160 for line in lines)
 
 
+def test_mixed_japanese_fills_the_line_and_keeps_words_and_punctuation_together():
+    pygame.font.init()
+    font = ScriptFont("Barlow-Regular.ttf", 20)
+    text = "リリースノートが 1.4.0 以降、お使いの言語で読めるようになりました。ヘルプの「新機能」タブでPrBoom+、CouchDoomも読み返せます。"
+    for width in range(120, 420, 7):
+        lines = App._wrap(text, font, width, None)
+        assert "".join(lines).replace(" ", "") == text.replace(" ", "")
+        assert all(font.size(line)[0] <= width for line in lines)
+        assert not any(line[0] in "、。」" or line[-1] == "「" for line in lines), (width, lines)
+        assert any("PrBoom+" in line for line in lines) and any("CouchDoom" in line for line in lines)
+    assert App._wrap(text, font, 400, None)[0].startswith("リリースノートが 1.4.0 以降")
+    assert len(App._wrap(text, font, 120, 2)) == 2
+
+
+def test_arabic_measures_the_same_word_by_word():
+    pygame.font.init()
+    font = ScriptFont("Barlow-Regular.ttf", 21)
+    for text in load_catalog("ar").values():
+        assert abs(font.size(text)[0] - font._size(text)[0]) <= 2 + text.count(" "), text
+
+
+def test_korean_words_stay_whole():
+    pygame.font.init()
+    font = ScriptFont("Barlow-Regular.ttf", 20)
+    text = "업데이트 알림에 건너뛴 버전이 표시됩니다."
+    assert " ".join(App._wrap(text, font, 150, None)) == text
+
+
 def test_every_script_fits_above_the_shared_baseline():
     """Text is placed by Barlow's ascent, so no fallback's ink may start above the top of the line."""
     pygame.font.init()
