@@ -153,6 +153,7 @@
   "update.youre_on": "Używasz {current}",
   "update.whats_new": "Co nowego",
   "update.more_notes": "Więcej zmian na stronie wydania.",
+  "update.also": "Zawiera też zmiany z {versions}.",
   "update.checking": "Pobieranie informacji o aktualizacji…",
   "update.downloading_mb_of": "Pobieranie: {done} z {total} MB",
   "update.downloading_mb": "Pobieranie: {done} MB",

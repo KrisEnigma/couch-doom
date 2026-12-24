@@ -153,6 +153,7 @@
   "update.youre_on": "Şu anki sürüm: {current}",
   "update.whats_new": "Yenilikler",
   "update.more_notes": "Diğer değişiklikler sürüm sayfasında.",
+  "update.also": "Şu sürümlerdeki değişiklikleri de içerir: {versions}.",
   "update.checking": "Güncelleme alınıyor…",
   "update.downloading_mb_of": "İndiriliyor: {done} / {total} MB",
   "update.downloading_mb": "İndiriliyor: {done} MB",

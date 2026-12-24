@@ -153,6 +153,7 @@
   "update.youre_on": "Uporabljaš {current}",
   "update.whats_new": "Kaj je novega",
   "update.more_notes": "Več sprememb na strani izdaje.",
+  "update.also": "Vključuje tudi spremembe iz {versions}.",
   "update.checking": "Pridobivanje posodobitve…",
   "update.downloading_mb_of": "Prenašanje: {done} od {total} MB",
   "update.downloading_mb": "Prenašanje: {done} MB",

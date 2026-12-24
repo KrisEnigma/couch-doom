@@ -153,6 +153,7 @@
   "update.youre_on": "目前版本：{current}",
   "update.whats_new": "新內容",
   "update.more_notes": "更多變更見發行頁面。",
+  "update.also": "也包含 {versions} 的變更。",
   "update.checking": "正在取得更新…",
   "update.downloading_mb_of": "正在下載：{done} / {total} MB",
   "update.downloading_mb": "正在下載：{done} MB",

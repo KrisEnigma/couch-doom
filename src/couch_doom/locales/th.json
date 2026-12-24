@@ -153,6 +153,7 @@
   "update.youre_on": "คุณกำลังใช้ {current}",
   "update.whats_new": "มีอะไรใหม่",
   "update.more_notes": "ดูรายการเปลี่ยนแปลงเพิ่มเติมที่หน้าเผยแพร่",
+  "update.also": "รวมการเปลี่ยนแปลงจาก {versions} ด้วย",
   "update.checking": "กำลังดึงข้อมูลอัปเดต…",
   "update.downloading_mb_of": "กำลังดาวน์โหลด: {done} จาก {total} MB",
   "update.downloading_mb": "กำลังดาวน์โหลด: {done} MB",

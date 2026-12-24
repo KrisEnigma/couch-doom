@@ -153,6 +153,7 @@
   "update.youre_on": "Käytössäsi on {current}",
   "update.whats_new": "Uutta",
   "update.more_notes": "Lisää muutoksia julkaisusivulla.",
+  "update.also": "Sisältää myös muutokset versioista {versions}.",
   "update.checking": "Haetaan päivitystä…",
   "update.downloading_mb_of": "Ladataan: {done} / {total} MB",
   "update.downloading_mb": "Ladataan: {done} MB",

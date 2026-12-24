@@ -153,6 +153,7 @@
   "update.youre_on": "Je gebruikt {current}",
   "update.whats_new": "Wat is er nieuw",
   "update.more_notes": "Meer wijzigingen op de releasepagina.",
+  "update.also": "Bevat ook de wijzigingen uit {versions}.",
   "update.checking": "Update ophalen…",
   "update.downloading_mb_of": "Downloaden: {done} van {total} MB",
   "update.downloading_mb": "Downloaden: {done} MB",

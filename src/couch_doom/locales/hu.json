@@ -153,6 +153,7 @@
   "update.youre_on": "Jelenlegi verzió: {current}",
   "update.whats_new": "Újdonságok",
   "update.more_notes": "További változások a kiadás oldalán.",
+  "update.also": "Ezek változásait is tartalmazza: {versions}.",
   "update.checking": "Frissítés lekérése…",
   "update.downloading_mb_of": "Letöltés: {done} / {total} MB",
   "update.downloading_mb": "Letöltés: {done} MB",

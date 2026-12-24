@@ -153,6 +153,7 @@
   "update.youre_on": "Anda memakai {current}",
   "update.whats_new": "Yang baru",
   "update.more_notes": "Perubahan lainnya ada di halaman rilis.",
+  "update.also": "Juga mencakup perubahan dari {versions}.",
   "update.checking": "Mengambil pembaruan…",
   "update.downloading_mb_of": "Mengunduh: {done} dari {total} MB",
   "update.downloading_mb": "Mengunduh: {done} MB",

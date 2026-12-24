@@ -153,6 +153,7 @@
   "update.youre_on": "現在のバージョン: {current}",
   "update.whats_new": "新機能",
   "update.more_notes": "その他の変更はリリースページで確認できます。",
+  "update.also": "{versions} の変更も含まれます。",
   "update.checking": "更新を取得中…",
   "update.downloading_mb_of": "ダウンロード中: {done} / {total} MB",
   "update.downloading_mb": "ダウンロード中: {done} MB",

@@ -153,6 +153,7 @@
   "update.youre_on": "Използвате {current}",
   "update.whats_new": "Какво ново",
   "update.more_notes": "Още промени на страницата на изданието.",
+  "update.also": "Включва и промените от {versions}.",
   "update.checking": "Извличане на обновлението…",
   "update.downloading_mb_of": "Изтегляне: {done} от {total} MB",
   "update.downloading_mb": "Изтегляне: {done} MB",

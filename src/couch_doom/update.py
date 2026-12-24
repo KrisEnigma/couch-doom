@@ -16,6 +16,7 @@ import certifi
 from . import log
 
 API = "https://api.github.com/repos/KrisEnigma/CouchDoom/releases/latest"
+ALL_API = "https://api.github.com/repos/KrisEnigma/CouchDoom/releases?per_page=50"
 TIMEOUT = 10.0
 MAX_NOTES = 5
 
@@ -64,9 +65,29 @@ def _fetch_latest() -> dict:
     if test_manifest:
         with open(test_manifest, encoding="utf-8") as stream:
             return json.load(stream)
-    req = urllib.request.Request(API, headers={"User-Agent": "CouchDoom", "Accept": "application/vnd.github+json"})
+    return _get(API)
+
+
+def _get(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "CouchDoom", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT, context=https_context()) as resp:
         return json.load(resp)
+
+
+def _fetch_all() -> list:
+    if os.environ.get("COUCHDOOM_UPDATE_TEST_MANIFEST"):
+        return _fetch_latest().get("releases", [])
+    return _get(ALL_API)
+
+
+def _between(current: str, latest: str) -> list[str]:
+    """Releases the player skipped, oldest first. The notice only shows the latest one's notes, so it names these."""
+    try:
+        tags = [str(r["tag_name"]).lstrip("vV") for r in _fetch_all() if not r.get("draft") and not r.get("prerelease")]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        log.write("release list failed", f"{type(exc).__name__}: {exc}")
+        return []
+    return sorted((t for t in tags if is_newer(t, current) and is_newer(latest, t)), key=parse_version)
 
 
 def _release_asset(data: dict, tag: str, target: str | None) -> ReleaseAsset | None:
@@ -166,7 +187,7 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
     notes = whats_new(body, version)
     native_arm = (target or "").endswith("arm64")
     return {"version": version, "current": current, "notes": notes[:MAX_NOTES],
-            "more_notes": len(notes) > MAX_NOTES, "url": url, "remind": not held, "arch_switch": switching,
+            "more_notes": len(notes) > MAX_NOTES, "between": _between(current, version), "url": url, "remind": not held, "arch_switch": switching,
             "native_label": "Apple Silicon" if native_arm else "Intel",
             "running_label": "Intel" if native_arm else "Apple Silicon",
             "asset": _release_asset(data, tag, target)}

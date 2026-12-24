@@ -2,6 +2,16 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it.
 
+**New in 1.4.1**
+
+- If you skipped 1.4.0: it brought Attract mode, Doom's screen melt, 32 languages and classic source ports without a launcher.
+- Linux and Steam Deck: RetroDECK works as a launcher. CouchDoom lists the `.doom` files and IWADs in its `roms/doom` folder and starts them through RetroDECK.
+- Help has a What's new button with the notes of every release.
+- The update notice now names the releases you skipped, since their changes come with it too.
+- Fixed: on Linux, CouchDoom didn't notice the window of a game installed from Discover or Flathub, so it kept drawing the loading screen behind it for up to 45 seconds.
+
+Coming from 1.3.0 or older? 1.4.0 was the big one: [see everything it added](https://github.com/KrisEnigma/CouchDoom/releases/tag/v1.4.0).
+
 **New in 1.4.0**
 
 - Attract mode: after two idle minutes, your games' title art fills the screen with their logos and music, and now and then your library passes by as a wall of covers. Change the timer or turn it off in the menu.

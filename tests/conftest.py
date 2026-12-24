@@ -5,7 +5,13 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pytest
 
-from couch_doom import i18n
+from couch_doom import i18n, update
+
+
+@pytest.fixture(autouse=True)
+def _no_release_list(monkeypatch):
+    """Tests that fake the latest release must not ask GitHub for the others."""
+    monkeypatch.setattr(update, "_fetch_all", lambda: [])
 
 
 @pytest.fixture(autouse=True)

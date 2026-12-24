@@ -109,3 +109,50 @@ def test_whats_new_screen_shows_all_notes_and_scrolls():
     assert app.whats_new_scroll <= max_scroll
     app._on_whats_new_action(Action.UP)
     assert app.whats_new_scroll < max_scroll
+
+
+def test_history_has_every_release_up_to_this_one(tmp_path):
+    path = _log(tmp_path)
+    assert [v for v, _ in whats_new.history("1.3.0", path)["sections"]] == ["1.3.0", "1.2.1", "1.2.0"]
+    assert [v for v, _ in whats_new.history("1.2.1", path)["sections"]] == ["1.2.1", "1.2.0"]
+    assert whats_new.history("1.3.0", tmp_path / "missing.md") is None
+
+
+def test_the_bundled_changelog_covers_this_version():
+    from couch_doom import __version__
+    assert whats_new.history(__version__)["sections"][0][0] == __version__
+
+
+def test_help_opens_the_history_and_closing_it_returns_to_help():
+    from types import SimpleNamespace
+    from couch_doom.gamepad import Action
+    from couch_doom.i18n import t as tr
+    from couch_doom.ui import App
+
+    app = App.__new__(App)
+    app.mode, app.whats_new, app.update_offer = "help", None, None
+    app.input = SimpleNamespace(pad_mode=True, left_y=0.0, right_y=0.0)
+    app._sound = lambda _name: None
+    assert ("L3", tr("update.whats_new")) in [(spec, label) for spec, label, _ in app._help_buttons()]
+    app._on_help_action(Action.LAUNCHER)
+    assert app.mode == "whatsnew" and app.whats_new["history"]
+    app._on_whats_new_action(Action.BACK)
+    assert app.mode == "help" and app.whats_new is None
+
+
+def test_update_notice_names_the_skipped_releases(monkeypatch):
+    from couch_doom import ui, update
+
+    tags = ["v1.6.0", "v1.5.0", "v1.4.2", "v1.4.1", "v1.4.0"]
+    releases = [{"tag_name": tag} for tag in tags] + [{"tag_name": "v1.5.5", "prerelease": True}]
+    monkeypatch.setattr(update, "_fetch_all", lambda: releases)
+    assert update._between("1.4.1", "1.6.0") == ["1.4.2", "1.5.0"]
+    assert update._between("1.5.0", "1.6.0") == []
+    assert ui.update_also({"between": []}) == ""
+    assert "1.4.2, 1.5.0" in ui.update_also({"between": ["1.4.2", "1.5.0"]})
+    assert "1.4.1 – 1.6.0" in ui.update_also({"between": ["1.4.1", "1.4.2", "1.5.0", "1.6.0"]})
+
+    def offline():
+        raise OSError("offline")
+    monkeypatch.setattr(update, "_fetch_all", offline)
+    assert update._between("1.4.1", "1.6.0") == []

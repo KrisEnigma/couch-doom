@@ -153,6 +153,7 @@
   "update.youre_on": "Du använder {current}",
   "update.whats_new": "Nyheter",
   "update.more_notes": "Fler ändringar finns på utgivningssidan.",
+  "update.also": "Innehåller även ändringarna från {versions}.",
   "update.checking": "Hämtar uppdatering…",
   "update.downloading_mb_of": "Hämtar: {done} av {total} MB",
   "update.downloading_mb": "Hämtar: {done} MB",

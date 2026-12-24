@@ -153,6 +153,7 @@
   "update.youre_on": "当前版本：{current}",
   "update.whats_new": "新内容",
   "update.more_notes": "更多更改见发布页面。",
+  "update.also": "还包含 {versions} 的更改。",
   "update.checking": "正在获取更新…",
   "update.downloading_mb_of": "正在下载：{done} / {total} MB",
   "update.downloading_mb": "正在下载：{done} MB",

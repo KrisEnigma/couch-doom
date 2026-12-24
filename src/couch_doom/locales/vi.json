@@ -153,6 +153,7 @@
   "update.youre_on": "Bạn đang dùng {current}",
   "update.whats_new": "Có gì mới",
   "update.more_notes": "Xem thêm thay đổi trên trang phát hành.",
+  "update.also": "Bao gồm cả các thay đổi từ {versions}.",
   "update.checking": "Đang lấy bản cập nhật…",
   "update.downloading_mb_of": "Đang tải xuống: {done} / {total} MB",
   "update.downloading_mb": "Đang tải xuống: {done} MB",

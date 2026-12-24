@@ -153,6 +153,7 @@
   "update.youre_on": "У вас встановлено {current}",
   "update.whats_new": "Що нового",
   "update.more_notes": "Більше змін на сторінці релізу.",
+  "update.also": "Також містить зміни з {versions}.",
   "update.checking": "Отримання оновлення…",
   "update.downloading_mb_of": "Завантаження: {done} з {total} МБ",
   "update.downloading_mb": "Завантаження: {done} МБ",

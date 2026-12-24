@@ -153,6 +153,7 @@
   "update.youre_on": "Έχετε την έκδοση {current}",
   "update.whats_new": "Τι νέο υπάρχει",
   "update.more_notes": "Περισσότερες αλλαγές στη σελίδα έκδοσης.",
+  "update.also": "Περιλαμβάνει και τις αλλαγές από {versions}.",
   "update.checking": "Λήψη ενημέρωσης…",
   "update.downloading_mb_of": "Λήψη: {done} από {total} MB",
   "update.downloading_mb": "Λήψη: {done} MB",

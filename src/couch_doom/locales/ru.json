@@ -153,6 +153,7 @@
   "update.youre_on": "Установлена версия {current}",
   "update.whats_new": "Что нового",
   "update.more_notes": "Больше изменений на странице релиза.",
+  "update.also": "Также включает изменения из {versions}.",
   "update.checking": "Получение обновления…",
   "update.downloading_mb_of": "Загрузка: {done} из {total} МБ",
   "update.downloading_mb": "Загрузка: {done} МБ",

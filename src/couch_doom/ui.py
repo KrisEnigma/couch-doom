@@ -194,6 +194,14 @@ def _help_facts() -> dict[str, str]:
     return {"version": __version__, "log": log.display_path()}
 
 
+def update_also(info: dict) -> str:
+    """Names the releases skipped on the way to this one, whose changes also come with it."""
+    versions = info.get("between") or []
+    if not versions:
+        return ""
+    return tr("update.also", versions=", ".join(versions) if len(versions) <= 3 else f"{versions[0]} – {versions[-1]}")
+
+
 def update_title(info: dict) -> str:
     if info.get("arch_switch"):
         return tr("update.native", kind=info.get("native_label", ""))
@@ -1440,9 +1448,24 @@ class App:
         self._sound("open")
 
     def _close_whats_new(self) -> None:
+        from_help = bool(self.whats_new and self.whats_new.get("history"))
         self.whats_new = None
         self.whats_new_scroll = self.whats_new_view = 0.0
         self._close_overlay()
+        if from_help:
+            self.mode = "help"
+
+    def _open_history(self) -> None:
+        """Every release's notes, from Help. The screen after an update shows once, so this is the way back to it."""
+        info = whats_new.history(__version__)
+        if info is None:
+            webbrowser.open(f"{REPO_URL}/releases")
+            return
+        self.whats_new = info
+        self.whats_new_opened = time.monotonic()
+        self.whats_new_scroll = self.whats_new_view = 0.0
+        self.mode = "whatsnew"
+        self._sound("open")
 
     # ---------- update notice ----------
 
@@ -4257,6 +4280,7 @@ class App:
         buttons: list[tuple[str, str, Callable]] = []
         if self.update_offer:
             buttons.append(("A" if pad else "KEY:ENTER", tr("help.update", version=self.update_offer.get("version", "")), lambda: self._open_update(self.update_offer)))
+        buttons.append(("L3" if pad else "KEY:F4", tr("update.whats_new"), self._open_history))
         buttons.append(("Y" if pad else "KEY:F5", tr("help.feedback"), lambda: webbrowser.open(REPO_URL)))
         buttons.append(("X" if pad else "KEY:TAB", tr("help.donate"), lambda: webbrowser.open(DONATE_URL)))
         return buttons
@@ -4289,6 +4313,8 @@ class App:
             self._open_update(self.update_offer)
         elif action == Action.CONFIRM:
             self._summon_caco(not self._caco)  # nothing else to confirm here, and nothing says so
+        elif action == Action.LAUNCHER:
+            self._open_history()
         elif action in (Action.SEARCH, Action.ISSUES):
             webbrowser.open(REPO_URL)
         elif action == Action.ALT:
@@ -5608,6 +5634,9 @@ class App:
             return [(("A",) if pad else ("KEY:ENTER",), tr("hint.choose"), (A.CONFIRM,)), (("B",) if pad else ("KEY:ESC",), tr("hint.close"), (A.BACK,))]
         if self.mode == "whatsnew":
             scrolls = self._whats_new_max_scroll() > 0
+            if self.whats_new and self.whats_new.get("history"):
+                scroll = [(("RS",) if pad else ("KEY:UP", "KEY:DOWN"), tr("hint.scroll"), () if pad else (A.UP, A.DOWN))]
+                return [*(scroll if scrolls else []), (("B",) if pad else ("KEY:ESC",), tr("hint.close"), (A.BACK,))]
             if pad:
                 scroll = [(("RS",), tr("hint.scroll"), ())] if scrolls else []
                 return [(("A",), tr("hint.continue"), (A.CONFIRM,)), *scroll]
@@ -5998,6 +6027,9 @@ class App:
         notes_h = (int(34 * s) + len(notes) * int(32 * s) + int(18 * s)) if notes else 0
         if info.get("more_notes"):
             notes_h += int(28 * s)
+        also = update_also(info)
+        if also:
+            notes_h += int(28 * s) if notes else int(46 * s)
         downloading = self.update_install_job is not None
         cancellable = self._update_cancellable()
         status, fraction = self._update_status() if downloading else ("", None)
@@ -6034,6 +6066,11 @@ class App:
                 more_font = self._font(18)
                 self.screen.blit(self._text(tr("update.more_notes"), more_font, self.theme.label), (x, y))
                 y += int(28 * s)
+        if also:
+            also_font = self._font(18)
+            self.screen.blit(self._text(self._fit(also, also_font, inner), also_font, self.theme.label), (x, y))
+            y += int(28 * s)
+        if notes or also:
             y += int(18 * s)
 
         name_font, sel_font, sub_font = self._font(31), self._font(31, bold=True), self._font(21)
@@ -6136,9 +6173,14 @@ class App:
         self.hits.append(Hit(box, lambda: None, hand=False))
 
         x, y = box.x + pad, box.y + pad
-        self.screen.blit(self._text(tr("whats_new.title", version=info.get("version", "")), self._font(40, bold=True), TEXT), (x, y))
+        history = bool(info.get("history"))
+        title = tr("update.whats_new") if history else tr("whats_new.title", version=info.get("version", ""))
+        self.screen.blit(self._text(title, self._font(40, bold=True), TEXT), (x, y))
         previous = info.get("previous")
-        sub = tr("whats_new.from", previous=previous) if previous else tr("whats_new.updated")
+        if history:
+            sub = tr("update.youre_on", current=info.get("version", ""))
+        else:
+            sub = tr("whats_new.from", previous=previous) if previous else tr("whats_new.updated")
         self.screen.blit(self._text(sub, self._font(22), MUTED), (x, y + int(52 * s)))
 
         old_clip = self.screen.get_clip()
@@ -6169,7 +6211,7 @@ class App:
         canvas.rect(self.screen, self.theme.accent, (rect.x, rect.y + int(10 * s), int(5 * s), rect.height - int(20 * s)))
         self.hits.append(Hit(rect, self._close_whats_new))
         font = self._font(31, bold=True)
-        self.screen.blit(self._text(tr("whats_new.continue"), font, TEXT), (x, self._text_top(font, rect.centery)))
+        self.screen.blit(self._text(tr("hint.close") if history else tr("whats_new.continue"), font, TEXT), (x, self._text_top(font, rect.centery)))
 
     def _help_rows(self, width: int) -> list[tuple[str, bool]]:
         body_font = self._font(21)
@@ -6224,9 +6266,12 @@ class App:
             self.hits.append(Hit(spot, lambda: self._summon_caco(not self._caco), hand=False))  # a secret, so nothing gives it away
         # The buttons get their own row: beside the title they cut it off in most languages.
         left, buttons_cy = x, box.bottom - int(54 * s)
-        for spec, text, click in self._help_buttons():
-            glyph = self.glyphs.get(spec)
-            label = self._tracked(text, 15, TEXT, tracking=0.15)
+        logo = self._author_logo()
+        faces = [(self.glyphs.get(spec), self._tracked(text, 15, TEXT, tracking=0.15), click) for spec, text, click in self._help_buttons()]
+        room = box.width - 2 * int(38 * s) - (logo.get_width() + gap if logo else 0)
+        if sum(2 * inner + g.get_width() + glyph_gap + l.get_width() + gap for g, l, _ in faces) > room:
+            gap = inner = glyph_gap = int(6 * s)  # with an update waiting, French needs the whole row
+        for glyph, label, click in faces:
             rect = pygame.Rect(
                 0, 0,
                 inner + glyph.get_width() + glyph_gap + label.get_width() + inner,
@@ -6242,12 +6287,13 @@ class App:
             self.screen.blit(glyph, (gx, rect.centery - glyph.get_height() // 2))
             self.screen.blit(label, (gx + glyph.get_width() + glyph_gap, rect.centery - label.get_height() // 2))
             self.hits.append(Hit(rect, click))
-        if logo := self._author_logo():  # the author's signature, across from the buttons
+        if logo:  # the author's signature, across from the buttons
             spot = logo.get_rect(midright=(box.right - int(38 * s), buttons_cy))
             self.screen.blit(logo, spot)
             by = self._text(tr("help.made_by"), self._font(19), MUTED)
             by_spot = by.get_rect(midright=(spot.left - glyph_gap, buttons_cy))
-            self.screen.blit(by, by_spot)
+            if by_spot.left > left:  # four buttons leave no room for the words in some languages; the logo stays
+                self.screen.blit(by, by_spot)
             self.hits.append(Hit(spot.inflate(gap, gap), lambda: webbrowser.open(AUTHOR_URL)))
 
         old_clip = self.screen.get_clip()

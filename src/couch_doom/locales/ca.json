@@ -153,6 +153,7 @@
   "update.youre_on": "Tens la versió {current}",
   "update.whats_new": "Novetats",
   "update.more_notes": "Més canvis a la pàgina de la versió.",
+  "update.also": "També inclou els canvis de {versions}.",
   "update.checking": "Obtenint l'actualització…",
   "update.downloading_mb_of": "Baixant: {done} de {total} MB",
   "update.downloading_mb": "Baixant: {done} MB",

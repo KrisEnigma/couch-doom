@@ -153,6 +153,7 @@
   "update.youre_on": "Máte verzi {current}",
   "update.whats_new": "Novinky",
   "update.more_notes": "Další změny najdete na stránce vydání.",
+  "update.also": "Obsahuje i změny z {versions}.",
   "update.checking": "Získávání aktualizace…",
   "update.downloading_mb_of": "Stahování: {done} z {total} MB",
   "update.downloading_mb": "Stahování: {done} MB",

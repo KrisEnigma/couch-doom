@@ -153,6 +153,7 @@
   "update.youre_on": "Du bruker {current}",
   "update.whats_new": "Hva er nytt",
   "update.more_notes": "Flere endringer på utgivelsessiden.",
+  "update.also": "Inneholder også endringene fra {versions}.",
   "update.checking": "Henter oppdateringen…",
   "update.downloading_mb_of": "Laster ned: {done} av {total} MB",
   "update.downloading_mb": "Laster ned: {done} MB",

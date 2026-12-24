@@ -153,6 +153,7 @@
   "update.youre_on": "أنت على {current}",
   "update.whats_new": "الجديد",
   "update.more_notes": "مزيد من التغييرات في صفحة الإصدار.",
+  "update.also": "يشمل أيضًا تغييرات {versions}.",
   "update.checking": "جارٍ إحضار التحديث…",
   "update.downloading_mb_of": "جارٍ التنزيل: {done} من {total} ميغابايت",
   "update.downloading_mb": "جارٍ التنزيل: {done} ميغابايت",

@@ -153,6 +153,7 @@
   "update.youre_on": "현재 버전: {current}",
   "update.whats_new": "새로운 기능",
   "update.more_notes": "자세한 변경 사항은 릴리스 페이지에 있습니다.",
+  "update.also": "{versions}의 변경 사항도 포함됩니다.",
   "update.checking": "업데이트 가져오는 중…",
   "update.downloading_mb_of": "다운로드 중: {done} / {total} MB",
   "update.downloading_mb": "다운로드 중: {done} MB",

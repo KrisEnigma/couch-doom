@@ -153,6 +153,7 @@
   "update.youre_on": "Folosești {current}",
   "update.whats_new": "Noutăți",
   "update.more_notes": "Mai multe modificări pe pagina versiunii.",
+  "update.also": "Include și modificările din {versions}.",
   "update.checking": "Se preia actualizarea…",
   "update.downloading_mb_of": "Descărcare: {done} din {total} MB",
   "update.downloading_mb": "Descărcare: {done} MB",

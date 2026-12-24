@@ -37,6 +37,16 @@ def since(text: str, previous: str | None, current: str) -> list[tuple[str, list
     return sorted(picked, key=lambda item: parse_version(item[0]), reverse=True)
 
 
+def history(current: str, path: Path | None = None) -> dict | None:
+    """Every release up to `current`, in the shape of pending(), to read again from Help."""
+    try:
+        text = (path or CHANGELOG).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    found = since(text, "0", current)
+    return {"version": current, "history": True, "sections": found} if found else None
+
+
 def pending(previous: str | None, returning: bool, current: str, path: Path | None = None) -> dict | None:
     """{"version", "previous", "sections"} to show once after an update, or None.
 
