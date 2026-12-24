@@ -3,7 +3,8 @@
     "Esittelytila: kansikuvien seinä näkyy nyt myös pienissä kirjastoissa, kun peleissä on vähintään kuusi eri kansikuvaa.",
     "Korjattu: alkumusiikin kortti nimesi joskus väärän pelin, kuten Plutonian DOOM II:n musiikin kohdalla, tai näytti esiasetuksesi nimen.",
     "Korjattu: kun DoomRunner säilyttää kunkin esiasetuksen tallennukset, asetukset ja kuvakaappaukset omassa kansiossaan, CouchDoom käyttää nyt samaa kansiota.",
-    "Korjattu: DoomRunner 1.9.1:n tai vanhemman esiasetukset eivät käynnistyneet."
+    "Korjattu: DoomRunner 1.9.1:n tai vanhemman esiasetukset eivät käynnistyneet.",
+    "Korjattu: jotkin ZDL:n ja Doom Launcherin esiasetukset jättivät modeja pois tai latasivat käytöstä poistettuja."
   ],
   "1.4.3": [
     "Tulossa versiossa 2.0: CouchDoomista tulee oma käynnistimensä. Luo esiasetuksia, valitse modit ja niiden järjestys, kaikki ohjaimella, tai tuo ne, jotka sinulla jo on.",

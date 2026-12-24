@@ -3,7 +3,8 @@
     "Presentatiemodus: de muur van covers verschijnt nu ook bij kleine bibliotheken, vanaf zes spellen met verschillende titelbeelden.",
     "Opgelost: de kaart van de titelmuziek noemde soms het verkeerde spel, zoals Plutonia bij de muziek van DOOM II, of de naam van je preset.",
     "Opgelost: als DoomRunner de saves, instellingen en screenshots van elke preset in een eigen map bewaart, gebruikt CouchDoom nu dezelfde map.",
-    "Opgelost: presets uit DoomRunner 1.9.1 of ouder startten niet."
+    "Opgelost: presets uit DoomRunner 1.9.1 of ouder startten niet.",
+    "Opgelost: sommige presets uit ZDL en Doom Launcher sloegen mods over of laadden mods die je had uitgezet."
   ],
   "1.4.3": [
     "Binnenkort in 2.0: CouchDoom wordt een eigen launcher. Maak presets, kies mods en bepaal hun volgorde, allemaal met de controller, of importeer wat je al hebt.",

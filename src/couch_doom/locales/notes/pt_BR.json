@@ -3,7 +3,8 @@
     "Modo demo: o mural de capas agora também aparece em bibliotecas pequenas, a partir de seis jogos com capas diferentes.",
     "Corrigido: o cartão da música de título às vezes citava o jogo errado, como Plutonia na música de DOOM II, ou o nome do seu preset.",
     "Corrigido: quando o DoomRunner guarda os saves, as configurações e as capturas de cada preset em uma pasta própria, o CouchDoom agora usa essa mesma pasta.",
-    "Corrigido: os presets do DoomRunner 1.9.1 ou anterior não iniciavam."
+    "Corrigido: os presets do DoomRunner 1.9.1 ou anterior não iniciavam.",
+    "Corrigido: alguns presets do ZDL e do Doom Launcher deixavam mods de fora ou carregavam os que você tinha desativado."
   ],
   "1.4.3": [
     "Vem aí na 2.0: o CouchDoom será seu próprio launcher. Crie presets, escolha mods e defina a ordem, tudo com o controle, ou importe os que você já tem.",

@@ -3,7 +3,8 @@
     "Visningsläge: väggen av omslag visas nu även i små bibliotek, från sex spel med olika titelbilder.",
     "Åtgärdat: kortet för titelmusiken angav ibland fel spel, som Plutonia för musiken från DOOM II, eller namnet på ditt förval.",
     "Åtgärdat: när DoomRunner sparar varje förvals sparfiler, inställningar och skärmbilder i en egen mapp använder CouchDoom nu samma mapp.",
-    "Åtgärdat: förval från DoomRunner 1.9.1 eller äldre startade inte."
+    "Åtgärdat: förval från DoomRunner 1.9.1 eller äldre startade inte.",
+    "Åtgärdat: vissa förval från ZDL och Doom Launcher utelämnade moddar eller laddade sådana du hade stängt av."
   ],
   "1.4.3": [
     "På väg i 2.0: CouchDoom blir ett eget startprogram. Skapa förval, välj moddar och bestäm ordningen, allt med handkontrollen, eller importera dem du redan har.",

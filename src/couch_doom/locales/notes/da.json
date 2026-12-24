@@ -3,7 +3,8 @@
     "Demotilstand: væggen af covers vises nu også i små biblioteker, fra seks spil med forskellige titelbilleder.",
     "Rettet: kortet for titelmusikken nævnte nogle gange det forkerte spil, f.eks. Plutonia ved musikken fra DOOM II, eller navnet på dit preset.",
     "Rettet: når DoomRunner gemmer hvert presets gemte spil, indstillinger og skærmbilleder i en egen mappe, bruger CouchDoom nu også den mappe.",
-    "Rettet: presets fra DoomRunner 1.9.1 eller ældre startede ikke."
+    "Rettet: presets fra DoomRunner 1.9.1 eller ældre startede ikke.",
+    "Rettet: nogle presets fra ZDL og Doom Launcher udelod mods eller indlæste nogle, du havde slået fra."
   ],
   "1.4.3": [
     "På vej i 2.0: CouchDoom bliver sit eget startprogram. Lav presets, vælg mods og bestem rækkefølgen, alt sammen med controlleren, eller importér dem, du allerede har.",

@@ -8,6 +8,7 @@ Each release's notes on GitHub are its own section below, behind the download in
 - Fixed: the title music card sometimes named the wrong game, like Plutonia for DOOM II's track, or showed your preset's name.
 - Fixed: when DoomRunner keeps each preset's saves, settings and screenshots in a folder of its own, CouchDoom now uses that folder too.
 - Fixed: presets from DoomRunner 1.9.1 or older wouldn't start.
+- Fixed: some ZDL and Doom Launcher presets left mods out, or loaded ones you had switched off.
 
 **New in 1.4.3**
 

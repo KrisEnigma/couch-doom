@@ -3,7 +3,8 @@
     "Mode demo: dinding sampul kini juga muncul di koleksi kecil, mulai dari enam game dengan gambar judul berbeda.",
     "Diperbaiki: kartu musik judul kadang menyebut game yang salah, seperti Plutonia untuk musik DOOM II, atau nama preset Anda.",
     "Diperbaiki: jika DoomRunner menyimpan save, pengaturan, dan tangkapan layar tiap preset di foldernya sendiri, CouchDoom kini memakai folder yang sama.",
-    "Diperbaiki: preset dari DoomRunner 1.9.1 atau yang lebih lama tidak bisa dijalankan."
+    "Diperbaiki: preset dari DoomRunner 1.9.1 atau yang lebih lama tidak bisa dijalankan.",
+    "Diperbaiki: beberapa preset dari ZDL dan Doom Launcher melewatkan mod atau memuat mod yang sudah dimatikan."
   ],
   "1.4.3": [
     "Segera di 2.0: CouchDoom menjadi launcher sendiri. Buat preset, pilih mod, dan atur urutannya, semuanya dengan kontroler, atau impor yang sudah Anda punya.",
