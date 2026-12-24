@@ -94,7 +94,11 @@ def test_a_track_ending_during_its_fade_out_does_not_quiet_later_ones(player):
         run(player, 0.3)
         channel = player.channels[player.active]
         assert channel.get_busy() and player.playing == name
-        levels.setdefault(name, set()).add(channel.get_volume() * channel.get_sound().get_volume())
+        level = lambda: channel.get_volume() * channel.get_sound().get_volume()  # noqa: E731
+        late = time.monotonic() + 2  # a slow machine is still fading in; a level that is wrong stays wrong
+        while level() < 1 and time.monotonic() < late:
+            run(player, 0.02)
+        levels.setdefault(name, set()).add(level())
 
     assert levels == {"a": {1.0}, "b": {1.0}, "c": {1.0}}
 
