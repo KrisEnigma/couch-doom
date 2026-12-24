@@ -299,7 +299,8 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
     if preset.iwad:
         if not _present(preset, preset.iwad):
             issues.append(Message("problem.iwad_missing", name=preset.iwad.name))
-        argv += ["-iwad", str(preset.iwad)]
+        if not preset.game_file:
+            argv += ["-iwad", str(preset.iwad)]
 
     for mp in preset.mappacks:
         if not mp.exists():
@@ -307,7 +308,9 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
     for mod in preset.mods:
         if not _present(preset, mod):
             issues.append(Message("problem.mod_missing", name=mod.name))
-    if engine.family in FAMILIES:
+    if preset.game_file:
+        argv += ["-s", "doom", str(preset.game_file)]  # RetroDECK's own command line, which takes nothing else
+    elif engine.family in FAMILIES:
         traits = Traits(engine.family, engine.path)
         argv += _doomrunner_file_args(preset, traits)
         # Ports that don't know these flags can refuse to start, so they're only passed where supported.

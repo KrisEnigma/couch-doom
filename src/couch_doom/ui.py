@@ -44,7 +44,7 @@ from .crt import Tube
 from .launchers import Launchers
 from .melt import DoomMelt
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
-from .options import Options, OptionsError, Preset, unpack
+from .options import Options, OptionsError, Preset, prepare, unpack
 from .endoom import Endoom, find_endoom
 from .scriptfont import ScriptFont, is_arabic, is_cjk, needs_complex_shaping
 from .readme import Readme, beside_stamp, find_readme, override_applies, stamp_needs_reread
@@ -4688,7 +4688,7 @@ class App:
             self._notify(str(cmd.issues[0]), ERROR)
             self._sound("error")
             return
-        if error := unpack(preset):
+        if error := prepare(preset):
             self._notify(error, ERROR)
             self._sound("error")
             return

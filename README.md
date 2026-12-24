@@ -10,7 +10,7 @@
 
 </div>
 
-CouchDoom puts your Doom presets on a big, controller-friendly screen. It reads presets from DoomRunner, ZDL and Doom Launcher, or lists one preset for each IWAD found by UZDoom, GZDoom, VKDoom or a classic source port. Choose a preset to launch it with the same engine and files your usual setup uses.
+CouchDoom puts your Doom presets on a big, controller-friendly screen. It reads presets from DoomRunner, ZDL, Doom Launcher and RetroDECK, or lists one preset for each IWAD found by UZDoom, GZDoom, VKDoom or a classic source port. Choose a preset to launch it with the same engine and files your usual setup uses.
 
 Use it from the couch, at your desk or on a Steam Deck. Runs on Windows, macOS and Linux. CouchDoom reads your launcher settings but never changes them; keep setting up presets in your usual launcher.
 
@@ -61,6 +61,7 @@ Use it from the couch, at your desk or on a Steam Deck. Runs on Windows, macOS a
 | [ZDL / qZDL](https://github.com/lcferrum/qzdl) | Your current setup and saved .zdl setups |
 | [Doom Launcher](https://github.com/nstlaurent/DoomLauncher) | Presets from saved settings and profiles |
 | [Doom Launcher 667](https://github.com/Realm667/DoomLauncher667) | Presets grouped by collection |
+| [RetroDECK](https://retrodeck.net) (Linux and Steam Deck) | One preset for each `.doom` file in its `roms/doom` folder, plus the IWADs there |
 | UZDoom, GZDoom or VKDoom | One preset for each IWAD that port can already find |
 | DSDA-Doom, Woof!, Nugget Doom, Crispy/Chocolate Doom and other classic ports | One preset for each compatible IWAD the port can find |
 
@@ -85,7 +86,7 @@ Download a build from the [latest release](https://github.com/KrisEnigma/CouchDo
 
   Open the disk image and drag `CouchDoom.app` to Applications. The app isn't code-signed, so macOS may block its first launch. If it does, choose **System Settings → Privacy & Security → Open Anyway**. Matching ZIP downloads are available as a fallback.
 - **Linux:** Download `linux-x64.tar.gz` for most PCs or `linux-arm64.tar.gz` for ARM boards, extract it, and run `./CouchDoom`. Requires glibc 2.28 or newer.
-- **Steam Deck:** In Desktop Mode, extract the Linux x64 archive. Run `steam-deck/add-to-steam.sh` to install a menu entry and icon and open Steam's **Add a Non-Steam Game** dialog; optional library art (capsule, wide, hero, logo and icon) is in the same `steam-deck` folder. You can also add `CouchDoom` manually with **Add a Non-Steam Game**, then launch it from Game Mode. UZDoom, GZDoom and DoomRunner installed from Discover are detected automatically.
+- **Steam Deck:** In Desktop Mode, extract the Linux x64 archive. Run `steam-deck/add-to-steam.sh` to install a menu entry and icon and open Steam's **Add a Non-Steam Game** dialog; optional library art (capsule, wide, hero, logo and icon) is in the same `steam-deck` folder. You can also add `CouchDoom` manually with **Add a Non-Steam Game**, then launch it from Game Mode. UZDoom, GZDoom, DoomRunner and RetroDECK installed from Discover are detected automatically.
 
 ### Run from source
 

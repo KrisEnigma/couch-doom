@@ -41,7 +41,23 @@ class Preset:
     mod_entries: list[Path | str] = field(default_factory=list)
     # (archive, member, destination): files that only exist once unpacked, done lazily by unpack().
     unpack: list[tuple[Path, str, Path]] = field(default_factory=list)
+    # A file the launcher itself starts (RetroDECK's .doom): passed alone, instead of the IWAD and mods read from it.
+    game_file: Path | None = None
+    # When set, game_file is written by prepare(): a list of links to these, for names the launcher can't open.
+    listed: list[Path] = field(default_factory=list)
     issues: list[Message] = field(default_factory=list)  # problems the source found while reading the preset
+
+
+def _write_list(target: Path, files: list[Path]) -> None:
+    """`target` naming plain links beside it, one per file, in order."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    names = []
+    for number, file in enumerate(files):
+        link = target.with_name(f"{number:03d}{file.suffix.lower()}")
+        link.unlink(missing_ok=True)
+        link.symlink_to(file)
+        names.append(link.name)
+    target.write_text("\n".join(names) + "\n", encoding="utf-8")
 
 
 def unpack(preset: Preset) -> str | None:
@@ -60,6 +76,16 @@ def unpack(preset: Preset) -> str | None:
             except (OSError, KeyError, zipfile.BadZipFile) as exc:
                 return t("problem.unpack_failed", member=Path(member).name, archive=archive.name, error=exc)
         return None
+
+
+def prepare(preset: Preset) -> str | None:
+    """Get everything the preset needs on disk just before it is played; returns an error message on failure."""
+    if preset.listed and preset.game_file:
+        try:
+            _write_list(preset.game_file, preset.listed)
+        except OSError as exc:
+            return t("toast.could_not_start", exc=exc)
+    return unpack(preset)
 
 
 @dataclass

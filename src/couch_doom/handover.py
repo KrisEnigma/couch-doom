@@ -185,6 +185,29 @@ def _linux_process_pairs() -> list[tuple[int, int]]:
     return pairs
 
 
+def _namespace_pids(status: bytes) -> list[int]:
+    """The other pids a process has, from /proc/<pid>/status: one per nested pid namespace."""
+    for line in status.splitlines():
+        if line.startswith(b"NSpid:"):
+            return [int(p) for p in line.split()[2:]]
+    return []
+
+
+def _with_sandbox_pids(pids: set[int]) -> set[int]:
+    """`pids` plus the ones those processes have inside their sandbox.
+
+    A Flatpak game writes its own idea of its pid on its window, which is not the one it has out here.
+    """
+    found = set(pids)
+    for pid in pids:
+        try:
+            with open(f"/proc/{pid}/status", "rb") as f:
+                found.update(_namespace_pids(f.read()))
+        except (OSError, ValueError):
+            continue
+    return found
+
+
 PROC_PIDTBSDINFO = 3
 
 
@@ -672,7 +695,7 @@ def engine_window_visible(pid: int, own_handle: int | None) -> bool:
         if WINDOWS:
             return _windows_find(pids, own_handle) is not None
         if LINUX:
-            return _x11_find(pids, own_handle) is not None
+            return _x11_find(_with_sandbox_pids(pids), own_handle) is not None
         if MACOS:
             return _quartz_find(pids) is not None
     except Exception:  # failing to look must never keep the player on the splash or crash the app

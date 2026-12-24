@@ -50,7 +50,7 @@ def candidates() -> list[Path]:
 
 
 def matches(path: Path) -> bool:
-    return path.suffix.lower() == ".json"
+    return path.suffix.lower() == ".json" and path.name.lower() != "retrodeck.json"
 
 
 def _section_title(raw: str) -> str:
