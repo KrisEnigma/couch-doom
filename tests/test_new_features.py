@@ -108,6 +108,7 @@ def test_returning_from_a_game_drops_keys_lost_with_the_replaced_window(monkeypa
     assert app._test_released == ["keys"]
     assert app._test_resets == ["reset"]
     assert app.ignore_until >= app._last_activity + ui.INPUT_COOLDOWN - 0.01
+    assert app._back_from_game  # the loop drops what is left of the frame the game ran in
 
 
 def test_the_detail_panel_shows_play_time_and_rebuilds_when_it_changes():

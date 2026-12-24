@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Düzeltildi: Demo modu, bir oyundan dönünce veya bilgisayar uykudan uyanınca kendiliğinden başlıyordu.",
+    "B artık önce ekran klavyesini kapatıyor ve aramayı koruyor. Aramayı temizlemek için tekrar bas."
+  ],
   "1.4.1": [
     "1.4.0 sürümünü atladıysan: Demo modu, Doom'un ekran erimesi, 32 dil ve başlatıcı gerektirmeyen klasik kaynak port desteği o sürümle geldi.",
     "Linux ve Steam Deck: RetroDECK bir başlatıcı olarak çalışır. CouchDoom, roms/doom klasöründeki .doom dosyalarını ve IWAD'ları listeler ve RetroDECK üzerinden başlatır.",

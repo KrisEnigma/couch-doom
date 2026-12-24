@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Javítva: a Bemutató mód magától elindult, amikor visszatértél egy játékból, vagy amikor a számítógép felébredt alvó módból.",
+    "A B most először a képernyő-billentyűzetet zárja be, és megtartja a keresést. Nyomd meg újra a törléséhez."
+  ],
   "1.4.1": [
     "Ha kihagytad az 1.4.0-t: az hozta a Bemutató módot, a Doom olvadó képernyőváltását, a 32 nyelvet és a klasszikus source portok indító nélküli használatát.",
     "Linux és Steam Deck: a RetroDECK indítóként működik. A CouchDoom listázza a roms/doom mappájában lévő .doom fájlokat és IWAD-okat, és a RetroDECK segítségével indítja el őket.",

@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Rettet: Visningsmodus startet av seg selv når du kom tilbake fra et spill, eller når datamaskinen våknet fra hvilemodus.",
+    "B lukker nå først skjermtastaturet og beholder søket. Trykk igjen for å tømme det."
+  ],
   "1.4.1": [
     "Hvis du hoppet over 1.4.0: den ga Visningsmodus, Dooms smeltende skjerm, 32 språk og klassiske source ports uten startprogram.",
     "Linux og Steam Deck: RetroDECK fungerer som startprogram. CouchDoom viser .doom-filene og IWAD-filene i mappen roms/doom og starter dem gjennom RetroDECK.",

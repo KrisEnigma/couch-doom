@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Naprawiono: Tryb pokazu włączał się sam po powrocie z gry lub po wybudzeniu komputera ze stanu uśpienia.",
+    "B najpierw zamyka teraz klawiaturę ekranową i zachowuje wyszukiwanie. Naciśnij ponownie, aby je wyczyścić."
+  ],
   "1.4.1": [
     "Jeśli pominięto 1.4.0: ta wersja dodała Tryb pokazu, topnienie ekranu znane z Dooma, 32 języki i klasyczne source porty bez launchera.",
     "Linux i Steam Deck: RetroDECK działa jako launcher. CouchDoom wyświetla pliki .doom i IWAD-y z folderu roms/doom i uruchamia je przez RetroDECK.",

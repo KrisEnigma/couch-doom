@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Opraveno: Režim ukázky se spouštěl sám po návratu ze hry nebo po probuzení počítače z režimu spánku.",
+    "B teď nejdřív zavře klávesnici na obrazovce a hledání zachová. Dalším stiskem ho vymažete."
+  ],
   "1.4.1": [
     "Pokud jste vynechali 1.4.0: přinesla Režim ukázky, roztékání obrazovky jako v Doomu, 32 jazyků a klasické source porty bez spouštěče.",
     "Linux a Steam Deck: RetroDECK funguje jako spouštěč. CouchDoom vypíše soubory .doom a IWADy ze složky roms/doom a spustí je přes RetroDECK.",

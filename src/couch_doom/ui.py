@@ -85,6 +85,7 @@ HIDDEN_FPS = 10
 # 30 presents a second look the same. A laptop or a Steam Deck parked on the list stops working its GPU for nothing.
 IDLE_FPS = 30
 IDLE_AFTER_SECONDS = 1.5
+ASLEEP_SECONDS = 10.0  # a gap this long between two frames means the computer slept
 SONG_CARD_SECONDS = 4.5  # how long a title track's own name shows when it starts
 SONG_LEAVE_SECONDS = 0.3
 CACO_SECONDS = 0.55  # the cacodemon teleports in
@@ -1098,6 +1099,7 @@ _OPAQUE = pygame.Surface((1, 1), 0, 32, (0xFF0000, 0xFF00, 0xFF, 0))
 
 
 class App:
+    _back_from_game = False  # a game ran during this frame of the loop
     update_failed = False  # the last update didn't install, and this start says so
     screen = None  # set per window; the defaults let window code run before (or without) one
     refresh_hz = FALLBACK_FPS
@@ -4544,8 +4546,9 @@ class App:
         elif action == Action.DONE:
             self._close_overlay()
         elif action == Action.BACK:
-            self._set_filter("")
-            self._close_overlay()
+            if not self.input.pad_mode:
+                self._set_filter("")  # no on-screen keyboard to put away first
+            self._close_overlay()  # on a pad the search stays, and B on the list clears it
         elif action in (Action.ALT, Action.DELETE):
             self._erase()
 
@@ -4768,6 +4771,7 @@ class App:
         pygame.event.clear(pygame.KEYUP)
         self._last_activity = time.monotonic()  # returning from a game is not idle time: start the attract clock fresh
         self.ignore_until = self._last_activity + INPUT_COOLDOWN
+        self._back_from_game = True
         self.scroll = self._target_scroll()
         self.bar_y = self.row_y[self._sel_row()]
         if closed_early(code, elapsed):
@@ -5665,7 +5669,7 @@ class App:
             if pad:
                 return [(("A",), tr("hint.type"), (A.CONFIRM,)), (("X",), tr("hint.delete"), (A.ALT,)),
                         (("Y",), tr("osk.space"), (A.SEARCH,)), (("START",), tr("hint.done"), (A.DONE,)),
-                        (("LB", "RB"), tr("hint.cursor"), (A.PREV_SECTION, A.NEXT_SECTION)), (("B",), tr("hint.cancel"), (A.BACK,))]
+                        (("LB", "RB"), tr("hint.cursor"), (A.PREV_SECTION, A.NEXT_SECTION)), (("B",), tr("hint.close"), (A.BACK,))]
             return [(("KEY:A-Z",), tr("hint.type"), ()), (("KEY:BKSP",), tr("hint.delete"), (A.ALT,)), (("KEY:ENTER",), tr("hint.done"), (A.DONE,)),
                     (("KEY:ESC",), tr("hint.cancel"), (A.BACK,))]
         # A prompt shown elsewhere on screen (the sheet's tab glyphs) is not repeated here.
@@ -6873,10 +6877,14 @@ class App:
                     break
                 dt = now - last
                 last = now
+                if dt >= ASLEEP_SECONDS:
+                    self._last_activity = now  # Windows' clock runs on during sleep, and that is not idle time either
                 mode = getattr(self, "mode", None)
 
                 events, self._carried = [*getattr(self, "_carried", ()), *pygame.event.get()], []
                 for event in events:
+                    if self._back_from_game:
+                        break  # the rest came with the press that launched the game
                     if event.type in FOCUS_GAINED_EVENTS:
                         self._focused, self._focused_at = True, now
                     elif event.type in FOCUS_LOST_EVENTS:
@@ -6930,6 +6938,12 @@ class App:
                         if self.mouse_on:
                             self._mouse_off()
                         self._on_action(action, now, repeat=True)
+                if self._back_from_game:
+                    # `now` is from before the game: used any further, the whole session would count as idle time
+                    # and attract mode would start at once.
+                    self._back_from_game = False
+                    last = time.monotonic()
+                    continue
 
                 self.tick(now, dt)
                 if getattr(self, "mode", None) != mode:

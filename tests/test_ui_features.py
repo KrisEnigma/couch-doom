@@ -1100,6 +1100,19 @@ def test_pad_search_uses_y_for_space_and_start_for_done():
     assert (app.mode, app.filter) == ("list", "")
 
 
+def test_pad_b_closes_the_keyboard_first_and_clears_the_search_second():
+    app = make_app(filter_text="doom")
+    app.input = SimpleNamespace(pad_mode=True, left_y=0.0, family="xbox")
+    app.osk = [1, 0]
+    app.mode = "search"
+
+    app._on_action(Action.BACK, 0.0)
+    assert (app.mode, app.filter) == ("list", "doom")
+
+    app._on_action(Action.BACK, 0.0)
+    assert (app.mode, app.filter) == ("list", "")
+
+
 def test_help_x_opens_the_donate_page(monkeypatch):
     opened = []
     monkeypatch.setattr(ui.webbrowser, "open", opened.append)

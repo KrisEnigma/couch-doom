@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Diperbaiki: Mode demo mulai sendiri saat kembali dari game atau saat komputer bangun dari mode tidur.",
+    "B kini menutup keyboard di layar dulu dan mempertahankan pencarian. Tekan lagi untuk menghapusnya."
+  ],
   "1.4.1": [
     "Jika Anda melewatkan 1.4.0: versi itu menghadirkan Mode demo, efek layar meleleh khas Doom, 32 bahasa, dan source port klasik tanpa launcher.",
     "Linux dan Steam Deck: RetroDECK berfungsi sebagai launcher. CouchDoom menampilkan file .doom dan IWAD di folder roms/doom miliknya, lalu menjalankannya melalui RetroDECK.",

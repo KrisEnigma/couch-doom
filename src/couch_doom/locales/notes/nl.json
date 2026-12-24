@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Opgelost: de Presentatiemodus startte vanzelf als je terugkwam uit een spel of als de computer uit de slaapstand kwam.",
+    "B sluit nu eerst het schermtoetsenbord en bewaart je zoekopdracht. Druk nog een keer om die te wissen."
+  ],
   "1.4.1": [
     "Heb je 1.4.0 overgeslagen? Die bracht de Presentatiemodus, Dooms smeltende scherm, 32 talen en klassieke source ports zonder launcher.",
     "Linux en Steam Deck: RetroDECK werkt als launcher. CouchDoom toont de .doom-bestanden en IWAD's uit de map roms/doom en start ze via RetroDECK.",

@@ -2,6 +2,7 @@
 from types import SimpleNamespace
 
 import pygame
+import pytest
 
 from couch_doom import ui
 from couch_doom.ui import App, _AttractSlide
@@ -596,3 +597,64 @@ def test_without_a_gpu_the_dimming_is_in_the_picture_and_a_slide_is_copied():
     for spot in ((0, 0), (59, 39)):
         assert all(abs(a - b) <= 2 for a, b in zip(app.screen.get_at(spot)[:3], expected, strict=True))
     assert surf.get_alpha() is None
+
+
+@pytest.mark.parametrize("mode", ["list", "info"])
+def test_the_time_spent_in_a_game_is_not_idle_time(monkeypatch, mode):
+    clock = [100.0]
+    monkeypatch.setattr(ui.time, "monotonic", lambda: clock[0])
+    app = App.__new__(App)
+    app.running, app.hidden, app.quit_at, app.ignore_until = True, False, None, 0.0
+    app.mouse_on, app.music, app.update_pool, app.update_handoff = False, None, None, False
+    app.art_pool = SimpleNamespace(shutdown=lambda **_: None)
+    app.mode, app._last_activity, app._attract_active, app._idle_fps = mode, 100.0, False, 0
+    app.input = SimpleNamespace(handle=lambda event, now: ["go"] if event.type == pygame.CONTROLLERBUTTONDOWN else [],
+                                update=lambda now: [])
+    app._draw = lambda now: None
+    app._flip = app._close_window = lambda: None
+
+    def play(action, now):
+        clock[0] += 3600
+        app.mode, app._last_activity, app._back_from_game = "list", clock[0], True  # as _launch_selected leaves them
+
+    ticks = []
+
+    def tick(now, dt):
+        ticks.append((now, dt))
+        app.running = False
+
+    app._on_action, app.tick = play, tick
+    # One press can bring more events: SDL reports some pads as a controller and as a joystick.
+    batches = [[pygame.event.Event(pygame.CONTROLLERBUTTONDOWN, button=0, instance_id=0),
+                pygame.event.Event(pygame.JOYBUTTONDOWN, button=0, instance_id=0)]]
+    monkeypatch.setattr(pygame.event, "get", lambda: batches.pop(0) if batches else [])
+    monkeypatch.setattr(pygame.time, "Clock", lambda: SimpleNamespace(tick=lambda fps=0: 0))
+    monkeypatch.setattr(pygame, "quit", lambda: None)
+    app.run()
+    assert app._last_activity == 3700.0
+    assert ticks == [(3700.0, 0.0)]
+
+
+def test_the_time_the_computer_slept_is_not_idle_time(monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(ui.time, "monotonic", lambda: clock[0])
+    app = App.__new__(App)
+    app.running, app.hidden, app.quit_at, app.ignore_until = True, True, None, 0.0
+    app.music, app.update_pool, app.update_handoff = None, None, False
+    app.art_pool = SimpleNamespace(shutdown=lambda **_: None)
+    app.mode, app._last_activity, app._attract_active = "list", 100.0, False
+    app.input = SimpleNamespace(handle=lambda event, now: [], update=lambda now: [])
+    app._close_window = lambda: None
+    seen, gaps = [], [1.0, 3600.0, 1.0]
+
+    def tick(now, dt):
+        seen.append(app._last_activity)
+        app.running = bool(gaps)
+        clock[0] += gaps.pop(0) if gaps else 0
+
+    app.tick = tick
+    monkeypatch.setattr(pygame.event, "get", lambda: [])
+    monkeypatch.setattr(pygame.time, "Clock", lambda: SimpleNamespace(tick=lambda fps=0: 0))
+    monkeypatch.setattr(pygame, "quit", lambda: None)
+    app.run()
+    assert seen == [100.0, 100.0, 3701.0, 3701.0]  # an ordinary second still counts, the hour asleep doesn't

@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Åtgärdat: Visningsläget startade av sig självt när du kom tillbaka från ett spel eller när datorn vaknade ur viloläget.",
+    "B stänger nu först skärmtangentbordet och behåller sökningen. Tryck igen för att rensa den."
+  ],
   "1.4.1": [
     "Om du hoppade över 1.4.0: den gav Visningsläget, Dooms smältande skärm, 32 språk och klassiska source ports utan startprogram.",
     "Linux och Steam Deck: RetroDECK fungerar som startprogram. CouchDoom listar .doom-filerna och IWAD-filerna i mappen roms/doom och startar dem via RetroDECK.",

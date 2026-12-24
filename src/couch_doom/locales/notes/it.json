@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Corretto: la Modalità demo partiva da sola al ritorno da un gioco o quando il computer usciva dalla sospensione.",
+    "B ora chiude prima la tastiera su schermo e mantiene la ricerca. Premilo di nuovo per cancellarla."
+  ],
   "1.4.1": [
     "Se hai saltato la 1.4.0: ha portato la Modalità demo, l'effetto di scioglimento dello schermo di Doom, 32 lingue e i source port classici senza launcher.",
     "Linux e Steam Deck: RetroDECK funziona come launcher. CouchDoom elenca i file .doom e gli IWAD nella sua cartella roms/doom e li avvia tramite RetroDECK.",

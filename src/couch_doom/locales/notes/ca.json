@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Corregit: el Mode presentació s’iniciava tot sol en tornar d’un joc o quan l’ordinador sortia de la suspensió.",
+    "B ara tanca primer el teclat en pantalla i conserva la cerca. Torna’l a prémer per esborrar-la."
+  ],
   "1.4.1": [
     "Si et vas saltar la 1.4.0: va portar el Mode presentació, l'efecte de pantalla que es fon de Doom, 32 idiomes i source ports clàssics sense cap llançador.",
     "Linux i Steam Deck: RetroDECK funciona com a llançador. CouchDoom mostra els fitxers .doom i els IWAD de la seva carpeta roms/doom i els inicia amb RetroDECK.",

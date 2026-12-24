@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Corregido: el Modo demo se iniciaba solo al volver de un juego o cuando el computador salía de la suspensión.",
+    "B ahora cierra primero el teclado en pantalla y conserva la búsqueda. Presiónalo otra vez para borrarla."
+  ],
   "1.4.1": [
     "Si te saltaste la 1.4.0: trajo el Modo demo, el efecto de derretimiento de pantalla de Doom, 32 idiomas y source ports clásicos sin necesidad de un launcher.",
     "Linux y Steam Deck: RetroDECK funciona como launcher. CouchDoom muestra los archivos .doom y los IWAD de su carpeta roms/doom y los inicia con RetroDECK.",

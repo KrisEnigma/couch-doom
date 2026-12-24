@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Ispravljeno: Demo način pokretao se sam pri povratku iz igre ili kad bi se računalo probudilo iz mirovanja.",
+    "B sada prvo zatvara zaslonsku tipkovnicu i zadržava pretragu. Pritisni ga ponovno za brisanje pretrage."
+  ],
   "1.4.1": [
     "Ako si preskočio 1.4.0: donijela je Demo način, Doomovo topljenje zaslona, 32 jezika i klasične source portove bez pokretača.",
     "Linux i Steam Deck: RetroDECK radi kao pokretač. CouchDoom prikazuje .doom datoteke i IWAD-ove iz mape roms/doom i pokreće ih kroz RetroDECK.",

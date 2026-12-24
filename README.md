@@ -120,7 +120,7 @@ MIDI playback support from source also needs tinysoundfont, installed with `pyth
 | LB / RB | — | Jump between sections |
 | LT / RT | PgUp / PgDn | Jump through the list |
 | — | Home / End | Jump to the top / bottom of the list or file browser |
-| B | — | Back from an open panel, or clear the search |
+| B | — | Back from an open panel or the on-screen keyboard, or clear the search |
 | X (in Help) | Tab (in Help) | Open CouchDoom's Ko-fi page to donate |
 
 Escape or Start opens the menu. From there you can return to the list, refresh launcher data, choose a launcher, toggle title music or menu sounds with Left/Right, switch between full screen and a window, set the Attract mode timer, cycle Colors and Language, turn the optional Recently Played group on or off, open Help, or quit.
@@ -135,7 +135,7 @@ Fold a group heading when you want that section out of the way. Search still fin
 
 On the on-screen keyboard, **A** types, **X** deletes, **Y** adds a space, **LB / RB** move the cursor, **Start** is done and **B** cancels.
 
-B always goes back: it closes an open panel, or clears the search on the main selector. Mouse and keyboard prompts are available too. CouchDoom hides while a game runs and returns when it closes.
+B always goes back: it closes an open panel or the on-screen keyboard, or clears the search on the main selector. Mouse and keyboard prompts are available too. CouchDoom hides while a game runs and returns when it closes.
 
 ## What you'll see and hear
 

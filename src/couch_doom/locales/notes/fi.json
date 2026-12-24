@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Korjattu: Esittelytila käynnistyi itsestään, kun palasit pelistä tai kun tietokone heräsi lepotilasta.",
+    "B sulkee nyt ensin näyttönäppäimistön ja säilyttää haun. Tyhjennä haku painamalla uudelleen."
+  ],
   "1.4.1": [
     "Jos ohitit version 1.4.0: se toi Esittelytilan, Doomin ruudun sulamisefektin, 32 kieltä ja klassiset lähdeportit ilman käynnistintä.",
     "Linux ja Steam Deck: RetroDECK toimii käynnistimenä. CouchDoom listaa sen roms/doom-kansion .doom-tiedostot ja IWAD-tiedostot ja käynnistää ne RetroDECK-ohjelmalla.",

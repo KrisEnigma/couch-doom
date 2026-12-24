@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Rettet: Demotilstand startede af sig selv, når du kom tilbage fra et spil, eller når computeren vågnede fra dvale.",
+    "B lukker nu først skærmtastaturet og beholder din søgning. Tryk igen for at rydde den."
+  ],
   "1.4.1": [
     "Hvis du sprang 1.4.0 over: den gav Demotilstand, Dooms smeltende skærm, 32 sprog og klassiske source ports uden startprogram.",
     "Linux og Steam Deck: RetroDECK fungerer som startprogram. CouchDoom viser .doom-filerne og IWAD-filerne i mappen roms/doom og starter dem gennem RetroDECK.",

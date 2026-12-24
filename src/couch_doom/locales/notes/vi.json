@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Đã sửa: Chế độ trình diễn tự bắt đầu khi bạn quay lại từ một trò chơi hoặc khi máy tính thức dậy từ chế độ ngủ.",
+    "Nút B giờ đóng bàn phím trên màn hình trước và giữ nguyên nội dung tìm kiếm. Nhấn lần nữa để xóa."
+  ],
   "1.4.1": [
     "Nếu bạn đã bỏ qua 1.4.0: bản đó mang đến Chế độ trình diễn, hiệu ứng tan chảy màn hình của Doom, 32 ngôn ngữ và các source port cổ điển không cần trình khởi chạy.",
     "Linux và Steam Deck: RetroDECK hoạt động như một trình khởi chạy. CouchDoom liệt kê các tệp .doom và IWAD trong thư mục roms/doom của nó và khởi chạy chúng qua RetroDECK.",

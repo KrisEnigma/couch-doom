@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Behoben: Der Attract-Modus startete von selbst, wenn man aus einem Spiel zurückkam oder der Computer aus dem Ruhezustand aufwachte.",
+    "B schließt jetzt zuerst die Bildschirmtastatur und behält die Suche. Noch einmal drücken löscht sie."
+  ],
   "1.4.1": [
     "Falls du 1.4.0 übersprungen hast: Sie brachte den Attract-Modus, Dooms Bildschirm-Schmelzeffekt, 32 Sprachen und klassische Source-Ports ohne Launcher.",
     "Linux und Steam Deck: RetroDECK funktioniert als Launcher. CouchDoom listet die .doom-Dateien und IWADs aus dem Ordner roms/doom auf und startet sie über RetroDECK.",

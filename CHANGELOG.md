@@ -2,6 +2,11 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it.
 
+**New in 1.4.2**
+
+- Fixed: Attract mode started by itself when you came back from a game or the computer woke from sleep.
+- B now closes the on-screen keyboard first and keeps your search. Press it again to clear it.
+
 **New in 1.4.1**
 
 - If you skipped 1.4.0: it brought Attract mode, Doom's screen melt, 32 languages and classic source ports without a launcher.

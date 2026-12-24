@@ -1,4 +1,8 @@
 {
+  "1.4.2": [
+    "Popravljeno: Predstavitveni način se je zagnal sam ob vrnitvi iz igre ali ko se je računalnik prebudil iz spanja.",
+    "B zdaj najprej zapre zaslonsko tipkovnico in ohrani iskanje. Pritisni znova, da ga počistiš."
+  ],
   "1.4.1": [
     "Če si preskočil 1.4.0: prinesla je Predstavitveni način, Doomovo taljenje zaslona, 32 jezikov in klasične source porte brez zaganjalnika.",
     "Linux in Steam Deck: RetroDECK deluje kot zaganjalnik. CouchDoom prikaže datoteke .doom in IWAD-e iz mape roms/doom ter jih zažene prek programa RetroDECK.",
