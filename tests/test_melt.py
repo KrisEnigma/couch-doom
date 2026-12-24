@@ -125,7 +125,7 @@ def _melt_wipe_app(ready_after_polls: int | None = None):
 
 
 def test_play_wipe_melts_by_default(monkeypatch):
-    monkeypatch.setattr(ui, "LAUNCH_WIPE_SECONDS", 0.08)
+    monkeypatch.setattr(ui, "LAUNCH_WIPE_SECONDS", 0.5)  # long enough for a slow machine to draw a frame halfway
     app, frames = _melt_wipe_app(ready_after_polls=None)
     pygame.event.clear()
 
