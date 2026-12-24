@@ -4,6 +4,7 @@
     "Linux ve Steam Deck: RetroDECK bir başlatıcı olarak çalışır. CouchDoom, roms/doom klasöründeki .doom dosyalarını ve IWAD'ları listeler ve RetroDECK üzerinden başlatır.",
     "Sürüm notları artık kendi dilinde, 1.4.0'dan itibaren. Yardım'daki Yenilikler sekmesinden onları yeniden okuyabilirsin.",
     "Güncelleme bildirimi atladığın sürümleri de belirtir, çünkü onların değişiklikleri de birlikte gelir.",
+    "Düzeltildi: Windows'ta, CouchDoom'un bir alt klasöründe Dosya Gezgini penceresi açıksa güncelleme yaklaşık bir dakika sonra başarısız oluyordu.",
     "Düzeltildi: Linux'ta CouchDoom, Discover veya Flathub'dan kurulan bir oyunun penceresini fark etmiyor ve arkasında yükleme ekranını 45 saniyeye kadar çizmeye devam ediyordu."
   ],
   "1.4.0": [

@@ -4,6 +4,7 @@
     "Linux và Steam Deck: RetroDECK hoạt động như một trình khởi chạy. CouchDoom liệt kê các tệp .doom và IWAD trong thư mục roms/doom của nó và khởi chạy chúng qua RetroDECK.",
     "Ghi chú phát hành giờ có bằng ngôn ngữ của bạn, từ 1.4.0 trở đi. Trợ giúp có thẻ Có gì mới để đọc lại.",
     "Thông báo cập nhật nêu tên các phiên bản bạn đã bỏ qua, vì thay đổi của chúng cũng được bao gồm.",
+    "Đã sửa: trên Windows, cập nhật thất bại sau gần một phút nếu có cửa sổ File Explorer đang mở ở thư mục con của CouchDoom.",
     "Đã sửa: trên Linux, CouchDoom không nhận ra cửa sổ của trò chơi cài từ Discover hoặc Flathub, nên vẫn vẽ màn hình tải phía sau trong tối đa 45 giây."
   ],
   "1.4.0": [

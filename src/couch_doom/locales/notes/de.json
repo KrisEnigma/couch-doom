@@ -4,6 +4,7 @@
     "Linux und Steam Deck: RetroDECK funktioniert als Launcher. CouchDoom listet die .doom-Dateien und IWADs aus dem Ordner roms/doom auf und startet sie über RetroDECK.",
     "Versionshinweise gibt es jetzt in deiner Sprache, ab 1.4.0. In der Hilfe kannst du sie im Tab Neuigkeiten noch einmal lesen.",
     "Der Update-Hinweis nennt die Versionen, die du übersprungen hast, denn ihre Änderungen sind ebenfalls enthalten.",
+    "Behoben: Unter Windows schlug das Update nach fast einer Minute fehl, wenn ein Explorer-Fenster in einem Unterordner von CouchDoom geöffnet war.",
     "Behoben: Unter Linux erkannte CouchDoom das Fenster eines über Discover oder Flathub installierten Spiels nicht und zeichnete den Ladebildschirm dahinter bis zu 45 Sekunden lang weiter."
   ],
   "1.4.0": [

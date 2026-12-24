@@ -4,6 +4,7 @@
     "Linux és Steam Deck: a RetroDECK indítóként működik. A CouchDoom listázza a roms/doom mappájában lévő .doom fájlokat és IWAD-okat, és a RetroDECK segítségével indítja el őket.",
     "A kiadási jegyzetek mostantól a te nyelveden olvashatók, az 1.4.0-tól kezdve. A Súgó Újdonságok lapján bármikor újraolvashatod őket.",
     "A frissítési értesítés megnevezi a kihagyott verziókat, mert azok változásait is tartalmazza.",
+    "Javítva: Windowson a frissítés közel egy perc után meghiúsult, ha egy Fájlkezelő-ablak meg volt nyitva a CouchDoom egyik almappájában.",
     "Javítva: Linuxon a CouchDoom nem vette észre a Discoverből vagy a Flathubról telepített játék ablakát, ezért mögötte akár 45 másodpercig tovább rajzolta a betöltőképernyőt."
   ],
   "1.4.0": [

@@ -4,6 +4,7 @@
     "Linux og Steam Deck: RetroDECK fungerer som startprogram. CouchDoom viser .doom-filerne og IWAD-filerne i mappen roms/doom og starter dem gennem RetroDECK.",
     "Udgivelsesnoterne er nu på dit sprog, fra og med 1.4.0. Hjælp har fanen Nyheder, hvor du kan læse dem igen.",
     "Opdateringsbeskeden nævner de versioner, du har sprunget over, fordi deres ændringer også følger med.",
+    "Rettet: På Windows mislykkedes opdateringen efter næsten et minut, hvis et Stifinder-vindue var åbent i en undermappe af CouchDoom.",
     "Rettet: på Linux opdagede CouchDoom ikke vinduet for et spil installeret fra Discover eller Flathub, så indlæsningsskærmen blev ved med at blive tegnet bag det i op til 45 sekunder."
   ],
   "1.4.0": [

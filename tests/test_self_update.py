@@ -711,6 +711,74 @@ class InstallFlowTests(unittest.TestCase):
             self.assertFalse((staged / "cache").exists())
 
 
+class LockedFolderTests(unittest.TestCase):
+    """An Explorer window on a subfolder keeps Windows from renaming any folder above it, but not from moving files."""
+
+    def _install(self, base: Path) -> tuple[Path, Path]:
+        install, staged = base / "CouchDoom", base / "new" / "CouchDoom"
+        for root, text in ((install, "old"), (staged, "new")):
+            (root / "_internal" / "assets").mkdir(parents=True)
+            (root / "CouchDoom.exe").write_text(text)
+            (root / "_internal" / "lib.dll").write_text(text)
+            (root / "_internal" / "assets" / "art.png").write_text(text)
+        (install / "_internal" / "assets" / "gone.png").write_text("old")
+        (staged / "_internal" / "assets" / "added.png").write_text("new")
+        (install / "state").mkdir()
+        (install / "state" / "settings.ini").write_text("saved")
+        (install / "notes.txt").write_text("mine")
+        return install, staged
+
+    def _apply(self, install: Path, staged: Path, locked: set[Path], popen=None):
+        real = Path.rename
+
+        def rename(path, target):
+            if path in locked:
+                raise PermissionError(13, "Access is denied")
+            return real(path, target)
+
+        with patch.object(self_update, "_wait_for_exit"), patch.object(Path, "rename", rename), \
+                patch.object(self_update, "_rename_timeout", return_value=0.0), \
+                patch.object(self_update, "SWAP_TIMEOUT", 0.0), \
+                patch.object(self_update.subprocess, "Popen", side_effect=popen):
+            return self_update.apply_staged_update(staged, install, pid=90, platform="windows-x64")
+
+    def _files(self, root: Path) -> dict[str, str]:
+        return {path.relative_to(root).as_posix(): path.read_text() for path in root.rglob("*") if path.is_file()}
+
+    def test_updates_with_a_window_open_on_any_subfolder(self):
+        for inside in ("state", "_internal", "_internal/assets"):
+            with self.subTest(inside), tempfile.TemporaryDirectory() as temp:
+                base = Path(temp).resolve()
+                install, staged = self._install(base)
+                window = install / inside
+                self.assertEqual(self._apply(install, staged, {window, *window.parents}), 0)
+                self.assertEqual(self._files(install), {
+                    "CouchDoom.exe": "new", "_internal/lib.dll": "new", "_internal/assets/art.png": "new",
+                    "_internal/assets/added.png": "new", "state/settings.ini": "saved", "notes.txt": "mine"})
+                self.assertEqual([p.name for p in base.iterdir() if p.name.startswith(".")], [])
+
+    def test_a_locked_file_puts_everything_back(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            install, staged = self._install(base)
+            before = self._files(install)
+            stuck = install / "_internal" / "lib.dll"
+            with self.assertRaises(self_update.UpdateError):
+                self._apply(install, staged, {stuck, *stuck.parents})
+            self.assertEqual(self._files(install), before)
+            self.assertEqual([p.name for p in base.iterdir() if p.name.startswith(".")], [])
+
+    def test_a_new_version_that_will_not_start_puts_everything_back(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            install, staged = self._install(base)
+            before = self._files(install)
+            with self.assertRaises(self_update.UpdateError):
+                self._apply(install, staged, {install}, popen=[OSError("blocked"), object()])
+            self.assertEqual(self._files(install), before)
+            self.assertEqual([p.name for p in base.iterdir() if p.name.startswith(".")], [])
+
+
 class ResultFileTests(unittest.TestCase):
     def _swap(self, base: Path, popen_effect=None):
         install, staged = base / "CouchDoom", base / "new" / "CouchDoom"

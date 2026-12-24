@@ -386,8 +386,12 @@ def _wait_for_exit(pid: int, timeout: float = 120) -> None:
 
 
 def _rename_timeout() -> float:
-    # Windows often holds the install folder longer (Explorer, AV, cache junctions into the tree).
-    return 45.0 if os.name == "nt" else 10.0
+    # Windows refuses for as long as anything inside is open, such as an Explorer window on a subfolder.
+    # That can last forever, and nothing is on screen meanwhile, so _swap_in_place takes over early.
+    return 2.0 if os.name == "nt" else 10.0
+
+
+SWAP_TIMEOUT = 30.0  # for single files another program holds, such as an antivirus scan
 
 
 def _rename_when_free(source: Path, destination: Path, timeout: float | None = None) -> None:
@@ -432,6 +436,36 @@ def _carry_player_files(install_path: Path, staged_app: Path) -> None:
             shutil.copy2(source, destination)
 
 
+def _swap_in_place(installed: Path, staged: Path, backup: Path, names: set[str], moves: list[tuple[Path, Path]],
+                   deadline: float) -> None:
+    """Replace `names` inside a folder that can't be renamed itself, going into any subfolder that can't be either.
+    An open window on a folder doesn't stop the files in it from moving. Each move is noted for _undo_moves."""
+    backup.mkdir()
+    for name in sorted(names):
+        old, new, aside = installed / name, staged / name, backup / name
+        if old.is_dir() and not old.is_symlink():
+            try:
+                old.rename(aside)
+            except PermissionError:
+                inside = {path.name for folder in (old, new) if folder.is_dir() for path in folder.iterdir()}
+                _swap_in_place(old, new, aside, inside, moves, deadline)
+                continue
+            moves.append((old, aside))
+        elif old.exists() or old.is_symlink():
+            _rename_when_free(old, aside, max(0.0, deadline - time.monotonic()))
+            moves.append((old, aside))
+        if new.exists() or new.is_symlink():
+            _rename_when_free(new, old, max(0.0, deadline - time.monotonic()))
+            moves.append((new, old))
+
+
+def _undo_moves(moves: list[tuple[Path, Path]]) -> None:
+    while moves:
+        source, destination = moves[-1]
+        _rename_when_free(destination, source, 5.0)
+        moves.pop()
+
+
 def _relaunch(install_path: Path, platform: str) -> None:
     subprocess.Popen([str(helper_executable(install_path, platform))], cwd=str(install_path.parent),
                      close_fds=True, env=_installed_app_environment(), stdin=subprocess.DEVNULL,
@@ -461,36 +495,50 @@ def apply_staged_update(staged_app: Path, install_path: Path, *, pid: int, platf
             except OSError:
                 pass
         raise UpdateError(message)
-    moved_new = False
+    moved_new = in_place = False
+    moves: list[tuple[Path, Path]] = []
     try:
+        shipped = {path.name for path in staged_app.iterdir()}
         if not platform.startswith("macos-"):
             # The .app is the whole install on macOS, and player files live beside it.
             # Copying extras into the bundle would keep them through the swap and break the signature.
             _carry_player_files(install_path, staged_app)
-        _rename_when_free(install_path, backup)
         try:
-            shutil.move(str(staged_app), str(install_path))
-            moved_new = True
-        except OSError:
-            backup.rename(install_path)
-            raise
+            _rename_when_free(install_path, backup)
+        except UpdateError:
+            if platform.startswith("macos-"):
+                raise
+            # The player's own files stay where they are.
+            names = {name for name in shipped if name not in _PLAYER_DIRS or not (install_path / name).exists()}
+            in_place = True
+            _swap_in_place(install_path, staged_app, backup, names, moves, time.monotonic() + SWAP_TIMEOUT)
+        else:
+            try:
+                shutil.move(str(staged_app), str(install_path))
+                moved_new = True
+            except OSError:
+                backup.rename(install_path)
+                raise
         write_result(result_file, True)
         if relaunch:
             _relaunch(install_path, platform)
     except Exception as exc:
         error = exc if isinstance(exc, UpdateError) else UpdateError(f"Could not install the update: {exc}")
         try:
+            _undo_moves(moves)
+            if in_place:
+                shutil.rmtree(backup, ignore_errors=True)  # only empty folders are left in it
             if moved_new and install_path.exists():
                 failed = install_path.with_name(f".{install_path.name}.failed-{pid}")
                 install_path.rename(failed)
-            if backup.exists():
+            if backup.exists() and not in_place:
                 backup.rename(install_path)
             if "failed" in locals():
                 shutil.rmtree(failed, ignore_errors=True)
             write_result(result_file, False, str(error))
             if relaunch and install_path.exists():
                 _relaunch(install_path, platform)
-        except OSError:
+        except (OSError, UpdateError):
             pass
         if error is exc:
             raise

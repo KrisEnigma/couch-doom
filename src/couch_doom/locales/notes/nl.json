@@ -4,6 +4,7 @@
     "Linux en Steam Deck: RetroDECK werkt als launcher. CouchDoom toont de .doom-bestanden en IWAD's uit de map roms/doom en start ze via RetroDECK.",
     "Release-opmerkingen zijn er nu in je eigen taal, vanaf 1.4.0. Help heeft een tabblad Wat is er nieuw om ze terug te lezen.",
     "De updatemelding noemt de versies die je hebt overgeslagen, want hun wijzigingen krijg je ook.",
+    "Opgelost: op Windows mislukte het bijwerken na bijna een minuut als er een Verkenner-venster openstond in een submap van CouchDoom.",
     "Opgelost: op Linux merkte CouchDoom het venster van een via Discover of Flathub geïnstalleerd spel niet op, waardoor het laadscherm erachter nog tot 45 seconden werd getekend."
   ],
   "1.4.0": [

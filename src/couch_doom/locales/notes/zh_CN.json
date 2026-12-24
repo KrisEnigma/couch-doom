@@ -4,6 +4,7 @@
     "Linux 和 Steam Deck：RetroDECK 可作为启动器使用。CouchDoom 会列出其 roms/doom 文件夹中的 .doom 文件和 IWAD，并通过 RetroDECK 启动。",
     "从 1.4.0 起，更新说明以你的语言显示。可在“帮助”的“新内容”标签页中重新阅读。",
     "更新通知会列出你跳过的版本，因为其中的更改也包含在内。",
+    "修复：在 Windows 上，如果文件资源管理器窗口打开了 CouchDoom 的子文件夹，更新会在将近一分钟后失败。",
     "修复：在 Linux 上，CouchDoom 无法察觉通过 Discover 或 Flathub 安装的游戏的窗口，因此会在其后方继续绘制加载画面，最长达 45 秒。"
   ],
   "1.4.0": [

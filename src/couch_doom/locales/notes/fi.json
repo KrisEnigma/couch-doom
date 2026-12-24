@@ -4,6 +4,7 @@
     "Linux ja Steam Deck: RetroDECK toimii käynnistimenä. CouchDoom listaa sen roms/doom-kansion .doom-tiedostot ja IWAD-tiedostot ja käynnistää ne RetroDECK-ohjelmalla.",
     "Julkaisutiedot ovat nyt omalla kielelläsi versiosta 1.4.0 alkaen. Ohjeessa on Uutta-välilehti, josta voit lukea ne uudelleen.",
     "Päivitysilmoitus nimeää ohittamasi versiot, koska niidenkin muutokset tulevat mukana.",
+    "Korjattu: Windowsissa päivitys epäonnistui lähes minuutin jälkeen, jos Resurssienhallinnan ikkuna oli auki CouchDoomin alikansiossa.",
     "Korjattu: Linuxissa CouchDoom ei huomannut Discoverista tai Flathubista asennetun pelin ikkunaa, joten latausruutua piirrettiin sen takana jopa 45 sekuntia."
   ],
   "1.4.0": [
