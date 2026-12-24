@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from functools import cached_property
 from pathlib import Path
@@ -99,12 +100,38 @@ class _Paths:
         return next((m for m in moved if m.exists()), here)
 
 
+def _folder_name(preset: str) -> str:
+    """The folder DoomRunner names after a preset: only the characters it takes for safe are left."""
+    return re.sub(r"[^a-zA-Z0-9_ !#$&'()+,\-.;=@\[\]^~]", "", preset)
+
+
+def _own_folders(raw: dict, global_opts: dict, data_dir: Path | None, locate: _Paths) -> dict[str, str]:
+    """Where a preset keeps its settings, saves, demos and screenshots. DoomRunner can name those folders after every
+    preset, and then writes nothing in them. Relative ones start at the port's data folder."""
+    out = dict(raw.get("alternative_paths") or {})
+    for kind in ("config", "save", "demo", "screenshot"):
+        key = f"{kind}_dir"
+        by_name = global_opts.get(f"use_preset_name_as_{key}")
+        if by_name is None:  # one setting for all but the configuration, before 1.9.0
+            by_name = kind != "config" and global_opts.get("use_preset_name_as_dir")
+        value = _folder_name(raw.get("name") or "") if by_name else out.get(key)
+        if not value:
+            continue
+        there = data_dir / value if data_dir else None  # an absolute one stays as it is
+        beside = locate(value)
+        # Without the port's folder, or when only the other one is there, it's the one next to DoomRunner.
+        out[key] = os.path.normpath(beside if there is None or not by_name and not there.exists() and beside.exists() else there)
+    return out
+
+
 def load(path: Path) -> Options:
     data = json.loads(path.read_text(encoding="utf-8"))
     locate = _Paths(path.parent)
 
     engines_block = data.get("engines") or {}
     engines: dict[str, Engine] = {}
+    data_dirs: dict[str, Path] = {}
+    global_opts = data.get("global_options") or {}
     for e in engines_block.get("engine_list") or []:
         exe = locate(e.get("path"))
         if not exe:
@@ -117,6 +144,7 @@ def load(path: Path) -> Options:
             config_dir=locate(e.get("config_dir")),
             family=engine_traits.detect(e.get("family"), exe),
         )
+        data_dirs[eid] = locate(e.get("data_dir")) or engines[eid].config_dir or exe.parent
 
     storage = data.get("options_storage") or {}
     global_groups = {
@@ -153,11 +181,6 @@ def load(path: Path) -> Options:
             elif p := locate(m.get("path")):
                 entries.append(p)
 
-        alternative_paths = dict(raw.get("alternative_paths") or {})
-        for key in ("config_dir", "save_dir", "demo_dir", "screenshot_dir"):
-            if value := alternative_paths.get(key):
-                alternative_paths[key] = str(locate(value))
-
         presets.append(
             Preset(
                 name=raw.get("name", "Unnamed"),
@@ -172,13 +195,12 @@ def load(path: Path) -> Options:
                 load_maps_after_mods=bool(raw.get("load_maps_after_mods")),
                 additional_args=raw.get("additional_args") or "",
                 selected_config=raw.get("selected_config") or "",
-                alternative_paths=alternative_paths,
+                alternative_paths=_own_folders(raw, global_opts, data_dirs.get(raw.get("selected_engine") or engines_block.get("default_engine") or ""), locate),
                 env_vars=raw.get("env_vars") or {},
                 groups=groups,
             )
         )
 
-    global_opts = data.get("global_options") or {}
     return Options(
         path=path,
         engines=engines,

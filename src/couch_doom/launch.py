@@ -32,6 +32,7 @@ class LaunchCommand:
     env: dict[str, str]
     issues: list[Message] = field(default_factory=list)  # str() each one where it is shown
     program: Path | None = None  # the port's own file, when that is what gets started
+    folders: list[Path] = field(default_factory=list)  # made before it runs: not every port does, and DoomRunner does
 
     @property
     def ok(self) -> bool:
@@ -337,6 +338,7 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
         issues.append(Message("problem.engine_missing", path=str(engine.path)))
 
     argv = []
+    folders: list[Path] = []
     cfg = None
     if preset.selected_config:
         cfg = Path(preset.selected_config)
@@ -365,8 +367,10 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
         # Ports that don't know these flags can refuse to start, so they're only passed where supported.
         if (save_dir := preset.alternative_paths.get("save_dir")) and traits.spec.save_dir_param:
             argv += [traits.spec.save_dir_param, save_dir]
+            folders.append(Path(save_dir))
         if (shot_dir := preset.alternative_paths.get("screenshot_dir")) and traits.screenshot_dir_param:
             argv += [traits.screenshot_dir_param, shot_dir]
+            folders.append(Path(shot_dir))
         argv += _doomrunner_option_args(preset, traits)
     else:
         argv += _file_args(load_order(preset))
@@ -378,7 +382,7 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
     cwd = engine.path.parent
     if flatpak and not cwd.is_dir():
         cwd = None  # an update of the app replaced the folder
-    return LaunchCommand([*split_args(opts.cmd_prefix), *start, *argv], cwd, env, issues, None if flatpak else engine.path)
+    return LaunchCommand([*split_args(opts.cmd_prefix), *start, *argv], cwd, env, issues, None if flatpak else engine.path, folders)
 
 
 @dataclass

@@ -4745,6 +4745,13 @@ class App:
             self._notify(error, ERROR)
             self._sound("error")
             return
+        try:
+            for folder in cmd.folders:
+                folder.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            self._notify(tr("toast.could_not_start", exc=exc), ERROR)
+            self._sound("error")
+            return
         self._drop_tube()
 
         self._sound("confirm")
