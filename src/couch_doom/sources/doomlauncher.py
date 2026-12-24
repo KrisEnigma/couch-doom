@@ -116,15 +116,16 @@ def _unpack_dest(archive: Path, member: str) -> Path:
 def _game_files(lib: _Library, row, exts: list[str], specific: list[str], unpack: list) -> tuple[list[Path], list[Message]]:
     """What one game file contributes to the command line (GetFilesFromGameFileSettings)."""
     name = row["FileName"]
-    path = lib._abs(name) if Path(name).is_absolute() else lib.game_dir / name
-    unmanaged = Path(name).is_absolute()
+    # A file left where it was, instead of copied into the library: next to the launcher its path is a relative one.
+    unmanaged = Path(name).is_absolute() or "/" in name or "\\" in name
+    path = lib._abs(name) if unmanaged else lib.game_dir / name
     suffix = path.suffix.lower()
+    if suffix in _UNSUPPORTED_PACKAGED:
+        return [], [Message("problem.archive_unsupported", kind=suffix, name=path.name)]
     if unmanaged and path.is_dir():
         return [path], []
     if unmanaged and suffix not in _PACKAGED:
-        if suffix in _UNSUPPORTED_PACKAGED:
-            return [], [Message("problem.archive_unsupported", kind=suffix, name=path.name)]
-        if specific and str(path) not in specific:
+        if specific and path not in [lib._abs(s) for s in specific]:
             return [], []
         return [path], []
     if not path.is_file():
@@ -146,9 +147,20 @@ def _game_files(lib: _Library, row, exts: list[str], specific: list[str], unpack
     return out, []
 
 
+def _column(row, name: str):
+    """A column that older versions of the launcher didn't have yet."""
+    return row[name] if name in row.keys() else None
+
+
+def _fill(text: str, variables: dict[str, str]) -> str:
+    for name, value in variables.items():
+        text = text.replace(name, value)
+    return text
+
+
 def _warp_args(port, warp: str) -> list[str]:
     exe = (port["Executable"] or "").lower()
-    if "zdoom.exe" in exe or Path(exe).stem in ("zandronum", "helion"):
+    if "zdoom.exe" in exe or Path(exe).stem in ("zandronum", "vkdoom", "helion"):
         return ["+map", warp]
     if re.fullmatch(r"E\dM\d|MAP\d\d", warp):
         return ["-warp", *[str(int(n)) for n in re.findall(r"\d+", warp)]]
@@ -166,9 +178,11 @@ def _preset(lib: _Library, game, settings, name: str, section: str) -> Preset:
         return preset
 
     exts = lib.port_exts(port)
+    preset.file_param = _column(port, "FileOption") or "-file"
     extra = settings["SettingsExtraParams"] or ""
+    variables = {"$filename": re.split(r"[\\/]", game["FileName"])[-1]}
     if settings["SettingsExtraParamsOnly"]:
-        preset.additional_args = extra
+        preset.additional_args = _fill(extra, variables)
         return preset
 
     is_iwad = game["GameFileID"] in lib.iwad_files
@@ -177,6 +191,7 @@ def _preset(lib: _Library, game, settings, name: str, section: str) -> Preset:
         iwad = lib.iwads.get(_int(settings["IWadID"]) or _int(lib.config.get("DefaultIWad")))
         iwad_row = lib.files.get(iwad["GameFileID"]) if iwad else None
     if iwad_row is not None:
+        variables["$iwad"] = Path(re.split(r"[\\/]", iwad_row["FileName"])[-1]).stem
         files, errs = _game_files(lib, iwad_row, exts, _split(iwad_row["SettingsSpecificFiles"]), unpack)
         preset.iwad = files[0] if files else None
         issues += errs or ([] if files else [Message("problem.no_iwad_inside", name=Path(iwad_row["FileName"]).name)])
@@ -203,7 +218,7 @@ def _preset(lib: _Library, game, settings, name: str, section: str) -> Preset:
     if warp := (settings["SettingsMap"] or "").strip():
         args += _warp_args(port, warp)
         args += ["-skill", (settings["SettingsSkill"] or lib.config.get("DefaultSkill") or "3").strip()]
-    preset.additional_args = " ".join(a for a in (" ".join(args), extra, port["ExtraParameters"] or "") if a)
+    preset.additional_args = _fill(" ".join(a for a in (" ".join(args), extra, port["ExtraParameters"] or "") if a), variables)
     return preset
 
 

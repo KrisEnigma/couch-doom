@@ -32,6 +32,7 @@ class Preset:
     mappacks: list[Path] = field(default_factory=list)
     load_maps_after_mods: bool = False
     additional_args: str = ""
+    file_param: str = "-file"  # what its launcher loads files with, when that is a setting of the port
     # DoomRunner-only knobs; other launchers leave them empty.
     selected_config: str = ""
     alternative_paths: dict[str, str] = field(default_factory=dict)

@@ -20,7 +20,7 @@ from .doomlauncher import DB_NAME, LIBRARY, UNTAGGED, _connect, _int, _Library, 
 NAME = "Doom Launcher 667"
 EXES = ("doomlauncher667.exe",)
 SETTINGS_NAMES = (DB_NAME,)
-_DEH = (".deh", ".bex")
+_ARCHIVES = (".zip", ".pk3", ".ipk3", ".pke")  # it also reads .7z and .rar
 
 
 def candidates() -> list[Path]:
@@ -53,9 +53,12 @@ def _zip_members(path: Path) -> list[str]:
 def _game_files(lib: _Library, name: str, exts: set[str], specific: list[str], unpack: list, issues: list) -> list[Path]:
     """PrepareGameArchiveAsync: folders and port-loadable files as they are, zip contents filtered."""
     path = _path(lib, name)
-    if path.is_dir() or path.suffix.lower() in exts or not path.exists():
+    suffix = path.suffix.lower()
+    if path.is_dir() or not path.exists():
         return [path]  # build_command reports it if missing
-    if path.suffix.lower() != ".zip":
+    if suffix in exts and not (specific and suffix in _ARCHIVES):
+        return [path]
+    if suffix not in _ARCHIVES:
         issues.append(Message("problem.dl667_only", name=path.name))
         return []
     try:
@@ -91,7 +94,9 @@ def _iwad(lib: _Library, iwad, unpack: list, issues: list) -> Path | None:
     path, inner = _path(lib, row["FileName"]), _iwad_name(iwad)
     if path.name.lower() == inner.lower() or not path.is_file():
         return path
-    if path.suffix.lower() != ".zip":
+    if path.suffix.lower() == ".wad":
+        return path
+    if path.suffix.lower() not in _ARCHIVES:
         issues.append(Message("problem.dl667_only", name=path.name))
         return None
     try:
@@ -116,6 +121,16 @@ def _map_args(warp: str) -> list[str]:
     return ["+map", warp]
 
 
+def _chosen_iwad(lib: _Library, game):
+    """A game that is an IWAD itself plays as that one, unless told otherwise. Deathkings always does."""
+    own = [i for i in lib.iwads.values() if i["GameFileID"] == game["GameFileID"]]
+    if addon := next((i for i in own if _iwad_name(i).lower() in ADDON_IWADS), None):
+        return addon
+    if chosen := _int(game["IWadID"]):
+        return lib.iwads.get(chosen)
+    return own[0] if own else lib.iwads.get(_int(lib.config.get("DefaultIWad")))
+
+
 def _preset(lib: _Library, game, section: str) -> Preset:
     port_id = _int(game["SourcePortID"]) or _int(lib.config.get("DefaultSourcePort"))
     port = lib.ports.get(port_id)
@@ -129,7 +144,7 @@ def _preset(lib: _Library, game, section: str) -> Preset:
         preset.additional_args = extra
         return preset
 
-    iwad = lib.iwads.get(_int(game["IWadID"]) or _int(lib.config.get("DefaultIWad")))
+    iwad = _chosen_iwad(lib, game)
     files: list[Path] = []
     if iwad is not None:
         base = iwad

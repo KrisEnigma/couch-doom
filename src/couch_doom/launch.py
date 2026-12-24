@@ -180,16 +180,11 @@ def load_order(preset: Preset) -> list[Path]:
     return [path for row in load_rows(preset) for path in row if path.suffix.lower() != ".dmb"]
 
 
-def _file_args(files: list[Path]) -> list[str]:
-    plain = [str(f) for f in files if f.suffix.lower() not in (".deh", ".bex")]
-    args = ["-file", *plain] if plain else []
-    for f in files:
-        ext = f.suffix.lower()
-        if ext == ".deh":
-            args += ["-deh", str(f)]
-        elif ext == ".bex":
-            args += ["-bex", str(f)]
-    return args
+def _file_args(files: list[Path], param: str = "-file") -> list[str]:
+    """One -deh for every patch, as ZDL and Doom Launcher do: Chocolate Doom only reads the first one it finds."""
+    patches = [str(f) for f in files if f.suffix.lower() in (".deh", ".bex")]
+    plain = [str(f) for f in files if str(f) not in patches]
+    return [*([*split_args(param, strict=False), *plain] if plain else []), *(["-deh", *patches] if patches else [])]
 
 
 def _doomrunner_file_args(preset: Preset, traits: Traits) -> list[str]:
@@ -397,7 +392,7 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
             folders.append(Path(shot_dir))
         argv += _doomrunner_option_args(preset, traits)
     else:
-        argv += _file_args(load_order(preset))
+        argv += _file_args(load_order(preset), preset.file_param)
 
     argv += split_args(opts.global_args, strict=False)
     argv += split_args(preset.additional_args, strict=False)
