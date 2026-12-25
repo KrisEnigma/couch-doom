@@ -1,8 +1,8 @@
 {
   "1.4.6": [
-    "**Rettet på Linux og Steam Deck**: etter at CouchDoom hadde oppdatert seg selv, kunne spill lukke seg med en gang til du lukket og åpnet det igjen.",
+    "**Rettet på Linux og Steam Deck**: etter at CouchDoom hadde oppdatert seg selv, kunne spill lukke seg med en gang, helt til du lukket CouchDoom og åpnet det igjen.",
     "Det viktigste i versjonsnotatene står nå **med fet skrift**, så de er raskere å lese.",
-    "**Rettet**: når du byttet språk, ble notatene i oppdateringsvarselet stående på det gamle til du startet CouchDoom på nytt."
+    "**Rettet**: når du byttet språk, ble notatene i oppdateringsvarselet stående på det gamle språket til du startet CouchDoom på nytt."
   ],
   "1.4.5": [
     "**Rettet på Linux og Steam Deck**: når Windows-versjonen av DoomRunner ble kjørt via Proton, viste forhåndsinnstillingene derfra filer som manglende eller feilet med «Permission denied». CouchDoom starter dem nå med den versjonen av UZDoom eller GZDoom du har installert på Linux.",

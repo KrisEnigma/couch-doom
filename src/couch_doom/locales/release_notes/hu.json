@@ -1,6 +1,6 @@
 {
   "1.4.6": [
-    "**Javítva Linuxon és Steam Decken**: miután a CouchDoom frissítette magát, a játékok azonnal bezáródhattak, amíg be nem zártad és újra meg nem nyitottad.",
+    "**Javítva Linuxon és Steam Decken**: miután a CouchDoom frissítette magát, a játékok azonnal bezáródhattak, amíg be nem zártad és újra meg nem nyitottad a CouchDoomot.",
     "A kiadási jegyzetek lényeges részei mostantól **félkövérek**, így gyorsabban olvashatók.",
     "**Javítva**: nyelvváltás után a frissítési értesítés jegyzetei a CouchDoom újraindításáig a régi nyelven maradtak."
   ],

@@ -1,7 +1,7 @@
 {
   "1.4.6": [
-    "Ispravljeno na Linuxu i Steam Decku: nakon što se CouchDoom sam ažurirao, igre su se mogle odmah zatvarati dok ga ne zatvoriš i ponovno otvoriš.",
+    "Ispravljeno na Linuxu i Steam Decku: nakon što se CouchDoom sam ažurirao, igre su se mogle odmah zatvarati dok ga nisi zatvorio i ponovno otvorio.",
     "Najvažniji dijelovi bilješki o izdanjima sada su podebljani, pa se brže čitaju.",
-    "Ispravljeno: nakon promjene jezika bilješke u obavijesti o ažuriranju ostale su na prethodnom dok ponovno ne pokreneš CouchDoom."
+    "Ispravljeno: nakon promjene jezika bilješke u obavijesti o ažuriranju ostale su na prethodnom jeziku dok nisi ponovno pokrenuo CouchDoom."
   ]
 }

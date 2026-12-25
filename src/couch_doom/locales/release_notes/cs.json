@@ -2,7 +2,7 @@
   "1.4.6": [
     "**Opraveno v Linuxu a na Steam Decku**: poté, co se CouchDoom sám aktualizoval, se hry mohly hned zavírat, dokud jste ho nezavřeli a znovu neotevřeli.",
     "Důležité části poznámek k vydání jsou teď **tučně**, takže se čtou rychleji.",
-    "**Opraveno**: po změně jazyka zůstaly poznámky v oznámení o aktualizaci v tom původním, dokud jste CouchDoom nerestartovali."
+    "**Opraveno**: po změně jazyka zůstaly poznámky v oznámení o aktualizaci v předchozím jazyce, dokud jste CouchDoom nerestartovali."
   ],
   "1.4.5": [
     "**Opraveno v Linuxu a na Steam Decku**: předvolby z DoomRunneru pro Windows, spuštěného přes Proton, hlásily chybějící soubory nebo selhaly s hláškou „Permission denied“. CouchDoom je teď spouští pomocí UZDoomu nebo GZDoomu nainstalovaného v Linuxu.",

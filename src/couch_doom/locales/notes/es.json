@@ -2,6 +2,6 @@
   "1.4.6": [
     "Corregido en Linux y Steam Deck: después de que CouchDoom se actualizaba, los juegos podían cerrarse enseguida hasta que lo cerrabas y lo volvías a abrir.",
     "Las notas de cada versión ahora tienen lo importante en negrita, para leerlas más rápido.",
-    "Corregido: después de cambiar el idioma, las notas del aviso de actualización seguían en el anterior hasta reiniciar CouchDoom."
+    "Corregido: después de cambiar el idioma, las notas del aviso de actualización seguían en el idioma anterior hasta reiniciar CouchDoom."
   ]
 }

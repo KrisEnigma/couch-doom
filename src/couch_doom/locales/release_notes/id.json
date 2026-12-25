@@ -1,6 +1,6 @@
 {
   "1.4.6": [
-    "**Diperbaiki di Linux dan Steam Deck**: setelah CouchDoom memperbarui dirinya, game bisa langsung tertutup sampai Anda menutup dan membukanya lagi.",
+    "**Diperbaiki di Linux dan Steam Deck**: setelah CouchDoom memperbarui dirinya, game bisa langsung tertutup sampai Anda menutup dan membuka kembali CouchDoom.",
     "Bagian penting dalam catatan rilis kini **dicetak tebal**, jadi lebih cepat dibaca.",
     "**Diperbaiki**: setelah bahasa diganti, catatan di pemberitahuan pembaruan tetap dalam bahasa sebelumnya sampai CouchDoom dimulai ulang."
   ],

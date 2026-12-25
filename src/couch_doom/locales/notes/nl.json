@@ -2,6 +2,6 @@
   "1.4.6": [
     "Opgelost op Linux en Steam Deck: nadat CouchDoom zichzelf had bijgewerkt, konden games meteen sluiten totdat je het afsloot en opnieuw opende.",
     "Het belangrijkste in de release-opmerkingen staat nu vetgedrukt, zodat je ze sneller leest.",
-    "Opgelost: als je de taal wijzigde, bleven de opmerkingen in de updatemelding in de oude taal totdat je CouchDoom opnieuw startte."
+    "Opgelost: als je de taal wijzigde, bleven de release-opmerkingen in de updatemelding in de oude taal totdat je CouchDoom opnieuw startte."
   ]
 }
