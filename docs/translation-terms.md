@@ -55,14 +55,14 @@ The words CouchDoom already uses in each language, taken from `src/couch_doom/lo
 
 ## Easy to get wrong
 
-Mistakes found in reviews, worth checking in every language:
+These have tripped up earlier translations:
 
-- **Who the detail belongs to.** In "presets from the Windows version of DoomRunner, run with Proton", DoomRunner runs with Proton, not the presets. If the grammar leaves that open, use a clause: "which runs through Proton".
-- **What "them" is.** "CouchDoom now starts them" needs its object in languages that can drop it (ja, ko, th). Without it, CouchDoom seems to be the one that starts. Name the presets again.
-- **"This port".** "Install this port for your system" means the same port in another version, not any port that suits the system.
-- **"Missing" files** were not found. They were not lost or deleted. Use the word the interface uses in "Mod missing".
-- **Messages quoted from the system**, like "Permission denied", stay in English, in the quotation marks that language's notes already use.
-- **macOS app switcher (Cmd+Tab):** アプリスイッチャー in ja, App 切换器 in zh_CN, App 切換器 in zh_TW, seletor de apps in pt_BR, appkiezer in nl. Not checked against Apple's own texts.
+- **Who does what.** In "presets from the Windows version of DoomRunner, run with Proton", it's DoomRunner that runs with Proton, not the presets. If your language leaves that unclear, split the sentence.
+- **Leaving out the object.** "CouchDoom now starts them" is about the presets. In Japanese, Korean or Thai it's natural to drop "them", but then it sounds like CouchDoom itself is starting. Say "the presets" again.
+- **"This port".** "Install this port for your system" means the same port, in the version for your system. It doesn't mean any port that works there.
+- **"Missing" files.** CouchDoom couldn't find them. They weren't lost or deleted.
+- **System messages.** Keep messages like "Permission denied" in English, because that's what the player sees on screen.
+- **The Mac app switcher (Cmd+Tab).** Use the name your Mac shows. So far we use アプリスイッチャー in Japanese, App 切换器 and App 切換器 in Chinese, seletor de apps in Brazilian Portuguese and appkiezer in Dutch. If your Mac says something else, go with that.
 
 ## Known exceptions
 
@@ -70,4 +70,4 @@ Mistakes found in reviews, worth checking in every language:
 
 ## Reviewing
 
-Before a release, someone other than the translator reads every new text in each language against the English source, this page and the language's own catalog. They look for lost or changed meaning, these terms, the form of address, and phrases that can be misread. After the corrections, a second reviewer who has not seen the first one's findings reads the texts again, and Chinese gets one who specializes in it.
+Before a release, someone other than the translator reads every new text in each language against the English source, this page and the language's own catalog. They look for lost or changed meaning, these terms, the form of address, and phrases that can be misread.
