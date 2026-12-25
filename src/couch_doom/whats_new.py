@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import i18n
 from .config import FROZEN, PROJECT_ROOT
-from .update import _plain, in_step, parse_version
+from .update import bold_only, in_step, parse_version
 
 CHANGELOG = Path(sys._MEIPASS) / "CHANGELOG.md" if FROZEN else PROJECT_ROOT / "CHANGELOG.md"
 _HEADING = re.compile(r"\*\*New in ([^*]+)\*\*")
@@ -27,7 +27,7 @@ def sections(text: str) -> list[tuple[str, list[str]]]:
         if m := _HEADING.fullmatch(line):
             out.append((m.group(1).strip(), []))
         elif out and line.startswith(("- ", "* ")):
-            out[-1][1].append(_plain(line[2:]))
+            out[-1][1].append(bold_only(line[2:]))
     return out
 
 
@@ -54,7 +54,7 @@ def history(current: str, path: Path | None = None) -> list[tuple[str, list[str]
 def _translations(language: str) -> dict[str, list[str]]:
     """{version: bullets} in this language, in the changelog's order. Releases before 1.4.0 are only in English."""
     try:
-        data = json.loads((i18n.LOCALES_DIR / "notes" / f"{language}.json").read_text(encoding="utf-8"))
+        data = json.loads((i18n.LOCALES_DIR / "release_notes" / f"{language}.json").read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}

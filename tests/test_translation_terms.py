@@ -23,7 +23,7 @@ def test_every_language_has_its_terms():
 def test_the_catalog_uses_the_terms(code):
     _, preset, launcher, engine, attract, music, art, _ = ROWS[code]
     catalog = json.loads((LOCALES_DIR / f"{code}.json").read_text(encoding="utf-8"))
-    notes = json.loads((LOCALES_DIR / "notes" / f"{code}.json").read_text(encoding="utf-8"))
+    notes = json.loads((LOCALES_DIR / "release_notes" / f"{code}.json").read_text(encoding="utf-8"))
     assert catalog["menu.attract"] == attract
     assert catalog["menu.music"] == music
     if "preset" not in preset.lower():

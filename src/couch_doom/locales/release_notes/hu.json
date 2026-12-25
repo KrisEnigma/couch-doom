@@ -1,0 +1,61 @@
+{
+  "1.4.5": [
+    "**Javítva Linuxon és Steam Decken**: a Protonnal futtatott windowsos DoomRunner profiljai hiányzó fájlokat jeleztek, vagy „Permission denied” hibával leálltak. A CouchDoom mostantól a Linuxra telepített UZDoommal vagy GZDoommal indítja őket.",
+    "**Javítva macOS-en**: az alkalmazásváltó (Cmd+Tab) teljes képernyőn a CouchDoom mögött maradt."
+  ],
+  "1.4.4": [
+    "**Bemutató mód**: a borítók fala mostantól kis könyvtárnál is megjelenik, hat különböző címképű játéktól.",
+    "**Javítva**: a címzene kártyája néha rossz játékot nevezett meg, például a Plutoniát a DOOM II zenéjénél, vagy a profilod nevét mutatta.",
+    "**Javítva**: ha a DoomRunner minden profil mentéseit, beállításait és képernyőképeit külön mappában tartja, a CouchDoom már ugyanazt a mappát használja.",
+    "**Javítva**: a DoomRunner 1.9.1-es vagy régebbi verziójának profiljai nem indultak el.",
+    "**Javítva**: a ZDL és a Doom Launcher néhány profilja modokat hagyott ki, vagy kikapcsoltakat is betöltött."
+  ],
+  "1.4.3": [
+    "**Hamarosan a 2.0-ban**: a CouchDoom önálló indító lesz. Hozz létre beállításokat, válassz modokat és rendezd sorba őket, mindezt kontrollerrel, vagy importáld a meglévőket.",
+    "**Javítva Linuxon és Steam Decken**: a Discoverből vagy a Flathubról telepített UZDoom és GZDoom nem tudta megnyitni a saját mappáidban vagy az SD-kártyán lévő WAD-okat és modokat.",
+    "**Javítva Linuxon és macOS-en**: a frissen letöltött port „Permission denied” hibával leállt.",
+    "**Javítva**: egyes DoomRunner-beállítások hiányzónak jeleztek fájlokat, pedig megvoltak.",
+    "A **.pk7** modok mostantól megjelenítik a képüket, zenéjüket és adataikat, a readme fájlokat pedig több néven is megtalálja, például „MyMap README.txt”."
+  ],
+  "1.4.2": [
+    "**Javítva**: a Bemutató mód magától elindult, amikor visszatértél egy játékból, vagy amikor a számítógép felébredt alvó módból.",
+    "A B most először a képernyő-billentyűzetet zárja be, és megtartja a keresést. Nyomd meg újra a törléséhez."
+  ],
+  "1.4.1": [
+    "**Ha kihagytad az 1.4.0-t**: az hozta a Bemutató módot, a Doom olvadó képernyőváltását, a 32 nyelvet és a klasszikus source portok indító nélküli használatát.",
+    "**Linux és Steam Deck**: a RetroDECK indítóként működik. A CouchDoom listázza a roms/doom mappájában lévő .doom fájlokat és IWAD-okat, és a RetroDECK segítségével indítja el őket.",
+    "A kiadási jegyzetek mostantól **a te nyelveden** olvashatók, az 1.4.0-tól kezdve. A Súgó Újdonságok lapján bármikor újraolvashatod őket.",
+    "A frissítési értesítés megnevezi a kihagyott verziókat, mert azok változásait is tartalmazza.",
+    "**Javítva**: Windowson a frissítés közel egy perc után meghiúsult, ha egy Fájlkezelő-ablak meg volt nyitva a CouchDoom egyik almappájában.",
+    "**Javítva**: Linuxon a CouchDoom nem vette észre a Discoverből vagy a Flathubról telepített játék ablakát, ezért mögötte akár 45 másodpercig tovább rajzolta a betöltőképernyőt."
+  ],
+  "1.4.0": [
+    "**Bemutató mód**: két perc tétlenség után a játékaid címképei töltik be a képernyőt a logóikkal és a zenéjükkel, és időnként a könyvtárad is elvonul borítók falaként. Az időzítést a menüben módosíthatod, és ott ki is kapcsolhatod.",
+    "Játék indításakor **a képernyő mostantól a betöltőképbe olvad**, mint magában a Doomban.",
+    "**További 27 nyelv**, összesen 32, köztük olasz, lengyel, orosz, japán és kínai.",
+    "A klasszikus source portok **indító nélkül** is működnek: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro és Eternity Engine.",
+    "Az **ENDOOM** képernyők mostantól egy épp bekapcsoló, 1993-as stílusú PC-monitoron jelennek meg, DOS-betűkkel és villogó szöveggel. Az eredeti játékok is megmutatják a sajátjukat.",
+    "**Kontroller**: az L3 mostantól a legutóbb játszott játékra ugrik, ez korábban a B volt. A képernyő-billentyűzeten az LB és az RB a kurzort mozgatja a szövegben, az Y szóközt ír, a Start pedig befejezi a gépelést.",
+    "A címzene neve néhány másodpercre megjelenik, amikor elindul, az előadóval együtt, ha ismert.",
+    "A címzene mostantól ismétlődik, amíg egy játékon állsz, nem csak egyszer szól.",
+    "A címzene hangereje egyenletesebb a játékok között. Már az MP3, az OGG és a többi felvett zeneszám hangereje is kiegyenlített, nem csak a MIDI-é.",
+    "**Steam Deck**: a linuxos csomag mostantól tartalmaz egy steam-deck mappát, benne egy szkripttel, amely hozzáadja a CouchDoomot a Steamhez, és választható könyvtárképekkel.",
+    "**Linux és Steam Deck**: a Discoverből vagy a Flathubról telepített UZDoomot mostantól automatikusan megtalálja, ahogy korábban a GZDoomot.",
+    "A kategóriák a nevük mögött megmutatják a játékaik borítóit.",
+    "**Letisztultabb lista**: a kijelölt játék már nem csúszik jobbra, és a csoport melletti játékszám csak akkor látszik, ha a csoport zárva van.",
+    "Új CouchDoom logó és ikon.",
+    "A szöveg jobban olvasható a játék képéből vett színeken, főleg a sárgákon, zöldeken, kékeken és lilákon.",
+    "A játéklista, a gombok, a lapfülek, a görgetősávok és a gombtippek mostantól kivilágosodnak az egér alatt, ahogy a menük eddig is.",
+    "Az Újdonságok mostantól görgethető, és minden változást felsorol, nem csak az első ötöt.",
+    "A **Markdown**ban írt readme fájlok mostantól formázójelek nélkül jelennek meg.",
+    "A **SIGIL** használhatja a listádban lévő másik példányának logóját.",
+    "A Súgóban van **Támogatás** gomb, a GITHUB pedig ott a projekt oldalát nyitja meg a hibajegyek helyett. A Súgó a függőben lévő frissítést az Emlékeztess később után is felajánlja, nem csak a Ne emlékeztess többet után.",
+    "A state/settings.ini új beállításokat kapott: a Bemutató mód zenéje, a tétlen képfrissítés, a megjelenítő és egy FPS-számláló. Az utolsó háromhoz korábban környezeti változók kellettek.",
+    "**Javítva**: ha a CouchDoom a háttérben volt, az első kattintás csak előtérbe hozta. Mostantól azt is végrehajtja, amire kattintottál.",
+    "**Javítva**: a címzene böngészés közben elhalkulhatott, vagy tovább szólhatott a következő szám alatt.",
+    "**Javítva**: egy elírás a state/settings.ini fájlban törölte a beállításaidat és a kedvenceidet, a más kódolással mentett fájl pedig megakadályozhatta a CouchDoom indulását. Ha a fájl egy része nem olvasható, mostantól másolat marad róla settings-damaged.ini néven.",
+    "**Javítva**: azok a modok, amelyek csak egy játék ENDOOM képernyőjének másolatát tartalmazzák, sajátjukként mutatták azt.",
+    "**Javítva**: macOS-en a görgetés fordítva működött, ha a természetes görgetés be volt kapcsolva.",
+    "A frissítés utáni első indítás egyszer újra előkészíti a címképeket és a zenét. Egy számláló mutatja, hol tart."
+  ]
+}

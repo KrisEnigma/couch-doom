@@ -1,0 +1,61 @@
+{
+  "1.4.5": [
+    "**Corregit a Linux i Steam Deck**: els predefinits de la versió per a Windows de DoomRunner, executada amb Proton, mostraven fitxers com a absents o fallaven amb «Permission denied». Ara CouchDoom els inicia amb l'UZDoom o el GZDoom que tinguis instal·lat a Linux.",
+    "**Corregit a macOS**: el selector d'aplicacions (Cmd+Tab) quedava amagat darrere de CouchDoom a pantalla completa."
+  ],
+  "1.4.4": [
+    "**Mode presentació**: el mur de portades ara també surt amb biblioteques petites, a partir de sis jocs amb portades diferents.",
+    "**Corregit**: la targeta de la música de títol de vegades indicava un altre joc, com Plutonia amb la música de DOOM II, o el nom del teu predefinit.",
+    "**Corregit**: quan DoomRunner desa les partides, la configuració i les captures de cada predefinit en una carpeta pròpia, CouchDoom ara també fa servir aquesta carpeta.",
+    "**Corregit**: els predefinits de DoomRunner 1.9.1 o anterior no s'iniciaven.",
+    "**Corregit**: alguns predefinits de ZDL i Doom Launcher ometien mods o en carregaven que havies desactivat."
+  ],
+  "1.4.3": [
+    "**Properament a la 2.0**: CouchDoom serà un llançador propi. Crea predefinits, tria mods i ordena'ls, tot amb el comandament, o importa els que ja tens.",
+    "**Corregit a Linux i Steam Deck**: UZDoom i GZDoom de Discover o Flathub no podien obrir WAD ni mods de les teves carpetes o de la targeta SD.",
+    "**Corregit a Linux i macOS**: un port acabat de baixar fallava amb «Permission denied».",
+    "**Corregit**: alguns predefinits de DoomRunner marcaven fitxers com a absents quan hi eren.",
+    "Els mods **.pk7** ara mostren la seva imatge, música i informació, i es troben readmes amb més noms, com ara «MyMap README.txt»."
+  ],
+  "1.4.2": [
+    "**Corregit**: el Mode presentació s’iniciava tot sol en tornar d’un joc o quan l’ordinador sortia de la suspensió.",
+    "B ara tanca primer el teclat en pantalla i conserva la cerca. Torna’l a prémer per esborrar-la."
+  ],
+  "1.4.1": [
+    "**Si et vas saltar la 1.4.0**: va portar el Mode presentació, l'efecte de pantalla que es fon de Doom, 32 idiomes i source ports clàssics sense cap llançador.",
+    "**Linux i Steam Deck**: RetroDECK funciona com a llançador. CouchDoom mostra els fitxers .doom i els IWAD de la seva carpeta roms/doom i els inicia amb RetroDECK.",
+    "Les notes de cada versió ara són **en el teu idioma**, a partir de la 1.4.0. L'Ajuda té una pestanya Novetats per tornar-les a llegir.",
+    "L'avís d'actualització indica les versions que t'has saltat, perquè els seus canvis també hi són inclosos.",
+    "**Corregit**: al Windows, l’actualització fallava després de gairebé un minut si hi havia una finestra de l’Explorador de fitxers oberta en una subcarpeta de CouchDoom.",
+    "**Corregit**: a Linux, CouchDoom no detectava la finestra d'un joc instal·lat des de Discover o Flathub, i continuava dibuixant la pantalla de càrrega al darrere fins a 45 segons."
+  ],
+  "1.4.0": [
+    "**Mode presentació**: després de dos minuts d'inactivitat, l'art dels teus jocs omple la pantalla amb els seus logotips i la seva música, i de tant en tant la teva biblioteca passa com un mur de portades. Canvia el temps d'espera o desactiva'l al menú.",
+    "En iniciar un joc, **la pantalla ara es fon** caient per mostrar l'art de càrrega, com la transició del mateix Doom.",
+    "**27 idiomes més**, 32 en total, com ara l'italià, el polonès, el rus, el japonès i el xinès.",
+    "Els source ports clàssics funcionen **sense llançador**: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro i Eternity Engine.",
+    "Les pantalles **ENDOOM** ara apareixen en un monitor de PC a l'estil del 1993 que s'encén, amb la lletra del DOS i text intermitent. Els jocs originals també mostren les seves.",
+    "**Comandament**: L3 ara salta a l'últim joc jugat, cosa que abans feia B. Al teclat en pantalla, LB i RB ara mouen un cursor pel text, Y escriu un espai i Start confirma.",
+    "El nom del tema del títol apareix uns segons quan comença, amb l'artista si es coneix.",
+    "La música de títol ara es repeteix mentre et quedes en un joc, en lloc de sonar només una vegada.",
+    "La música de títol manté un volum més uniforme entre jocs. Ara també s'anivellen els temes en MP3, OGG i altres pistes enregistrades, no només els MIDI.",
+    "**Steam Deck**: la descàrrega per a Linux ara inclou una carpeta steam-deck amb un script per afegir CouchDoom a Steam i art opcional per a la biblioteca.",
+    "**Linux i Steam Deck**: UZDoom instal·lat des de Discover o Flathub ara es troba automàticament, com ja passava amb GZDoom.",
+    "Les categories mostren les portades dels seus jocs darrere del nom.",
+    "**Llista més neta**: el joc seleccionat ja no es desplaça a la dreta, i el nombre de jocs al costat d'un grup només es mostra quan està tancat.",
+    "Nou logotip i nova icona de CouchDoom.",
+    "El text es llegeix millor sobre els colors extrets de l'art d'un joc, sobretot grocs, verds, blaus i liles.",
+    "La llista de jocs, els botons, les pestanyes, les barres de desplaçament i les indicacions de botons ara s'il·luminen en passar-hi el ratolí, com ja feien els menús.",
+    "La pantalla Novetats ara es pot desplaçar i mostra tots els canvis, no només els cinc primers.",
+    "Els readme escrits en **Markdown** ara es mostren sense les marques de format.",
+    "**SIGIL** pot fer servir el logotip d'una altra còpia que tinguis a la llista.",
+    "L'Ajuda té un botó **Dona**, i GITHUB ara obre la pàgina del projecte en lloc de les incidències. També ofereix una actualització pendent després de triar Recorda-m'ho més tard, no només després de No m'ho tornis a recordar.",
+    "state/settings.ini té opcions noves per a la música del Mode presentació, la taxa de fotogrames en repòs, el renderitzador i un comptador d'FPS. Les tres últimes abans necessitaven variables d'entorn.",
+    "**Corregit**: amb CouchDoom en segon pla, el primer clic només el portava al davant. Ara també fa allò que has clicat.",
+    "**Corregit**: la música de títol podia anar abaixant el volum mentre navegaves, o continuar sonant sota el tema següent.",
+    "**Corregit**: un error tipogràfic a state/settings.ini restablia la teva configuració i els preferits, i desar el fitxer amb una altra codificació podia impedir que CouchDoom s'iniciés. Si una part del fitxer no es pot llegir, ara se'n desa una còpia com a settings-damaged.ini.",
+    "**Corregit**: els mods que només inclouen una còpia de l'ENDOOM d'un joc el mostraven com a propi.",
+    "**Corregit**: a macOS, el desplaçament anava al revés amb el desplaçament natural activat.",
+    "El primer inici després d'actualitzar torna a preparar l'art i la música de títol, una sola vegada. Un comptador en mostra el progrés."
+  ]
+}

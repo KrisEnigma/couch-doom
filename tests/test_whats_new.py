@@ -119,7 +119,7 @@ def test_history_has_every_release_up_to_this_one(tmp_path):
 
 
 def test_every_release_since_1_4_0_is_translated_into_every_language():
-    """A release needs its notes in locales/notes/<language>.json, one entry per bullet, before it goes out."""
+    """A release needs its notes in locales/release_notes/<language>.json, one entry per bullet, before it goes out."""
     from couch_doom import __version__, i18n
     from couch_doom.update import parse_version
 
@@ -188,3 +188,75 @@ def test_update_notice_names_the_skipped_releases(monkeypatch):
         raise OSError("offline")
     monkeypatch.setattr(update, "_fetch_all", offline)
     assert update._between("1.4.1", "1.6.0") == []
+
+
+def test_bold_stays_in_the_notes_and_other_markup_goes():
+    from couch_doom.update import bold_only, whats_new as from_release
+
+    assert bold_only("**Fixed**: `a.ini` and [a *link*](https://example.com).") == "**Fixed**: a.ini and a link."
+    assert bold_only("**`cache_dir`** moved") == "**cache_dir** moved"
+    assert bold_only("A stray ** here") == "A stray  here"
+    assert from_release("**New in 2.0.0**\n\n- **Fixed**: one.\n", "2.0.0") == ["**Fixed**: one."]
+
+
+def test_every_translation_marks_the_same_bullets_in_bold():
+    import json
+    from couch_doom.i18n import LOCALES_DIR
+
+    english = dict(whats_new.sections(whats_new.CHANGELOG.read_text(encoding="utf-8")))
+    for notes in english.values():
+        assert all(note.count("**") % 2 == 0 for note in notes)
+    for path in (LOCALES_DIR / "release_notes").glob("*.json"):
+        for version, notes in json.loads(path.read_text(encoding="utf-8")).items():
+            assert [n.count("**") for n in notes] == [n.count("**") for n in english[version]], f"{path.stem} {version}"
+
+
+def test_older_copies_get_this_release_without_asterisks():
+    """1.4.1 to 1.4.4 read locales/notes at the new release's tag. packaging/plain_notes.py writes it."""
+    import json
+    import runpy
+    from couch_doom import __version__
+    from couch_doom.config import PROJECT_ROOT
+    from couch_doom.i18n import LOCALES_DIR
+
+    plain = runpy.run_path(str(PROJECT_ROOT / "packaging" / "plain_notes.py"))["plain"]
+    paths = sorted((LOCALES_DIR / "release_notes").glob("*.json"))
+    assert len(paths) == len(list((LOCALES_DIR / "notes").glob("*.json"))) > 30
+    for path in paths:
+        old = json.loads((LOCALES_DIR / "notes" / path.name).read_text(encoding="utf-8"))
+        assert old == plain(json.loads(path.read_text(encoding="utf-8")), __version__), f"run packaging/plain_notes.py: {path.stem}"
+        assert "*" not in "".join(old[__version__])
+
+
+def test_a_bold_phrase_continues_on_the_next_line():
+    from couch_doom.scriptfont import wrap_bold
+
+    def two_words(text):
+        words = text.split()
+        return [" ".join(words[i:i + 2]) for i in range(0, len(words), 2)]
+    assert wrap_bold("**one two three** four five", two_words) == ["**one two**", "**three** four", "five"]
+    assert wrap_bold("**修复**：好", lambda text: [text[:3], text[3:]]) == ["**修**", "**复**：好"]
+    assert wrap_bold("plain words here", two_words) == ["plain words", "here"]
+
+
+def test_notes_wrap_inside_the_width_in_every_script():
+    import json
+    import pygame
+    from couch_doom.i18n import LOCALES_DIR
+    from couch_doom.ui import App
+
+    pygame.init()
+    app = App.__new__(App)
+    app.s, app._fonts = 720 / 1080, {}
+    font = app._notes_font(23)
+    prefix = font.size("•  ")[0]
+    for code in ("ar", "ja", "ko", "ru", "th", "zh_CN", "de"):
+        notes = json.loads((LOCALES_DIR / "release_notes" / f"{code}.json").read_text(encoding="utf-8"))["1.4.3"]
+        for width in (90, 400):
+            for note in notes:
+                lines = app._wrap_note(note, font, width)
+                assert all(line.count("**") % 2 == 0 for line in lines)
+                joined = "".join(line[3:] for line in lines).replace("*", "").replace(" ", "")
+                assert joined == note.replace("*", "").replace(" ", "")
+                if width == 400:
+                    assert all(font.render(line, True, (255, 255, 255)).get_width() <= width + prefix + 4 for line in lines), code

@@ -1,0 +1,61 @@
+{
+  "1.4.5": [
+    "**Corrigé sous Linux et Steam Deck** : les presets de la version Windows de DoomRunner, lancée avec Proton, signalaient des fichiers manquants ou échouaient avec « Permission denied ». CouchDoom les lance maintenant avec l'UZDoom ou le GZDoom installé sous Linux.",
+    "**Corrigé sous macOS** : le sélecteur d'applications (Cmd+Tab) restait caché derrière CouchDoom en plein écran."
+  ],
+  "1.4.4": [
+    "**Mode démo** : le mur de jaquettes apparaît maintenant aussi avec une petite bibliothèque, à partir de six jeux aux images différentes.",
+    "**Corrigé** : la carte de la musique de titre nommait parfois le mauvais jeu, comme Plutonia pour la musique de DOOM II, ou affichait le nom de votre preset.",
+    "**Corrigé** : quand DoomRunner range les sauvegardes, les réglages et les captures de chaque preset dans son propre dossier, CouchDoom utilise maintenant ce même dossier.",
+    "**Corrigé** : les presets de DoomRunner 1.9.1 ou antérieur ne se lançaient pas.",
+    "**Corrigé** : certains presets de ZDL et de Doom Launcher oubliaient des mods ou en chargeaient que vous aviez désactivés."
+  ],
+  "1.4.3": [
+    "**Bientôt dans la 2.0** : CouchDoom devient son propre lanceur. Créez des presets, choisissez les mods et leur ordre, le tout à la manette, ou importez ceux que vous avez déjà.",
+    "**Corrigé sous Linux et Steam Deck** : UZDoom et GZDoom installés depuis Discover ou Flathub ne pouvaient pas ouvrir les WAD et mods de vos dossiers ou de la carte SD.",
+    "**Corrigé sous Linux et macOS** : un port tout juste téléchargé échouait avec « Permission denied ».",
+    "**Corrigé** : certains presets de DoomRunner signalaient des fichiers manquants alors qu'ils étaient bien là.",
+    "Les mods **.pk7** affichent maintenant leur image, leur musique et leurs infos, et les readmes sont trouvés sous plus de noms, comme « MyMap README.txt »."
+  ],
+  "1.4.2": [
+    "**Corrigé** : le Mode démo démarrait tout seul au retour d’un jeu ou à la sortie de veille de l’ordinateur.",
+    "B ferme désormais d’abord le clavier à l’écran et conserve la recherche. Appuyez à nouveau pour l’effacer."
+  ],
+  "1.4.1": [
+    "**Si vous avez sauté la 1.4.0** : elle a apporté le Mode démo, l'effet d'écran qui fond de Doom, 32 langues et les source ports classiques sans lanceur.",
+    "**Linux et Steam Deck** : RetroDECK fonctionne comme lanceur. CouchDoom liste les fichiers .doom et les IWAD de son dossier roms/doom et les lance avec RetroDECK.",
+    "Les notes de version sont maintenant **dans votre langue**, à partir de la 1.4.0. L'Aide a un onglet Nouveautés pour les relire.",
+    "L'avis de mise à jour nomme les versions que vous avez sautées, puisque leurs changements sont inclus aussi.",
+    "**Corrigé** : sous Windows, la mise à jour échouait après presque une minute si une fenêtre de l’Explorateur de fichiers était ouverte dans un sous-dossier de CouchDoom.",
+    "**Corrigé** : sous Linux, CouchDoom ne détectait pas la fenêtre d'un jeu installé depuis Discover ou Flathub et continuait à dessiner l'écran de chargement derrière elle jusqu'à 45 secondes."
+  ],
+  "1.4.0": [
+    "**Mode démo** : après deux minutes d'inactivité, les images de vos jeux remplissent l'écran avec leurs logos et leur musique, et de temps en temps votre bibliothèque défile comme un mur de jaquettes. Changez le délai ou désactivez-le dans le menu.",
+    "Au lancement d'un jeu, **l'écran fond** maintenant pour révéler son image de chargement, comme la transition de Doom.",
+    "**27 langues de plus**, 32 au total, dont l'italien, le polonais, le russe, le japonais et le chinois.",
+    "Les source ports classiques fonctionnent **sans lanceur** : DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro et Eternity Engine.",
+    "Les écrans **ENDOOM** apparaissent maintenant sur un moniteur de PC façon 1993 qui s'allume, avec la police DOS et le texte clignotant. Les jeux d'origine affichent aussi les leurs.",
+    "**Manette** : L3 va maintenant au dernier jeu joué, ce que faisait B auparavant. Sur le clavier à l'écran, LB et RB déplacent un curseur dans le texte, Y ajoute une espace et Start valide.",
+    "Le nom du morceau du titre s'affiche quelques secondes quand il commence, avec son artiste s'il est connu.",
+    "La musique du titre se répète maintenant tant que vous restez sur un jeu, au lieu de ne jouer qu'une fois.",
+    "La musique du titre garde un volume plus régulier d'un jeu à l'autre. Les pistes MP3, OGG et autres morceaux enregistrés sont maintenant normalisés aussi, pas seulement le MIDI.",
+    "**Steam Deck** : le téléchargement Linux contient maintenant un dossier steam-deck avec un script d'ajout à Steam et des visuels facultatifs pour la bibliothèque.",
+    "**Linux et Steam Deck** : UZDoom installé depuis Discover ou Flathub est maintenant trouvé automatiquement, comme l'était déjà GZDoom.",
+    "Les catégories montrent les jaquettes de leurs jeux derrière le nom.",
+    "**Liste plus nette** : le jeu sélectionné ne se décale plus vers la droite, et le nombre de jeux à côté d'un groupe ne s'affiche que s'il est fermé.",
+    "Nouveau logo et nouvelle icône de CouchDoom.",
+    "Le texte est plus lisible sur les couleurs tirées de l'image d'un jeu, surtout les jaunes, verts, bleus et violets.",
+    "La liste des jeux, les boutons, les onglets, les barres de défilement et les indications de touches s'illuminent maintenant au survol de la souris, comme les menus le faisaient déjà.",
+    "L'écran Nouveautés peut maintenant défiler et liste tous les changements, pas seulement les cinq premiers.",
+    "Les readme écrits en **Markdown** s'affichent maintenant sans leur balisage.",
+    "**SIGIL** peut utiliser le logo d'une autre copie présente dans votre liste.",
+    "L'Aide a un bouton **Faire un don**, et GITHUB y ouvre la page du projet au lieu de ses tickets. Elle propose aussi une mise à jour en attente après Me le rappeler plus tard, et plus seulement après Ne plus me le rappeler.",
+    "state/settings.ini a de nouvelles options pour la musique du Mode démo, la fréquence d'images au repos, le moteur de rendu et un compteur de FPS. Les trois dernières demandaient auparavant des variables d'environnement.",
+    "**Corrigé** : quand CouchDoom était en arrière-plan, le premier clic ne faisait que le ramener au premier plan. Il exécute maintenant aussi ce sur quoi vous avez cliqué.",
+    "**Corrigé** : la musique du titre pouvait baisser au fil de la navigation, ou continuer sous le morceau suivant.",
+    "**Corrigé** : une faute de frappe dans state/settings.ini réinitialisait vos réglages et favoris, et enregistrer le fichier dans un autre encodage pouvait empêcher CouchDoom de démarrer. Si une partie du fichier est illisible, une copie est maintenant gardée sous le nom settings-damaged.ini.",
+    "**Corrigé** : les mods qui ne contiennent qu'une copie de l'ENDOOM d'un jeu l'affichaient comme le leur.",
+    "**Corrigé** : sous macOS, le défilement était inversé quand le défilement naturel était activé.",
+    "Le premier lancement après la mise à jour prépare à nouveau les images et la musique du titre, une seule fois. Un compteur indique l'avancement."
+  ]
+}

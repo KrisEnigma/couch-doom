@@ -1,0 +1,61 @@
+{
+  "1.4.5": [
+    "**Đã sửa trên Linux và Steam Deck**: preset từ bản DoomRunner cho Windows (bản này chạy qua Proton) báo thiếu tệp hoặc không khởi động được với lỗi “Permission denied”. Giờ CouchDoom khởi động các preset này bằng UZDoom hoặc GZDoom đã cài trên Linux.",
+    "**Đã sửa trên macOS**: trình chuyển ứng dụng (Cmd+Tab) bị ẩn sau CouchDoom khi ở chế độ toàn màn hình."
+  ],
+  "1.4.4": [
+    "**Chế độ trình diễn**: bức tường ảnh bìa giờ cũng xuất hiện với thư viện nhỏ, từ sáu trò chơi có ảnh tiêu đề khác nhau.",
+    "**Đã sửa**: thẻ nhạc tiêu đề đôi khi ghi sai trò chơi, như Plutonia cho nhạc của DOOM II, hoặc hiện tên preset của bạn.",
+    "**Đã sửa**: khi DoomRunner giữ tệp lưu, cài đặt và ảnh chụp màn hình của mỗi preset trong thư mục riêng, CouchDoom giờ cũng dùng thư mục đó.",
+    "**Đã sửa**: preset từ DoomRunner 1.9.1 trở về trước không khởi động được.",
+    "**Đã sửa**: một số preset từ ZDL và Doom Launcher bỏ sót mod hoặc tải cả những mod bạn đã tắt."
+  ],
+  "1.4.3": [
+    "**Sắp có trong 2.0**: CouchDoom sẽ là trình khởi chạy riêng. Tạo preset, chọn mod và sắp xếp thứ tự, tất cả bằng tay cầm, hoặc nhập những preset bạn đã có.",
+    "**Đã sửa trên Linux và Steam Deck**: UZDoom và GZDoom cài từ Discover hoặc Flathub không mở được WAD và mod trong thư mục của bạn hoặc trên thẻ SD.",
+    "**Đã sửa trên Linux và macOS**: port vừa tải về không chạy được và báo “Permission denied”.",
+    "**Đã sửa**: một số preset DoomRunner báo thiếu tệp dù tệp vẫn ở đó.",
+    "Mod **.pk7** giờ hiển thị hình ảnh, nhạc và thông tin, và tìm được readme với nhiều tên hơn, như “MyMap README.txt”."
+  ],
+  "1.4.2": [
+    "**Đã sửa**: Chế độ trình diễn tự bắt đầu khi bạn quay lại từ một trò chơi hoặc khi máy tính thức dậy từ chế độ ngủ.",
+    "Nút B giờ đóng bàn phím trên màn hình trước và giữ nguyên nội dung tìm kiếm. Nhấn lần nữa để xóa."
+  ],
+  "1.4.1": [
+    "**Nếu bạn đã bỏ qua 1.4.0**: bản đó mang đến Chế độ trình diễn, hiệu ứng tan chảy màn hình của Doom, 32 ngôn ngữ và các source port cổ điển không cần trình khởi chạy.",
+    "**Linux và Steam Deck**: RetroDECK hoạt động như một trình khởi chạy. CouchDoom liệt kê các tệp .doom và IWAD trong thư mục roms/doom của nó và khởi chạy chúng qua RetroDECK.",
+    "Ghi chú phát hành giờ có **bằng ngôn ngữ của bạn**, từ 1.4.0 trở đi. Trợ giúp có thẻ Có gì mới để đọc lại.",
+    "Thông báo cập nhật nêu tên các phiên bản bạn đã bỏ qua, vì thay đổi của chúng cũng được bao gồm.",
+    "**Đã sửa**: trên Windows, cập nhật thất bại sau gần một phút nếu có cửa sổ File Explorer đang mở ở thư mục con của CouchDoom.",
+    "**Đã sửa**: trên Linux, CouchDoom không nhận ra cửa sổ của trò chơi cài từ Discover hoặc Flathub, nên vẫn vẽ màn hình tải phía sau trong tối đa 45 giây."
+  ],
+  "1.4.0": [
+    "**Chế độ trình diễn**: sau hai phút không thao tác, ảnh tiêu đề của các trò chơi phủ kín màn hình cùng logo và nhạc, và thỉnh thoảng thư viện của bạn trôi qua như một bức tường ảnh bìa. Đổi thời gian chờ hoặc tắt trong menu.",
+    "Khi bắt đầu trò chơi, **màn hình giờ tan chảy** thành ảnh tải, giống hiệu ứng chuyển màn hình của chính Doom.",
+    "**Thêm 27 ngôn ngữ**, tổng cộng 32, trong đó có tiếng Ý, Ba Lan, Nga, Nhật và Trung.",
+    "Các source port cổ điển hoạt động **không cần trình khởi chạy**: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro và Eternity Engine.",
+    "Màn hình **ENDOOM** giờ hiện trên một màn hình PC kiểu 1993 đang bật lên, với phông chữ DOS và chữ nhấp nháy. Các trò chơi gốc cũng hiện màn hình của chúng.",
+    "**Tay cầm**: L3 giờ nhảy đến trò chơi vừa chơi gần nhất, trước đây là B. Trên bàn phím ảo, LB và RB giờ di chuyển con trỏ trong văn bản, Y gõ dấu cách và Start để hoàn tất.",
+    "Tên bản nhạc tiêu đề hiện trong vài giây khi bắt đầu phát, kèm nghệ sĩ nếu biết.",
+    "Nhạc tiêu đề giờ lặp lại khi bạn vẫn ở một trò chơi, thay vì chỉ phát một lần.",
+    "Nhạc tiêu đề giữ âm lượng đều hơn giữa các trò chơi. Các bản nhạc MP3, OGG và định dạng thu âm khác giờ cũng được cân bằng, không chỉ MIDI.",
+    "**Steam Deck**: bản tải cho Linux giờ có thư mục steam-deck với tập lệnh thêm CouchDoom vào Steam và ảnh thư viện tùy chọn.",
+    "**Linux và Steam Deck**: UZDoom cài từ Discover hoặc Flathub giờ được tự động tìm thấy, như GZDoom trước đây.",
+    "Các danh mục hiện ảnh bìa trò chơi phía sau tên.",
+    "**Danh sách gọn hơn**: trò chơi được chọn không còn dịch sang phải, và số trò chơi cạnh một nhóm chỉ hiện khi nhóm đang đóng.",
+    "Logo và biểu tượng CouchDoom mới.",
+    "Chữ dễ đọc hơn trên các màu lấy từ ảnh của trò chơi, chủ yếu là vàng, lục, lam và tím.",
+    "Danh sách trò chơi, nút, thẻ, thanh cuộn và gợi ý nút giờ sáng lên dưới con trỏ chuột, như các menu trước đây.",
+    "Có gì mới giờ cuộn được và liệt kê mọi thay đổi, không chỉ năm mục đầu.",
+    "Các readme viết bằng **Markdown** giờ hiện không kèm ký hiệu định dạng.",
+    "**SIGIL** có thể dùng logo từ một bản sao khác trong danh sách của bạn.",
+    "Trợ giúp có nút **Quyên góp**, và GITHUB ở đó mở trang dự án thay vì danh sách vấn đề. Mục Trợ giúp cũng hiển thị bản cập nhật đang chờ sau khi bạn chọn Nhắc tôi sau, không chỉ sau Không nhắc lại nữa.",
+    "state/settings.ini có các tùy chọn mới cho nhạc của Chế độ trình diễn, tốc độ khung hình khi nghỉ, trình kết xuất và bộ đếm FPS. Ba tùy chọn cuối trước đây cần biến môi trường.",
+    "**Đã sửa**: khi CouchDoom chạy nền, cú nhấp đầu tiên chỉ đưa nó lên trước. Giờ nó cũng thực hiện điều bạn đã nhấp.",
+    "**Đã sửa**: nhạc tiêu đề có thể nhỏ dần khi bạn duyệt, hoặc tiếp tục phát chồng lên bản nhạc kế tiếp.",
+    "**Đã sửa**: một lỗi đánh máy trong state/settings.ini khiến cài đặt và mục Yêu thích bị đặt lại, và lưu tệp bằng bảng mã khác có thể khiến CouchDoom không khởi động được. Nếu một phần tệp không đọc được, giờ một bản sao được giữ lại với tên settings-damaged.ini.",
+    "**Đã sửa**: các mod chỉ chứa bản sao ENDOOM của một trò chơi lại hiện nó như của riêng mình.",
+    "**Đã sửa**: trên macOS, thao tác cuộn bị ngược khi bật cuộn tự nhiên.",
+    "Lần khởi chạy đầu tiên sau khi cập nhật sẽ chuẩn bị lại ảnh và nhạc tiêu đề, chỉ một lần. Bộ đếm cho biết tiến độ."
+  ]
+}

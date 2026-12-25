@@ -18,7 +18,7 @@ from . import i18n, log
 
 API = "https://api.github.com/repos/KrisEnigma/CouchDoom/releases/latest"
 ALL_API = "https://api.github.com/repos/KrisEnigma/CouchDoom/releases?per_page=50"
-NOTES_URL = "https://raw.githubusercontent.com/KrisEnigma/CouchDoom/{tag}/src/couch_doom/locales/notes/{language}.json"
+NOTES_URL = "https://raw.githubusercontent.com/KrisEnigma/CouchDoom/{tag}/src/couch_doom/locales/release_notes/{language}.json"
 TIMEOUT = 10.0
 MAX_NOTES = 5
 
@@ -142,13 +142,23 @@ def is_newer(latest: str, current: str) -> bool:
     return bool(a) and a > b  # tuples, so 0.10.0 beats 0.9.0
 
 
+_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")  # Markdown links keep their text
+
+
 def _plain(line: str) -> str:
-    line = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", line)  # markdown links keep their text
-    return re.sub(r"[*`]", "", line).strip()
+    return re.sub(r"[*`]", "", _LINK.sub(r"\1", line)).strip()
+
+
+def bold_only(line: str) -> str:
+    """A bullet with its **bold** kept for the screen to draw, and the rest of its markup gone."""
+    if line.count("**") % 2:
+        return _plain(line)
+    line = _LINK.sub(r"\1", line)
+    return "**".join(re.sub(r"[*`]", "", part) for part in line.split("**")).strip()
 
 
 def whats_new(body: str, version: str) -> list[str]:
-    """The bullets under this release's "New in X" heading in the release notes, as plain text."""
+    """The bullets under this release's "New in X" heading in the release notes, with their **bold**."""
     out: list[str] = []
     inside = False
     for raw in body.splitlines():
@@ -158,7 +168,7 @@ def whats_new(body: str, version: str) -> list[str]:
                 break
             inside = parse_version(line) == parse_version(version)
         elif inside and line.startswith(("- ", "* ")):
-            out.append(_plain(line[2:]))
+            out.append(bold_only(line[2:]))
     return out
 
 

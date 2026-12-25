@@ -48,7 +48,7 @@ def _spaceless(word: str) -> bool:
     return any(is_cjk(ch) for ch in word) and not any("\uac00" <= ch <= "\ud7a3" for ch in word)
 
 
-_NO_LINE_START = "、。，．！？：；」』）》〉】”’ー々っゃゅょッャュョ)]!?.,:;"
+_NO_LINE_START = "*、。，．！？：；」』）》〉】”’ー々っゃゅょッャュョ)]!?.,:;"
 _NO_LINE_END = "「『（《〈【“‘(["
 
 
@@ -116,6 +116,58 @@ def _visual(text: str) -> str:
         return get_display(arabic_reshaper.reshape(text), base_dir="R")
     except Exception:
         return text
+
+
+def wrap_bold(text: str, wrap) -> list[str]:
+    """`wrap(text)` for text with **bold**: a bold phrase cut by a line end is closed there and opened again below."""
+    # Each word carries its own marks, so a line is measured with the letters it is drawn with.
+    parts = text.split("**")
+    for i in range(1, len(parts), 2):
+        parts[i] = " ".join(f"**{word}**" for word in parts[i].split(" "))
+    lines, is_open = [], False
+    for line in wrap("".join(parts)):
+        line = f"**{line}" if is_open else line
+        is_open = line.count("**") % 2 == 1
+        line = f"{line}**" if is_open else line
+        lines.append(line.replace("** **", " ").replace("****", ""))
+    return lines
+
+
+class RichFont:
+    """Two ScriptFonts as one, for text whose **bold** parts are drawn with the second."""
+
+    def __init__(self, regular: ScriptFont, bold: ScriptFont):
+        self._fonts = (regular, bold)
+
+    def _parts(self, text: str) -> list[tuple[ScriptFont, str]]:
+        return [(self._fonts[i % 2], part) for i, part in enumerate(text.split("**")) if part]
+
+    def size(self, text: str) -> tuple[int, int]:
+        sizes = [font.size(part) for font, part in self._parts(text)]
+        return sum(w for w, _ in sizes), max((h for _, h in sizes), default=self.get_height())
+
+    def render(self, text: str, antialias: bool, color, background=None) -> pygame.Surface:
+        parts = self._parts(text)
+        if len(parts) < 2:
+            font, part = parts[0] if parts else (self._fonts[0], "")
+            return font.render(part, antialias, color, background)
+        if any(is_arabic(ch) for ch in text):
+            # The line reads from the right, and so does a part with no letters, like the bullet and its spaces.
+            parts = [(font, part if any(ch.isalnum() for ch in part) else part[::-1]) for font, part in reversed(parts)]
+        inks = [(font.get_ascent(), font.render(part, antialias, color, background)) for font, part in parts]
+        ascent = max(a for a, _ in inks)
+        height = max(ascent - a + ink.get_height() for a, ink in inks)
+        surface = pygame.Surface((sum(ink.get_width() for _, ink in inks), height), pygame.SRCALPHA)
+        if background is not None:
+            surface.fill(background)
+        x = 0
+        for a, ink in inks:
+            surface.blit(ink, (x, ascent - a))
+            x += ink.get_width()
+        return surface
+
+    def get_height(self) -> int:
+        return self._fonts[0].get_height()
 
 
 class ScriptFont:

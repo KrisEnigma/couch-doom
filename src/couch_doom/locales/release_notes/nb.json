@@ -1,0 +1,61 @@
+{
+  "1.4.5": [
+    "**Rettet på Linux og Steam Deck**: når Windows-versjonen av DoomRunner ble kjørt via Proton, viste forhåndsinnstillingene derfra filer som manglende eller feilet med «Permission denied». CouchDoom starter dem nå med den versjonen av UZDoom eller GZDoom du har installert på Linux.",
+    "**Rettet på macOS**: appveksleren (Cmd+Tab) var skjult bak CouchDoom i fullskjerm."
+  ],
+  "1.4.4": [
+    "**Visningsmodus**: veggen av omslag vises nå også i små biblioteker, fra seks spill med ulike tittelbilder.",
+    "**Rettet**: kortet for tittelmusikken nevnte noen ganger feil spill, som Plutonia ved musikken fra DOOM II, eller navnet på forhåndsinnstillingen din.",
+    "**Rettet**: når DoomRunner lagrer spill, innstillinger og skjermbilder for hver forhåndsinnstilling i en egen mappe, bruker CouchDoom nå samme mappe.",
+    "**Rettet**: forhåndsinnstillinger fra DoomRunner 1.9.1 eller eldre startet ikke.",
+    "**Rettet**: noen forhåndsinnstillinger fra ZDL og Doom Launcher utelot modder eller lastet inn noen du hadde slått av."
+  ],
+  "1.4.3": [
+    "**Kommer i 2.0**: CouchDoom blir sitt eget startprogram. Lag forhåndsinnstillinger, velg modder og bestem rekkefølgen, alt med kontrolleren, eller importer dem du allerede har.",
+    "**Rettet på Linux og Steam Deck**: UZDoom og GZDoom fra Discover eller Flathub kunne ikke åpne WAD-filer og modder i dine egne mapper eller på SD-kortet.",
+    "**Rettet på Linux og macOS**: en port du nettopp hadde lastet ned, feilet med «Permission denied».",
+    "**Rettet**: noen forhåndsinnstillinger fra DoomRunner viste filer som manglende selv om de var der.",
+    "**.pk7**-modder viser nå bilde, musikk og info, og readme-filer blir funnet under flere navn, som «MyMap README.txt»."
+  ],
+  "1.4.2": [
+    "**Rettet**: Visningsmodus startet av seg selv når du kom tilbake fra et spill, eller når datamaskinen våknet fra hvilemodus.",
+    "B lukker nå først skjermtastaturet og beholder søket. Trykk igjen for å tømme det."
+  ],
+  "1.4.1": [
+    "**Hvis du hoppet over 1.4.0**: den ga Visningsmodus, Dooms smeltende skjerm, 32 språk og klassiske source ports uten startprogram.",
+    "**Linux og Steam Deck**: RetroDECK fungerer som startprogram. CouchDoom viser .doom-filene og IWAD-filene i mappen roms/doom og starter dem gjennom RetroDECK.",
+    "Versjonsnotatene er nå **på ditt språk**, fra og med 1.4.0. Hjelp har fanen Hva er nytt, der du kan lese dem på nytt.",
+    "Oppdateringsvarselet nevner versjonene du har hoppet over, siden endringene i dem også følger med.",
+    "**Rettet**: På Windows mislyktes oppdateringen etter nesten ett minutt hvis et Filutforsker-vindu var åpent i en undermappe av CouchDoom.",
+    "**Rettet**: på Linux oppdaget ikke CouchDoom vinduet til et spill installert fra Discover eller Flathub, så lasteskjermen fortsatte å bli tegnet bak det i opptil 45 sekunder."
+  ],
+  "1.4.0": [
+    "**Visningsmodus**: etter to minutter uten aktivitet fyller tittelbildene til spillene dine skjermen med logoer og musikk, og av og til glir biblioteket ditt forbi som en vegg av omslag. Endre ventetiden eller slå den av i menyen.",
+    "Når du starter et spill, **smelter skjermen** nå ned til lastebildet, slik Dooms egen skjermovergang gjør.",
+    "**27 språk til**, 32 totalt, blant annet italiensk, polsk, russisk, japansk og kinesisk.",
+    "Klassiske source ports virker **uten startprogram**: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro og Eternity Engine.",
+    "**ENDOOM**-skjermer vises nå på en PC-skjerm i 1993-stil som slår seg på, med DOS-skrifttypen og blinkende tekst. Originalspillene viser også sine.",
+    "**Kontroller**: L3 hopper nå til det sist spilte spillet, noe B gjorde før. På skjermtastaturet flytter LB og RB nå en markør gjennom teksten, Y skriver et mellomrom, og Start fullfører.",
+    "Navnet på tittelsporet vises i noen sekunder når det begynner, med artisten hvis den er kjent.",
+    "Tittelmusikk gjentas nå så lenge du blir på et spill, i stedet for å spilles én gang.",
+    "Tittelmusikk holder jevnere volum fra spill til spill. Nå jevnes også MP3, OGG og andre innspilte spor ut, ikke bare MIDI.",
+    "**Steam Deck**: Linux-nedlastingen inneholder nå mappen steam-deck med et skript som legger CouchDoom til i Steam, og valgfrie bilder til biblioteket.",
+    "**Linux og Steam Deck**: UZDoom installert fra Discover eller Flathub blir nå funnet automatisk, slik GZDoom allerede ble.",
+    "Kategorier viser omslagene til spillene sine bak navnet.",
+    "**Ryddigere liste**: det valgte spillet flyttes ikke lenger mot høyre, og antall spill ved siden av en gruppe vises bare når den er lukket.",
+    "Ny logo og nytt ikon for CouchDoom.",
+    "Tekst er lettere å lese på fargene fra bildet til et spill, særlig gule, grønne, blå og lilla.",
+    "Spillisten, knapper, faner, rullefelt og knappehint lyser nå opp under musepekeren, slik menyene allerede gjorde.",
+    "Hva er nytt kan nå rulles og viser alle endringer, ikke bare de fem første.",
+    "Readme-filer skrevet i **Markdown** vises nå uten formateringstegn.",
+    "**SIGIL** kan bruke logoen fra et annet eksemplar i listen din.",
+    "Hjelp har en **Doner**-knapp, og GITHUB åpner der prosjektsiden i stedet for Issues. Den tilbyr også en ventende oppdatering etter Minn meg på det senere, ikke bare etter Ikke minn meg på dette igjen.",
+    "state/settings.ini har nye valg for musikken i Visningsmodus, bildefrekvensen i hvile, rendereren og en FPS-teller. De tre siste krevde tidligere miljøvariabler.",
+    "**Rettet**: når CouchDoom lå i bakgrunnen, hentet det første klikket det bare frem. Nå gjør det også det du klikket på.",
+    "**Rettet**: tittelmusikk kunne bli lavere mens du bladde, eller fortsette under neste spor.",
+    "**Rettet**: en skrivefeil i state/settings.ini nullstilte innstillingene og favorittene dine, og hvis filen ble lagret med en annen tegnkoding, kunne det hindre CouchDoom i å starte. Hvis en del av filen ikke kan leses, lagres det nå en kopi som settings-damaged.ini.",
+    "**Rettet**: mods som bare inneholder en kopi av ENDOOM fra et spill, viste den som sin egen.",
+    "**Rettet**: på macOS gikk rullingen feil vei når naturlig rulling var på.",
+    "Første start etter oppdateringen klargjør tittelbilder og musikk på nytt, bare denne ene gangen. En teller viser hvor langt den har kommet."
+  ]
+}

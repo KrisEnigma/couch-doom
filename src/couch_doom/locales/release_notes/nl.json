@@ -1,0 +1,61 @@
+{
+  "1.4.5": [
+    "**Opgelost op Linux en Steam Deck**: presets uit de Windows-versie van DoomRunner, die via Proton draait, toonden bestanden als ontbrekend of mislukten met “Permission denied”. CouchDoom start ze nu met de UZDoom of GZDoom die je op Linux hebt geïnstalleerd.",
+    "**Opgelost op macOS**: de appkiezer (Cmd+Tab) bleef in volledig scherm verborgen achter CouchDoom."
+  ],
+  "1.4.4": [
+    "**Presentatiemodus**: de muur van covers verschijnt nu ook bij kleine bibliotheken, vanaf zes spellen met verschillende titelbeelden.",
+    "**Opgelost**: de kaart van de titelmuziek noemde soms het verkeerde spel, zoals Plutonia bij de muziek van DOOM II, of de naam van je preset.",
+    "**Opgelost**: als DoomRunner de saves, instellingen en screenshots van elke preset in een eigen map bewaart, gebruikt CouchDoom nu dezelfde map.",
+    "**Opgelost**: presets uit DoomRunner 1.9.1 of ouder startten niet.",
+    "**Opgelost**: sommige presets uit ZDL en Doom Launcher sloegen mods over of laadden mods die je had uitgezet."
+  ],
+  "1.4.3": [
+    "**Binnenkort in 2.0**: CouchDoom wordt een eigen launcher. Maak presets, kies mods en bepaal hun volgorde, allemaal met de controller, of importeer wat je al hebt.",
+    "**Opgelost op Linux en Steam Deck**: UZDoom en GZDoom uit Discover of Flathub konden geen WAD's en mods openen uit je eigen mappen of van de SD-kaart.",
+    "**Opgelost op Linux en macOS**: een net gedownloade port mislukte met “Permission denied”.",
+    "**Opgelost**: sommige presets uit DoomRunner toonden bestanden als ontbrekend terwijl ze er waren.",
+    "Mods in **.pk7** tonen nu hun afbeelding, muziek en info, en readmes worden onder meer namen gevonden, zoals “MyMap README.txt”."
+  ],
+  "1.4.2": [
+    "**Opgelost**: de Presentatiemodus startte vanzelf als je terugkwam uit een spel of als de computer uit de slaapstand kwam.",
+    "B sluit nu eerst het schermtoetsenbord en bewaart je zoekopdracht. Druk nog een keer om die te wissen."
+  ],
+  "1.4.1": [
+    "**Heb je 1.4.0 overgeslagen**? Die bracht de Presentatiemodus, Dooms smeltende scherm, 32 talen en klassieke source ports zonder launcher.",
+    "**Linux en Steam Deck**: RetroDECK werkt als launcher. CouchDoom toont de .doom-bestanden en IWAD's uit de map roms/doom en start ze via RetroDECK.",
+    "Release-opmerkingen zijn er nu **in je eigen taal**, vanaf 1.4.0. Help heeft een tabblad Wat is er nieuw om ze terug te lezen.",
+    "De updatemelding noemt de versies die je hebt overgeslagen, want hun wijzigingen krijg je ook.",
+    "**Opgelost**: op Windows mislukte het bijwerken na bijna een minuut als er een Verkenner-venster openstond in een submap van CouchDoom.",
+    "**Opgelost**: op Linux merkte CouchDoom het venster van een via Discover of Flathub geïnstalleerd spel niet op, waardoor het laadscherm erachter nog tot 45 seconden werd getekend."
+  ],
+  "1.4.0": [
+    "**Presentatiemodus**: na twee minuten zonder invoer vullen de titelbeelden van je spellen het scherm, met hun logo's en muziek, en af en toe komt je bibliotheek voorbij als een muur van covers. Wijzig de wachttijd of zet de modus uit in het menu.",
+    "Als je een spel start, **smelt het scherm** nu weg naar het laadbeeld, net als de schermovergang van Doom zelf.",
+    "**Nog eens 27 talen**, 32 in totaal, waaronder Italiaans, Pools, Russisch, Japans en Chinees.",
+    "Klassieke source ports werken **zonder launcher**: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro en Eternity Engine.",
+    "**ENDOOM**-schermen verschijnen nu op een pc-monitor in de stijl van 1993 die aangaat, met het DOS-lettertype en knipperende tekst. Ook de originele spellen tonen hun eigen ENDOOM-scherm.",
+    "**Controller**: L3 springt nu naar het laatst gespeelde spel; dat was eerst B. Op het schermtoetsenbord verplaatsen LB en RB nu een cursor door de tekst, typt Y een spatie en met Start ben je klaar.",
+    "De naam van het titelnummer verschijnt een paar seconden als het begint, met de artiest als die bekend is.",
+    "Titelmuziek wordt nu herhaald zolang je bij een spel blijft, in plaats van één keer te spelen.",
+    "Titelmuziek heeft nu een gelijkmatiger volume van spel tot spel. Ook MP3, OGG en andere opgenomen nummers worden nu qua volume genormaliseerd, niet alleen MIDI.",
+    "**Steam Deck**: de Linux-download bevat nu een map steam-deck met een script om CouchDoom aan Steam toe te voegen en optionele afbeeldingen voor de bibliotheek.",
+    "**Linux en Steam Deck**: UZDoom dat via Discover of Flathub is geïnstalleerd, wordt nu automatisch gevonden, net als GZDoom al werd.",
+    "Categorieën tonen de covers van hun spellen achter de naam.",
+    "**Rustigere lijst**: het geselecteerde spel schuift niet meer naar rechts en het aantal spellen naast een groep staat er alleen als die dicht is.",
+    "Nieuw logo en pictogram voor CouchDoom.",
+    "Tekst is beter leesbaar op de kleuren uit het beeld van een spel, vooral geel, groen, blauw en paars.",
+    "De spellenlijst, knoppen, tabbladen, schuifbalken en knophints lichten nu op onder de muisaanwijzer, zoals de menu's al deden.",
+    "In Wat is er nieuw kun je nu scrollen en staan alle wijzigingen, niet alleen de eerste vijf.",
+    "Readmes in **Markdown** worden nu zonder opmaaktekens getoond.",
+    "**SIGIL** kan het logo gebruiken van een ander exemplaar in je lijst.",
+    "Help heeft een knop **Doneren**, en GITHUB opent daar nu de projectpagina in plaats van de issues. Een wachtende update staat er nu ook na Later herinneren, niet alleen na Niet meer herinneren.",
+    "state/settings.ini heeft nieuwe opties voor de muziek van de Presentatiemodus, de framesnelheid in rust, de renderer en een FPS-teller. Voor de laatste drie had je eerst omgevingsvariabelen nodig.",
+    "**Opgelost**: met CouchDoom op de achtergrond haalde de eerste klik het alleen naar voren. Nu doet die ook wat je hebt aangeklikt.",
+    "**Opgelost**: titelmuziek kon zachter worden tijdens het bladeren, of onder het volgende nummer door blijven spelen.",
+    "**Opgelost**: een typfout in state/settings.ini wiste je instellingen en favorieten, en opslaan in een andere codering kon voorkomen dat CouchDoom startte. Als een deel van het bestand niet leesbaar is, wordt er nu een kopie bewaard als settings-damaged.ini.",
+    "**Opgelost**: mods die alleen een kopie van de ENDOOM van een spel bevatten, toonden die als hun eigen ENDOOM.",
+    "**Opgelost**: op macOS ging scrollen de verkeerde kant op als natuurlijk scrollen aanstond.",
+    "De eerste start na het updaten maakt titelbeelden en muziek eenmalig opnieuw klaar. Een teller laat zien hoever het is."
+  ]
+}

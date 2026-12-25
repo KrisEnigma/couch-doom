@@ -1,0 +1,61 @@
+{
+  "1.4.5": [
+    "**Corregido en Linux y Steam Deck**: los presets de la versión de Windows de DoomRunner, usada con Proton, mostraban archivos como faltantes o fallaban con “Permission denied”. CouchDoom ahora los inicia con el UZDoom o GZDoom que tengas instalado en Linux.",
+    "**Corregido en macOS**: el selector de apps (Cmd+Tab) quedaba oculto detrás de CouchDoom en pantalla completa."
+  ],
+  "1.4.4": [
+    "**Modo demo**: el muro de portadas ahora también aparece con bibliotecas pequeñas, desde seis juegos con portadas distintas.",
+    "**Corregido**: la tarjeta de la música del título a veces nombraba otro juego, como Plutonia con el tema de DOOM II, o mostraba el nombre de tu preset.",
+    "**Corregido**: si DoomRunner guarda las partidas, la configuración y las capturas de cada preset en su propia carpeta, CouchDoom ahora usa esa misma carpeta.",
+    "**Corregido**: los presets de DoomRunner 1.9.1 o anterior no se iniciaban.",
+    "**Corregido**: algunos presets de ZDL y Doom Launcher omitían mods o cargaban los que habías desactivado."
+  ],
+  "1.4.3": [
+    "**Se viene en la 2.0**: CouchDoom será su propio launcher. Crea presets, elige mods y ordénalos, todo con el control, o importa los que ya tienes.",
+    "**Corregido en Linux y Steam Deck**: UZDoom y GZDoom de Discover o Flathub no podían abrir los WADs y mods de tus carpetas o de la tarjeta SD.",
+    "**Corregido en Linux y macOS**: un port recién descargado fallaba con “Permission denied”.",
+    "**Corregido**: algunos presets de DoomRunner mostraban archivos como faltantes cuando sí estaban.",
+    "Los mods **.pk7** ahora muestran su arte, música e info, y se encuentran readmes con más nombres, como “MyMap README.txt”."
+  ],
+  "1.4.2": [
+    "**Corregido**: el Modo demo se iniciaba solo al volver de un juego o cuando el computador salía de la suspensión.",
+    "B ahora cierra primero el teclado en pantalla y conserva la búsqueda. Presiónalo otra vez para borrarla."
+  ],
+  "1.4.1": [
+    "**Si te saltaste la 1.4.0**: trajo el Modo demo, el efecto de derretimiento de pantalla de Doom, 32 idiomas y source ports clásicos sin necesidad de un launcher.",
+    "**Linux y Steam Deck**: RetroDECK funciona como launcher. CouchDoom muestra los archivos .doom y los IWAD de su carpeta roms/doom y los inicia con RetroDECK.",
+    "Las notas de cada versión ahora están **en tu idioma**, desde la 1.4.0 en adelante. La Ayuda tiene una pestaña Novedades para volver a leerlas.",
+    "El aviso de actualización nombra las versiones que te saltaste, porque sus cambios también vienen incluidos.",
+    "**Corregido**: en Windows, la actualización fallaba después de casi un minuto si una ventana del Explorador de archivos estaba abierta en una subcarpeta de CouchDoom.",
+    "**Corregido**: en Linux, CouchDoom no detectaba la ventana de un juego instalado desde Discover o Flathub, así que seguía dibujando la pantalla de carga detrás hasta por 45 segundos."
+  ],
+  "1.4.0": [
+    "**Modo demo**: tras dos minutos sin actividad, el arte de tus juegos llena la pantalla con sus logos y su música, y de vez en cuando tu biblioteca pasa como un muro de portadas. Cambia el tiempo de espera o desactívalo en el menú.",
+    "Al iniciar un juego, **la pantalla ahora se derrite** hasta mostrar su arte de carga, como la transición del propio Doom.",
+    "**27 idiomas más**, 32 en total, entre ellos italiano, polaco, ruso, japonés y chino.",
+    "Los source ports clásicos funcionan **sin launcher**: DSDA-Doom, Woof!, Nugget Doom, Crispy Doom, Chocolate Doom, PrBoom+, Doom Retro y Eternity Engine.",
+    "Las pantallas **ENDOOM** ahora aparecen en un monitor de PC al estilo de 1993 que se enciende, con la fuente de DOS y texto parpadeante. Los juegos originales también muestran las suyas.",
+    "**Control**: L3 ahora salta al último juego jugado, algo que antes hacía B. En el teclado en pantalla, LB y RB mueven un cursor por el texto, Y escribe un espacio y Start confirma.",
+    "El nombre del tema del título aparece unos segundos cuando empieza a sonar, con su artista si se conoce.",
+    "La música del título ahora se repite mientras sigues en un juego, en vez de sonar una sola vez.",
+    "La música del título mantiene un volumen más parejo entre juegos. Ahora también se nivelan los temas en MP3, OGG y otras pistas grabadas, no solo los MIDI.",
+    "**Steam Deck**: la descarga para Linux ahora incluye una carpeta steam-deck con un script para agregar CouchDoom a Steam y arte opcional para la biblioteca.",
+    "**Linux y Steam Deck**: UZDoom instalado desde Discover o Flathub ahora se detecta automáticamente, como ya pasaba con GZDoom.",
+    "Las categorías muestran las portadas de sus juegos detrás del nombre.",
+    "**Lista más limpia**: el juego seleccionado ya no se desplaza a la derecha, y el número de juegos junto a un grupo solo aparece cuando está cerrado.",
+    "Nuevo logo e ícono de CouchDoom.",
+    "El texto se lee mejor sobre los colores tomados del arte de un juego, sobre todo amarillos, verdes, azules y morados.",
+    "La lista de juegos, los botones, las pestañas, las barras de desplazamiento y las indicaciones de botones ahora se iluminan al pasar el mouse, como ya hacían los menús.",
+    "La pantalla Novedades ahora se puede desplazar y muestra todos los cambios, no solo los primeros cinco.",
+    "Los readme escritos en **Markdown** ahora se muestran sin sus marcas de formato.",
+    "**SIGIL** puede usar el logo de otra copia suya que esté en tu lista.",
+    "La Ayuda tiene un botón **Donar**, y GITHUB ahora abre la página del proyecto en vez de la de problemas. También ofrece una actualización pendiente después de elegir Recordármelo después, no solo tras No recordármelo otra vez.",
+    "state/settings.ini tiene opciones nuevas para la música del Modo demo, los FPS en reposo, el renderizador y un contador de FPS. Las tres últimas antes requerían variables de entorno.",
+    "**Corregido**: con CouchDoom en segundo plano, el primer clic solo lo traía al frente. Ahora ese clic también hace su acción.",
+    "**Corregido**: la música del título podía ir bajando de volumen mientras recorrías la lista, o seguir sonando debajo del tema siguiente.",
+    "**Corregido**: un error tipográfico en state/settings.ini restablecía tus ajustes y favoritos, y guardar el archivo con otra codificación podía impedir que CouchDoom iniciara. Si una parte del archivo no se puede leer, ahora se guarda una copia como settings-damaged.ini.",
+    "**Corregido**: los mods que solo incluyen una copia del ENDOOM de un juego lo mostraban como propio.",
+    "**Corregido**: en macOS, el desplazamiento iba al revés con el desplazamiento natural activado.",
+    "El primer inicio tras actualizar vuelve a preparar el arte y la música del título, una sola vez. Un contador muestra el avance."
+  ]
+}

@@ -47,7 +47,7 @@ from .melt import DoomMelt
 from .music import DWELL_SECONDS, MusicPlayer, find_engine_soundfont, find_soundfont
 from .options import Options, OptionsError, Preset, prepare, unpack
 from .endoom import Endoom, find_endoom
-from .scriptfont import ScriptFont, break_spaceless, is_arabic, is_cjk, needs_complex_shaping
+from .scriptfont import RichFont, ScriptFont, break_spaceless, is_arabic, is_cjk, needs_complex_shaping, wrap_bold
 from .readme import Readme, beside_stamp, find_readme, override_applies, stamp_needs_reread
 from .sfx import Sfx
 from .sources import SOURCES, Choice
@@ -2346,6 +2346,17 @@ class App:
                 name = "Barlow-Regular.ttf"
             self._fonts[key] = ScriptFont(name, px, bold=bold or brand, mono=mono)
         return self._fonts[key]
+
+    def _notes_font(self, size: float) -> RichFont:
+        """For release notes, which have **bold** in them."""
+        key = ("notes", size)
+        if key not in self._fonts:
+            self._fonts[key] = RichFont(self._font(size), self._font(size, bold=True))
+        return self._fonts[key]
+
+    def _wrap_note(self, note: str, font: RichFont, width: int) -> list[str]:
+        lines = wrap_bold(note, lambda text: self._wrap(text, font, width, None))
+        return [("•  " if i == 0 else "    ") + line for i, line in enumerate(lines)]
 
     def _layout(self) -> None:
         w, h = self.screen.get_size()
@@ -6083,11 +6094,10 @@ class App:
         pad, row_h, head_h = int(34 * s), int(84 * s), int(112 * s)
         width = min(self.w - 2 * self.margin, int(980 * s))
         inner = width - 2 * pad
-        notes_font = self._font(23)
+        notes_font = self._notes_font(23)
         notes: list[str] = []
         for item in info.get("notes", [])[:updates.MAX_NOTES]:
-            wrapped = self._wrap(item, notes_font, inner - int(26 * s), None)
-            notes += [(("•  " if i == 0 else "    ") + line) for i, line in enumerate(wrapped)]
+            notes += self._wrap_note(item, notes_font, inner - int(26 * s))
         notes_h = (int(34 * s) + len(notes) * int(32 * s) + int(18 * s)) if notes else 0
         if info.get("more_notes"):
             notes_h += int(28 * s)
@@ -6181,7 +6191,7 @@ class App:
         label_h, line_h, gap_h = int(34 * s), int(32 * s), int(14 * s)
         width = min(self.w - 2 * self.margin, int(980 * s))
         inner = width - 2 * pad
-        notes_font = self._font(23)
+        notes_font = self._notes_font(23)
 
         labelled = len(sections) > 1
         rows: list[tuple[str, str]] = []  # ("label" | "note" | "gap", text)
@@ -6194,9 +6204,8 @@ class App:
                 rows.append(("label", tr("whats_new.version", version=version)))
                 heights.append(label_h)
             for note in notes:
-                wrapped = self._wrap(note, notes_font, inner - int(26 * s), None)
-                for i, line in enumerate(wrapped):
-                    rows.append(("note", ("•  " if i == 0 else "    ") + line))
+                for line in self._wrap_note(note, notes_font, inner - int(26 * s)):
+                    rows.append(("note", line))
                     heights.append(line_h)
             rows.append(("gap", ""))
             heights.append(gap_h)
@@ -6224,7 +6233,7 @@ class App:
         info = self.whats_new or {}
         t = _ease_out((now - self.whats_new_opened) / 0.25)
         pad, row_h, gap_h = int(34 * s), int(84 * s), int(14 * s)
-        notes_font = self._font(23)
+        notes_font = self._notes_font(23)
 
         box, body, rows, heights, total = self._whats_new_metrics()
         box = box.move(0, int(24 * s * (1 - t)))
@@ -6279,8 +6288,7 @@ class App:
             for version, notes in whats_new.history(__version__):
                 rows.append((tr("whats_new.version", version=version), True))
                 for note in whats_new.translated(version, notes):
-                    wrapped = self._wrap(note, body_font, width - int(24 * self.s), None)
-                    rows.extend((("•  " if i == 0 else "    ") + line, False) for i, line in enumerate(wrapped))
+                    rows.extend((line, False) for line in self._wrap_note(note, self._notes_font(21), width - int(24 * self.s)))
                 rows.append(("", False))
             return rows
         for heading, paragraph in help_sections():
@@ -6367,10 +6375,11 @@ class App:
         old_clip = self.screen.get_clip()
         self.screen.set_clip(body)
         line_y = body.y - int(self.help_view)
+        body_font = self._notes_font(21) if self.help_tab == 1 else self._font(21)
         for (text, is_head), row_h in zip(rows, heights):
             if line_y + row_h >= body.y and line_y <= body.bottom:
                 if text:
-                    ink = self._tracked(text, 15, self.theme.label, tracking=0.19) if is_head else self._text(text, self._font(21), (206, 194, 178))
+                    ink = self._tracked(text, 15, self.theme.label, tracking=0.19) if is_head else self._text(text, body_font, (206, 194, 178))
                     self.screen.blit(ink, (self._line_x(text, ink, body), line_y))
             line_y += row_h
         self.screen.set_clip(old_clip)
