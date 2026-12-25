@@ -122,7 +122,7 @@
   "tag.n_more": "+{count} 个",
   "problem.engine_unset": "引擎 '{engine}' 未配置",
   "problem.engine_missing": "缺少引擎：{path}",
-  "problem.windows_port": "{name} 是 Windows 版。请安装此移植版适用于你系统的版本",
+  "problem.windows_port": "{name} 是 Windows 版。请安装适用于你系统的此移植版",
   "problem.iwad_missing": "缺少 IWAD：{name}",
   "problem.mappack_missing": "缺少地图包：{name}",
   "problem.mod_missing": "缺少 Mod：{name}",

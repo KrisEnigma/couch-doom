@@ -53,10 +53,21 @@ The words CouchDoom already uses in each language, taken from `src/couch_doom/lo
 
 "Port" stays "port" in the Latin alphabet, except for Finnish "portti", and is written порт in ru, uk and bg, 移植版 in zh_CN and zh_TW, ポート in ja, 포트 in ko, พอร์ต in th and منفذ in ar.
 
+## Easy to get wrong
+
+Mistakes found in reviews, worth checking in every language:
+
+- **Who the detail belongs to.** In "presets from the Windows version of DoomRunner, run with Proton", DoomRunner runs with Proton, not the presets. If the grammar leaves that open, use a clause: "which runs through Proton".
+- **What "them" is.** "CouchDoom now starts them" needs its object in languages that can drop it (ja, ko, th). Without it, CouchDoom seems to be the one that starts. Name the presets again.
+- **"This port".** "Install this port for your system" means the same port in another version, not any port that suits the system.
+- **"Missing" files** were not found. They were not lost or deleted. Use the word the interface uses in "Mod missing".
+- **Messages quoted from the system**, like "Permission denied", stay in English, in the quotation marks that language's notes already use.
+- **macOS app switcher (Cmd+Tab):** アプリスイッチャー in ja, App 切换器 in zh_CN, App 切換器 in zh_TW, seletor de apps in pt_BR. Not checked against Apple's own texts.
+
 ## Known exceptions
 
 - **hu:** parts of the interface and older notes still call a preset "beállítás", which also means "setting". Use "profil" in new texts and move the old ones over when they are next edited.
 
 ## Reviewing
 
-Before a release, someone other than the translator reads every new text in each language against the English source, this page and the language's own catalog. They look for lost or changed meaning, these terms, the form of address, and phrases that can be misread.
+Before a release, someone other than the translator reads every new text in each language against the English source, this page and the language's own catalog. They look for lost or changed meaning, these terms, the form of address, and phrases that can be misread. After the corrections, a second reviewer who has not seen the first one's findings reads the texts again, and Chinese gets one who specializes in it.
