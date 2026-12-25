@@ -122,7 +122,7 @@
   "tag.n_more": "+{count}개 더",
   "problem.engine_unset": "엔진 '{engine}'이(가) 설정되지 않음",
   "problem.engine_missing": "엔진 누락: {path}",
-  "problem.windows_port": "{name}은(는) Windows용입니다. 사용 중인 시스템용 포트를 설치하세요",
+  "problem.windows_port": "{name}은(는) Windows용입니다. 이 포트의 사용 중인 시스템용 버전을 설치하세요",
   "problem.iwad_missing": "IWAD 누락: {name}",
   "problem.mappack_missing": "맵 팩 누락: {name}",
   "problem.mod_missing": "Mod 누락: {name}",

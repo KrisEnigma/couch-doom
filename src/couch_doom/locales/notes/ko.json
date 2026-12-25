@@ -1,6 +1,6 @@
 {
   "1.4.5": [
-    "Linux 및 Steam Deck 수정: Proton으로 실행하는 Windows용 DoomRunner의 프리셋에서 파일이 없다고 표시되거나 “Permission denied” 오류가 나던 문제를 고쳤습니다. 이제 CouchDoom이 Linux에 설치된 UZDoom이나 GZDoom으로 실행합니다.",
+    "Linux 및 Steam Deck 수정: Proton으로 실행하는 Windows용 DoomRunner의 프리셋에서 파일이 없다고 표시되거나 “Permission denied” 오류가 나던 문제를 고쳤습니다. 이제 CouchDoom이 이러한 프리셋을 Linux에 설치된 UZDoom이나 GZDoom으로 실행합니다.",
     "macOS 수정: 전체 화면에서 앱 전환기(Cmd+Tab)가 CouchDoom 뒤에 가려지던 문제를 고쳤습니다."
   ],
   "1.4.4": [

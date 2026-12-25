@@ -1,7 +1,7 @@
 {
   "1.4.5": [
     "Corrigido no Linux e no Steam Deck: os presets da versão para Windows do DoomRunner, usada com o Proton, mostravam arquivos como ausentes ou falhavam com “Permission denied”. Agora o CouchDoom os inicia com o UZDoom ou GZDoom instalado no Linux.",
-    "Corrigido no macOS: o alternador de apps (Cmd+Tab) ficava escondido atrás do CouchDoom em tela cheia."
+    "Corrigido no macOS: o seletor de apps (Cmd+Tab) ficava escondido atrás do CouchDoom em tela cheia."
   ],
   "1.4.4": [
     "Modo demo: o mural de capas agora também aparece em bibliotecas pequenas, a partir de seis jogos com capas diferentes.",

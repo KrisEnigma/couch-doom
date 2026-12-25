@@ -1,6 +1,6 @@
 {
   "1.4.5": [
-    "Opgelost op Linux en Steam Deck: presets uit de Windows-versie van DoomRunner, gestart met Proton, toonden bestanden als ontbrekend of mislukten met “Permission denied”. CouchDoom start ze nu met de UZDoom of GZDoom die je op Linux hebt geïnstalleerd.",
+    "Opgelost op Linux en Steam Deck: presets uit de Windows-versie van DoomRunner, die via Proton draait, toonden bestanden als ontbrekend of mislukten met “Permission denied”. CouchDoom start ze nu met de UZDoom of GZDoom die je op Linux hebt geïnstalleerd.",
     "Opgelost op macOS: de appwisselaar (Cmd+Tab) bleef in volledig scherm verborgen achter CouchDoom."
   ],
   "1.4.4": [

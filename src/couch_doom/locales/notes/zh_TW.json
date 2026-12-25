@@ -1,6 +1,6 @@
 {
   "1.4.5": [
-    "修正（Linux 和 Steam Deck）：透過 Proton 執行的 Windows 版 DoomRunner，其預設會顯示檔案遺失，或因「Permission denied」而無法啟動。現在 CouchDoom 會用 Linux 上已安裝的 UZDoom 或 GZDoom 啟動它們。",
+    "修正（Linux 和 Steam Deck）：透過 Proton 執行的 Windows 版 DoomRunner，其預設會顯示缺少檔案，或因「Permission denied」而無法啟動。現在 CouchDoom 會用 Linux 上已安裝的 UZDoom 或 GZDoom 啟動它們。",
     "修正（macOS）：全螢幕時，應用程式切換器（Cmd+Tab）會被 CouchDoom 遮住。"
   ],
   "1.4.4": [
@@ -12,7 +12,7 @@
   ],
   "1.4.3": [
     "2.0 即將到來：CouchDoom 將成為獨立的啟動器。只用控制器就能建立預設、挑選模組並調整順序，也可以匯入現有的預設。",
-    "修正（Linux 和 Steam Deck）：透過 Discover 或 Flathub 安裝的 UZDoom 和 GZDoom 無法開啟您自己資料夾或 SD 卡中的 WAD 和模組。",
+    "修正（Linux 和 Steam Deck）：透過 Discover 或 Flathub 安裝的 UZDoom 和 GZDoom 無法開啟你自己資料夾或 SD 卡中的 WAD 和模組。",
     "修正（Linux 和 macOS）：剛下載的移植版會因「Permission denied」而無法啟動。",
     "修正：部分 DoomRunner 預設會把存在的檔案顯示為缺少。",
     ".pk7 模組現在會顯示圖片、音樂和資訊，並能找到更多名稱的說明檔，例如「MyMap README.txt」。"

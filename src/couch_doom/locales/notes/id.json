@@ -1,6 +1,6 @@
 {
   "1.4.5": [
-    "Diperbaiki di Linux dan Steam Deck: preset dari DoomRunner versi Windows, yang dijalankan dengan Proton, menampilkan file sebagai hilang atau gagal dengan “Permission denied”. CouchDoom sekarang menjalankannya dengan UZDoom atau GZDoom yang terinstal di Linux.",
+    "Diperbaiki di Linux dan Steam Deck: saat DoomRunner versi Windows dijalankan dengan Proton, preset-presetnya menampilkan file sebagai hilang atau gagal dengan “Permission denied”. CouchDoom sekarang menjalankan preset tersebut dengan UZDoom atau GZDoom yang terinstal di Linux.",
     "Diperbaiki di macOS: pengalih aplikasi (Cmd+Tab) tersembunyi di belakang CouchDoom dalam layar penuh."
   ],
   "1.4.4": [
