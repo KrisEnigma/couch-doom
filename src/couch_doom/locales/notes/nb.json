@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "Rettet på Linux og Steam Deck: etter at CouchDoom hadde oppdatert seg selv, kunne spill lukke seg med en gang til du lukket og åpnet det igjen.",
     "Det viktigste i versjonsnotatene står nå med fet skrift, så de er raskere å lese.",
     "Rettet: når du byttet språk, ble notatene i oppdateringsvarselet stående på det gamle til du startet CouchDoom på nytt."
   ]

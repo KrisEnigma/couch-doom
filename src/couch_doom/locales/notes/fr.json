@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "Corrigé sous Linux et Steam Deck : après une mise à jour de CouchDoom, les jeux pouvaient se fermer aussitôt, jusqu'à ce que vous le fermiez et le rouvriez.",
     "L'essentiel des notes de version est maintenant en gras, pour les lire plus vite.",
     "Corrigé : après un changement de langue, les notes de l'avis de mise à jour restaient dans l'ancienne jusqu'au redémarrage de CouchDoom."
   ]

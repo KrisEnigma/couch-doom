@@ -392,6 +392,9 @@ from couch_doom.launch import engine_environ  # noqa: E402
 pyi = {"PATH": "/usr/bin", "LD_LIBRARY_PATH": "/app/_internal:/mine", "LD_LIBRARY_PATH_ORIG": "/mine", "LANG": "C"}
 assert engine_environ(pyi, True) == {"PATH": "/usr/bin", "LD_LIBRARY_PATH": "/mine", "LANG": "C"}
 assert "LD_LIBRARY_PATH" not in engine_environ({"LD_LIBRARY_PATH": "/app/_internal"}, True)  # there was none originally
+updated = {"LD_LIBRARY_PATH": "/app/_internal:/new/_internal:/app/_internal:/mine", "LD_LIBRARY_PATH_ORIG": "/new/_internal:/app/_internal:/mine"}
+assert engine_environ(updated, True) == {"LD_LIBRARY_PATH": "/mine"}  # started by the updater, itself a CouchDoom
+assert engine_environ({**updated, "LD_LIBRARY_PATH_ORIG": "/new/_internal:/app/_internal"}, True) == {}
 assert engine_environ(pyi, False) == pyi  # running from source: untouched
 from couch_doom.music import find_title_music, _classify  # noqa: E402
 from couch_doom.archive import Archives, ArchiveSource, Wad  # noqa: E402

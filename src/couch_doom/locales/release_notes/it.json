@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "**Corretto su Linux e Steam Deck**: dopo che CouchDoom si era aggiornato, i giochi potevano chiudersi subito finché non lo chiudevi e riaprivi.",
     "Le note di versione ora hanno le parti importanti **in grassetto**, così si leggono più in fretta.",
     "**Corretto**: dopo aver cambiato lingua, le note nell'avviso di aggiornamento restavano in quella precedente fino al riavvio di CouchDoom."
   ],

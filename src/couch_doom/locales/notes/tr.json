@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "Linux ve Steam Deck'te düzeltildi: CouchDoom kendini güncelledikten sonra, kapatıp yeniden açana kadar oyunlar hemen kapanabiliyordu.",
     "Sürüm notlarının önemli kısımları artık kalın yazıyla gösteriliyor, böylece daha hızlı okunuyor.",
     "Düzeltildi: dili değiştirdikten sonra güncelleme bildirimindeki notlar, CouchDoom yeniden başlatılana kadar eski dilde kalıyordu."
   ]

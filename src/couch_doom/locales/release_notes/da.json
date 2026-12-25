@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "**Rettet på Linux og Steam Deck**: når CouchDoom havde opdateret sig selv, kunne spil lukke med det samme, indtil du lukkede og åbnede det igen.",
     "Det vigtigste i udgivelsesnoterne står nu **med fed skrift**, så de er hurtigere at læse.",
     "**Rettet**: når du skiftede sprog, blev noterne i opdateringsbeskeden på det gamle, indtil du genstartede CouchDoom."
   ],

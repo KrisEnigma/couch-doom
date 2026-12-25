@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "Naprawiono w systemie Linux i na Steam Decku: po samodzielnej aktualizacji CouchDoom gry mogły się od razu zamykać, dopóki nie zamknięto go i nie otwarto ponownie.",
     "Najważniejsze fragmenty informacji o wydaniach są teraz pogrubione, więc czyta się je szybciej.",
     "Naprawiono: po zmianie języka informacje w powiadomieniu o aktualizacji pozostawały w poprzednim aż do ponownego uruchomienia CouchDoom."
   ]

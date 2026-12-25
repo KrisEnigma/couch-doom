@@ -283,14 +283,17 @@ def engine_environ(environ, frozen: bool | None = None) -> dict[str, str]:
     Left in place, every game inherits it and loads those (older) copies of libstdc++ and friends instead of the
     system's, and anything built against a newer one dies at startup ("GLIBCXX_3.4.32 not found"). PyInstaller keeps
     the original value as <NAME>_ORIG, so the game gets exactly what CouchDoom itself was started with.
+
+    After an update CouchDoom is started by its older copy, so that original value has their _internal folders in it.
     """
     env = dict(environ)
     if getattr(sys, "frozen", False) if frozen is None else frozen:
         for name in _LIB_PATHS:
-            if f"{name}_ORIG" in env:
-                env[name] = env.pop(f"{name}_ORIG")
-            else:
-                env.pop(name, None)
+            folders = env.pop(f"{name}_ORIG", "").split(":")
+            kept = ":".join(f for f in folders if f and Path(f).name != "_internal")
+            env.pop(name, None)
+            if kept:  # an empty one would mean the current folder
+                env[name] = kept
     return env
 
 

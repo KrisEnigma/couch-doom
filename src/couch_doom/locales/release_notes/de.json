@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "**Behoben unter Linux und auf dem Steam Deck**: Nachdem CouchDoom sich selbst aktualisiert hatte, konnten sich Spiele sofort schließen, bis du es beendet und neu geöffnet hast.",
     "Das Wichtigste in den Versionshinweisen steht jetzt **in Fettschrift**, damit sie sich schneller lesen lassen.",
     "**Behoben**: Nach einem Sprachwechsel blieben die Versionshinweise im Update-Hinweis bis zum Neustart von CouchDoom in der alten Sprache."
   ],

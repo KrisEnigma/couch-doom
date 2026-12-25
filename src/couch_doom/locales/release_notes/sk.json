@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "**Opravené v Linuxe a na Steam Decku**: keď sa CouchDoom sám aktualizoval, hry sa mohli hneď zatvárať, kým ste ho nezavreli a znova neotvorili.",
     "Dôležité časti poznámok k vydaniam sú teraz **tučným písmom**, takže sa čítajú rýchlejšie.",
     "**Opravené**: po zmene jazyka zostali poznámky v oznámení o aktualizácii v tom pôvodnom, kým ste CouchDoom nereštartovali."
   ],

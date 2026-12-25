@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "Korjattu Linuxissa ja Steam Deckissä: kun CouchDoom oli päivittänyt itsensä, pelit saattoivat sulkeutua heti, kunnes suljit sen ja avasit sen uudelleen.",
     "Julkaisutietojen tärkeimmät kohdat ovat nyt lihavoituina, joten ne on nopeampi lukea.",
     "Korjattu: kielen vaihtamisen jälkeen päivitysilmoituksen julkaisutiedot pysyivät vanhalla kielellä, kunnes CouchDoom käynnistettiin uudelleen."
   ]

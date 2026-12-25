@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "**Popravljeno v Linuxu in na Steam Decku**: ko se je CouchDoom sam posodobil, so se igre lahko takoj zaprle, dokler ga nisi zaprl in znova odprl.",
     "Pomembni deli opomb ob izdajah so zdaj **v krepkem tisku**, zato jih prebereš hitreje.",
     "**Popravljeno**: po menjavi jezika so opombe v obvestilu o posodobitvi ostale v prejšnjem, dokler nisi znova zagnal CouchDooma."
   ],

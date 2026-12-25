@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "**Đã sửa trên Linux và Steam Deck**: sau khi CouchDoom tự cập nhật, trò chơi có thể đóng ngay cho đến khi bạn đóng và mở lại CouchDoom.",
     "Những phần quan trọng trong ghi chú phát hành giờ được **in đậm** để đọc nhanh hơn.",
     "**Đã sửa**: sau khi đổi ngôn ngữ, ghi chú trong thông báo cập nhật vẫn ở ngôn ngữ cũ cho đến khi khởi động lại CouchDoom."
   ],

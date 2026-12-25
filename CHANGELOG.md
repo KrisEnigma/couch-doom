@@ -4,6 +4,7 @@ Each release's notes on GitHub are its own section below, behind the download in
 
 **New in 1.4.6**
 
+- **Fixed on Linux and Steam Deck**: after CouchDoom updated itself, games could close right away until you closed and reopened it.
 - Release notes now have the key parts in **bold**, so they're quicker to read.
 - **Fixed**: after you changed the language, the update notice kept its notes in the old one until you restarted CouchDoom.
 

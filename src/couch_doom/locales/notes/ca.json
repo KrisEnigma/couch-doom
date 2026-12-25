@@ -1,5 +1,6 @@
 {
   "1.4.6": [
+    "Corregit a Linux i Steam Deck: després que CouchDoom s'actualitzés, els jocs es podien tancar de seguida fins que el tancaves i el tornaves a obrir.",
     "Les notes de cada versió ara tenen les parts clau en negreta, perquè es llegeixin més de pressa.",
     "Corregit: després de canviar l'idioma, les notes de l'avís d'actualització continuaven en l'anterior fins que reiniciaves CouchDoom."
   ]
