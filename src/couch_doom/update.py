@@ -117,7 +117,7 @@ def _between(current: str, latest: str) -> list[str]:
     """Releases the player skipped, oldest first. The notice only shows the latest one's notes, so it names these."""
     try:
         tags = [str(r["tag_name"]).lstrip("vV") for r in _fetch_all() if not r.get("draft") and not r.get("prerelease")]
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError) as exc:
         log.write("release list failed", f"{type(exc).__name__}: {exc}")
         return []
     return sorted((t for t in tags if is_newer(t, current) and is_newer(latest, t)), key=parse_version)
@@ -203,7 +203,7 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
         tag = str(data["tag_name"])
         url = str(data["html_url"])
         body = str(data.get("body") or "")
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, HTTPException, ValueError, KeyError, TypeError) as exc:
         log.write("update check failed", f"{type(exc).__name__}: {exc}")
         return None
     version = tag.lstrip("vV")

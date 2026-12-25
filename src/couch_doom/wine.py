@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .config import home, xdg
 
+_BINFMT = Path("/proc/sys/fs/binfmt_misc")  # what Linux starts through another program, like .exe through Wine
 _DRIVE = re.compile(r"^([a-zA-Z]):[\\/]")
 
 
@@ -48,7 +49,9 @@ def runs_windows_programs(program: Path, prefix: str) -> bool:
     if not os.access(program, os.X_OK):
         return False
     try:
-        return any("magic 4d5a" in f.read_text(errors="replace") for f in Path("/proc/sys/fs/binfmt_misc").iterdir()
-                   if f.name not in ("register", "status"))
+        if (_BINFMT / "status").read_text().strip() != "enabled":
+            return False
+        entries = [f.read_text(errors="replace") for f in _BINFMT.iterdir() if f.name not in ("register", "status")]
+        return any(e.startswith("enabled") and "magic 4d5a" in e for e in entries)
     except OSError:
         return False

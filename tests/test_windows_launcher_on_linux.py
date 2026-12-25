@@ -90,3 +90,15 @@ def test_backslashes_and_paths_that_are_not_windows_ones(sd):
     assert wine.local_path("Z:/nowhere/a.wad", []) == Path("/nowhere/a.wad")
     assert wine.local_path("D:/nowhere/a.wad", []) is None
     assert wine.local_path(str(sd), []) is None and wine.local_path("../a.wad", []) is None
+
+
+def test_a_switched_off_binfmt_entry_does_not_start_windows_programs(monkeypatch, tmp_path):
+    from couch_doom import wine
+
+    monkeypatch.setattr(wine, "_BINFMT", tmp_path)
+    monkeypatch.setattr(wine.os, "access", lambda *_: True)
+    program = tmp_path / "uzdoom.exe"
+    for status, entry, starts in (("enabled", "enabled", True), ("enabled", "disabled", False), ("disabled", "enabled", False)):
+        (tmp_path / "status").write_text(status + "\n")
+        (tmp_path / "wine").write_text(entry + "\ninterpreter /usr/bin/wine\nflags: \noffset 0\nmagic 4d5a\n")
+        assert wine.runs_windows_programs(program, "") is starts

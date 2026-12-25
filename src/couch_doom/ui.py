@@ -1659,7 +1659,11 @@ class App:
                 return
             self.update_notes_job = None
             if info:
-                info.update(job.result())
+                try:
+                    info.update(job.result())
+                except Exception as exc:
+                    log.write("translated notes failed", f"{type(exc).__name__}: {exc}")
+                    info["language"] = current_language()  # don't ask again every frame
         # An older language's notes may have just arrived, so this looks again. A failed download leaves English.
         if (info and getattr(self, "update_pool", None) is not None and self.update_install_job is None
                 and info.get("language", current_language()) != current_language()):

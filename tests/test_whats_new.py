@@ -217,8 +217,15 @@ def test_update_notice_follows_a_language_change(monkeypatch):
     app._keep_update_notes_in_language()
     assert (info["notes"], waiting) == (["One."], [])  # English, and it doesn't ask again every frame
 
+    i18n.set_language("es")
+    app._keep_update_notes_in_language()
+    app.update_notes_job.set_exception(RuntimeError("unexpected"))
+    app._keep_update_notes_in_language()
+    assert (info["notes"], app.update_notes_job) == (["One."], None)
+
 
 def test_update_notice_names_the_skipped_releases(monkeypatch):
+    from http.client import IncompleteRead
     from couch_doom import ui, update
 
     tags = ["v1.6.0", "v1.5.0", "v1.4.2", "v1.4.1", "v1.4.0"]
@@ -230,10 +237,13 @@ def test_update_notice_names_the_skipped_releases(monkeypatch):
     assert "1.4.2, 1.5.0" in ui.update_also({"between": ["1.4.2", "1.5.0"]})
     assert "1.4.1 – 1.6.0" in ui.update_also({"between": ["1.4.1", "1.4.2", "1.5.0", "1.6.0"]})
 
-    def offline():
-        raise OSError("offline")
-    monkeypatch.setattr(update, "_fetch_all", offline)
-    assert update._between("1.4.1", "1.6.0") == []
+    for error in (OSError("offline"), IncompleteRead(b"")):
+        def offline(error=error):
+            raise error
+        monkeypatch.setattr(update, "_fetch_all", offline)
+        monkeypatch.setattr(update, "_fetch_latest", offline)
+        assert update._between("1.4.1", "1.6.0") == []
+        assert update.check("1.4.1", force=True) is None
 
 
 def test_bold_stays_in_the_notes_and_other_markup_goes():

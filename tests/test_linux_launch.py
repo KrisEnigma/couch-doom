@@ -34,6 +34,11 @@ def test_a_flatpak_port_runs_in_its_sandbox_with_the_presets_folders(exe):
     assert cmd.program is None
 
 
+def test_a_config_without_a_folder_is_not_shared_with_the_sandbox():
+    cmd = _command(EXPORTED, _preset(selected_config="uzdoom.ini"))  # DoomRunner has no config folder for this port
+    assert [a for a in cmd.argv if a.startswith("--filesystem")] == ["--filesystem=/run/media/deck/SD/iwads"]
+
+
 def test_the_apps_own_folder_needs_no_permission(monkeypatch):
     monkeypatch.setattr(launch, "home", lambda: Path("/home/deck"))
     cmd = _command(EXPORTED, _preset(mods=[Path("/home/deck/.var/app/org.zdoom.UZDoom/data/x.pk3"), Path("/home/deck/a:b/y.pk3")]))

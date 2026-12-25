@@ -313,6 +313,7 @@ def _flatpak_run(app: str, preset: Preset, config: Path | None) -> list[str]:
     files = [preset.iwad, config, *load_order(preset)]
     folders = {f.parent.as_posix() for f in files if f}
     folders |= {Path(d).as_posix() for d in preset.alternative_paths.values() if d}
+    folders = {f for f in folders if Path(f).root}  # Flatpak refuses to start with a relative one
     own = (home() / ".var" / "app" / app).as_posix()
     shared: list[str] = []
     for folder in sorted(folders):  # a folder sorts ahead of what is inside it
