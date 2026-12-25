@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} lagi",
   "problem.engine_unset": "Engine '{engine}' belum diatur",
   "problem.engine_missing": "Engine hilang: {path}",
+  "problem.windows_port": "{name} untuk Windows. Instal port ini untuk sistem Anda",
   "problem.iwad_missing": "IWAD hilang: {name}",
   "problem.mappack_missing": "Paket peta hilang: {name}",
   "problem.mod_missing": "Mod hilang: {name}",

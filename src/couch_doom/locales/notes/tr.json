@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Linux ve Steam Deck'te düzeltildi: DoomRunner'ın Proton ile çalıştırılan Windows sürümündeki önayarlar dosyaları eksik gösteriyor veya “Permission denied” hatası veriyordu. CouchDoom artık bunları Linux'ta kurulu UZDoom veya GZDoom ile başlatıyor.",
+    "macOS'ta düzeltildi: uygulama değiştirici (Cmd+Tab) tam ekranda CouchDoom'un arkasında gizli kalıyordu."
+  ],
   "1.4.4": [
     "Demo modu: kapak duvarı artık küçük kitaplıklarda da görünüyor; farklı kapak görseli olan altı oyun yeterli.",
     "Düzeltildi: başlık müziği kartı bazen yanlış oyunu gösteriyordu (DOOM II müziğinde Plutonia gibi) ya da önayarının adını yazıyordu.",

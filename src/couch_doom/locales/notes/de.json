@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Behoben unter Linux und auf dem Steam Deck: Presets aus der Windows-Version von DoomRunner, die über Proton läuft, zeigten Dateien als fehlend an oder brachen mit „Permission denied“ ab. CouchDoom startet sie jetzt mit dem UZDoom oder GZDoom, das du unter Linux installiert hast.",
+    "Behoben unter macOS: Der App-Umschalter (Cmd+Tab) war im Vollbild hinter CouchDoom verborgen."
+  ],
   "1.4.4": [
     "Attract-Modus: Die Wand aus Covern erscheint jetzt auch bei kleinen Bibliotheken, ab sechs Spielen mit verschiedenen Titelbildern.",
     "Behoben: Die Karte zur Titelmusik nannte manchmal das falsche Spiel, etwa Plutonia bei der Musik von DOOM II, oder den Namen deines Presets.",

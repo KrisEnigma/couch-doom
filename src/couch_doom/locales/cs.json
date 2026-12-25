@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} dalších",
   "problem.engine_unset": "Engine '{engine}' není nastaven",
   "problem.engine_missing": "Chybí engine: {path}",
+  "problem.windows_port": "{name} je pro Windows. Nainstalujte tento port pro svůj systém",
   "problem.iwad_missing": "Chybí IWAD: {name}",
   "problem.mappack_missing": "Chybí balíček map: {name}",
   "problem.mod_missing": "Chybí Mod: {name}",

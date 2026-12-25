@@ -8,7 +8,7 @@ import sys
 from functools import cached_property
 from pathlib import Path
 
-from .. import engine_traits
+from .. import engine_traits, wine
 from ..config import DEV_LAUNCHERS, FROZEN, PROJECT_ROOT, home, on_path, xdg
 from ..options import Engine, Options, Preset
 
@@ -84,10 +84,17 @@ class _Paths:
     def others(self) -> list[Path]:
         return _program_dirs(self.base)
 
+    @cached_property
+    def prefixes(self) -> list[Path]:
+        return wine.prefixes(self.base)
+
+    def from_windows(self, value: str) -> Path | None:
+        return wine.local_path(value, self.prefixes) if value[1:2] == ":" else None
+
     def __call__(self, value: str | None) -> Path | None:
         if not value:
             return None
-        p = Path(value)
+        p = self.from_windows(value) or Path(value)
         if p.is_absolute():
             return p
         here = self.base / p
@@ -118,6 +125,7 @@ def _own_folders(raw: dict, global_opts: dict, data_dir: Path | None, locate: _P
         if not value:
             out.pop(key, None)
             continue
+        value = str(locate.from_windows(value) or value)
         there = data_dir / value if data_dir else None  # an absolute one stays as it is
         beside = locate(value)
         # Without the port's folder, or when only the other one is there, it's the one next to DoomRunner.

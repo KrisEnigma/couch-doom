@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Javítva Linuxon és Steam Decken: a Protonnal futtatott windowsos DoomRunner profiljai hiányzó fájlokat jeleztek, vagy „Permission denied” hibával leálltak. A CouchDoom mostantól a Linuxra telepített UZDoommal vagy GZDoommal indítja őket.",
+    "Javítva macOS-en: az alkalmazásváltó (Cmd+Tab) teljes képernyőn a CouchDoom mögött maradt."
+  ],
   "1.4.4": [
     "Bemutató mód: a borítók fala mostantól kis könyvtárnál is megjelenik, hat különböző címképű játéktól.",
     "Javítva: a címzene kártyája néha rossz játékot nevezett meg, például a Plutoniát a DOOM II zenéjénél, vagy a profilod nevét mutatta.",

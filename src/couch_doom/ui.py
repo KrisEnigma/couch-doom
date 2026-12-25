@@ -1080,6 +1080,27 @@ def _disable_macos_fullscreen_shadow() -> None:
         pass
 
 
+def _macos_share_screen(window, fullscreen: bool) -> None:
+    """Let the Cmd+Tab switcher and other apps show over desktop fullscreen. SDL puts it at the shielding level, above
+    all of them, to cover the menu bar and Dock. Here it is a normal window, and macOS hides those two while CouchDoom
+    is the app in front. SDL raises it again when it comes back, so this runs then too."""
+    handle = getattr(window, "handle", None) or 0
+    if not handle or sys.platform != "darwin":
+        return
+    try:
+        kit = _appkit()
+        if not kit:
+            return
+        _, send, app = kit
+        # NSApplicationPresentationHideDock | HideMenuBar. The menu bar can't be hidden without the Dock.
+        send(app, b"setPresentationOptions:", ctypes.c_ulong(2 | 8 if fullscreen else 0), restype=None,
+             argtypes=[ctypes.c_ulong])
+    except (AttributeError, OSError, TypeError, ValueError, ctypes.ArgumentError):
+        return  # with the menu bar still there, the window has to stay above it
+    if fullscreen:
+        _macos_configure_window(handle, level=0)
+
+
 def _macos_window_levels(levels: list[int] | None = None) -> list[int]:
     """Drop this app's windows to the normal level (the fullscreen one sits above dialogs), or restore `levels`.
     Returns the levels they had."""
@@ -1991,6 +2012,7 @@ class App:
                     pygame.event.pump()
                     time.sleep(0.01)
                 _disable_macos_fullscreen_shadow()
+                _macos_share_screen(self.window, True)
             self._arm_window_resize()
             if self.windowed:
                 _macos_apply_windowed_style(self.window)  # creation can still omit the resize bit on Tahoe
@@ -2182,6 +2204,7 @@ class App:
         else:
             if sys.platform == "darwin":
                 if self.windowed:
+                    _macos_share_screen(self.window, False)
                     # SDL_SetWindowResizable does nothing while the fullscreen flag is set, and does not
                     # even store the flag. Leave fullscreen first, then ask for the resize frame.
                     self.window.set_windowed()
@@ -2193,6 +2216,7 @@ class App:
                     self.window.size = pygame.display.get_desktop_sizes()[0]
                     self.window.set_fullscreen(desktop=True)
                     _disable_macos_fullscreen_shadow()
+                    _macos_share_screen(self.window, True)
             else:
                 self._place_windows_window()
             self._sync_resized_window()
@@ -2238,6 +2262,8 @@ class App:
             self.hidden = True
         elif event.type in (pygame.WINDOWRESTORED, pygame.WINDOWSHOWN, pygame.WINDOWEXPOSED):
             self.hidden = False
+            if event.type != pygame.WINDOWEXPOSED and not self.windowed:
+                _macos_share_screen(self.window, True)
         elif event.type == pygame.WINDOWDISPLAYCHANGED:
             self.refresh_hz = display_refresh_rate()
             self._frame_period = 0.0  # the new panel's vblank is learned again; the old period would oversleep it
@@ -4657,6 +4683,7 @@ class App:
         if sys.platform != "darwin" or self.window is None:
             self._close_window()
             return False
+        _macos_share_screen(self.window, False)
         _macos_prepare_miniaturize(self.window)
         try:
             self.window.minimize()
@@ -4717,6 +4744,7 @@ class App:
                 except pygame.error:
                     pass
             _disable_macos_fullscreen_shadow()
+            _macos_share_screen(window, True)
         else:
             self._arm_window_resize()
             _macos_apply_windowed_style(window)

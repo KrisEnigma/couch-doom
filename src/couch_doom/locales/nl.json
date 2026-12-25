@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} meer",
   "problem.engine_unset": "Engine '{engine}' niet geconfigureerd",
   "problem.engine_missing": "Engine ontbreekt: {path}",
+  "problem.windows_port": "{name} is voor Windows. Installeer deze port voor jouw systeem",
   "problem.iwad_missing": "IWAD ontbreekt: {name}",
   "problem.mappack_missing": "Mappack ontbreekt: {name}",
   "problem.mod_missing": "Mod ontbreekt: {name}",

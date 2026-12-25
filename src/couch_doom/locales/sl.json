@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} več",
   "problem.engine_unset": "Pogon '{engine}' ni nastavljen",
   "problem.engine_missing": "Manjka pogon: {path}",
+  "problem.windows_port": "{name} je za Windows. Namesti ta port za svoj sistem",
   "problem.iwad_missing": "Manjka IWAD: {name}",
   "problem.mappack_missing": "Manjka paket map: {name}",
   "problem.mod_missing": "Manjka Mod: {name}",

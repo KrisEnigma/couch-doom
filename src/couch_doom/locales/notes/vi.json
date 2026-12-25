@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Đã sửa trên Linux và Steam Deck: preset từ bản DoomRunner cho Windows, chạy bằng Proton, báo thiếu tệp hoặc báo “Permission denied”. Giờ CouchDoom khởi động chúng bằng UZDoom hoặc GZDoom đã cài trên Linux.",
+    "Đã sửa trên macOS: trình chuyển ứng dụng (Cmd+Tab) bị ẩn sau CouchDoom khi ở chế độ toàn màn hình."
+  ],
   "1.4.4": [
     "Chế độ trình diễn: bức tường ảnh bìa giờ cũng xuất hiện với thư viện nhỏ, từ sáu trò chơi có ảnh tiêu đề khác nhau.",
     "Đã sửa: thẻ nhạc tiêu đề đôi khi ghi sai trò chơi, như Plutonia cho nhạc của DOOM II, hoặc hiện tên preset của bạn.",

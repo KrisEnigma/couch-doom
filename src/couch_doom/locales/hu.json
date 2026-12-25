@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} további",
   "problem.engine_unset": "A(z) '{engine}' motor nincs beállítva",
   "problem.engine_missing": "Hiányzó motor: {path}",
+  "problem.windows_port": "A(z) {name} Windowshoz készült. Telepítsd ezt a portot a saját rendszeredre",
   "problem.iwad_missing": "Hiányzó IWAD: {name}",
   "problem.mappack_missing": "Hiányzó pályacsomag: {name}",
   "problem.mod_missing": "Hiányzó Mod: {name}",

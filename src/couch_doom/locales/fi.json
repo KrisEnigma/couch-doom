@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} muuta",
   "problem.engine_unset": "Moottoria '{engine}' ei ole määritetty",
   "problem.engine_missing": "Moottori puuttuu: {path}",
+  "problem.windows_port": "{name} on Windowsille. Asenna tämä portti omalle järjestelmällesi",
   "problem.iwad_missing": "IWAD puuttuu: {name}",
   "problem.mappack_missing": "Karttapaketti puuttuu: {name}",
   "problem.mod_missing": "Mod puuttuu: {name}",

@@ -80,7 +80,8 @@ class Traits:
         self.family = family
         self.spec = FAMILIES[family]
         self.exe = exe
-        self.name = exe.stem.lower()
+        flatpak = exe.name.lower().startswith("org.zdoom.")  # org.zdoom.UZDoom has no extension: the end is the name
+        self.name = (exe.suffix[1:] if flatpak else exe.stem).lower()
 
     def gzdoom_at_least(self, version: tuple[int, int, int]) -> bool:
         return self.family == "ZDoom" and (

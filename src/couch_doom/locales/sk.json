@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} ďalších",
   "problem.engine_unset": "Engine '{engine}' nie je nastavený",
   "problem.engine_missing": "Chýba engine: {path}",
+  "problem.windows_port": "{name} je pre Windows. Nainštalujte tento port pre svoj systém",
   "problem.iwad_missing": "Chýba IWAD: {name}",
   "problem.mappack_missing": "Chýba balík máp: {name}",
   "problem.mod_missing": "Chýba Mod: {name}",

@@ -122,6 +122,7 @@
   "tag.n_more": "+อีก {count}",
   "problem.engine_unset": "ยังไม่ได้ตั้งค่าเอนจิน '{engine}'",
   "problem.engine_missing": "ไม่พบเอนจิน: {path}",
+  "problem.windows_port": "{name} เป็นเวอร์ชันสำหรับ Windows ติดตั้งพอร์ตนี้สำหรับระบบของคุณ",
   "problem.iwad_missing": "ไม่พบ IWAD: {name}",
   "problem.mappack_missing": "ไม่พบแพ็กแผนที่: {name}",
   "problem.mod_missing": "ไม่พบ Mod: {name}",

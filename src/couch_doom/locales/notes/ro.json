@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Remediat pe Linux și Steam Deck: preseturile din versiunea pentru Windows a lui DoomRunner, rulată cu Proton, arătau fișiere lipsă sau eșuau cu „Permission denied”. CouchDoom le pornește acum cu UZDoom sau GZDoom instalat pe Linux.",
+    "Remediat pe macOS: comutatorul de aplicații (Cmd+Tab) rămânea ascuns în spatele lui CouchDoom pe ecran complet."
+  ],
   "1.4.4": [
     "Mod prezentare: peretele de coperte apare acum și la bibliotecile mici, de la șase jocuri cu imagini de titlu diferite.",
     "Remediat: cardul muzicii de titlu numea uneori jocul greșit, de exemplu Plutonia la muzica din DOOM II, sau numele presetului tău.",

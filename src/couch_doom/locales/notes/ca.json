@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Corregit a Linux i Steam Deck: els predefinits de la versió per a Windows de DoomRunner, executada amb Proton, mostraven fitxers com a absents o fallaven amb «Permission denied». Ara CouchDoom els inicia amb l'UZDoom o el GZDoom que tinguis instal·lat a Linux.",
+    "Corregit a macOS: el selector d'aplicacions (Cmd+Tab) quedava amagat darrere de CouchDoom a pantalla completa."
+  ],
   "1.4.4": [
     "Mode presentació: el mur de portades ara també surt amb biblioteques petites, a partir de sis jocs amb portades diferents.",
     "Corregit: la targeta de la música de títol de vegades indicava un altre joc, com Plutonia amb la música de DOOM II, o el nom del teu predefinit.",

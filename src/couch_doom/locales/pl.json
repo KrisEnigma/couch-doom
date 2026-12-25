@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} więcej",
   "problem.engine_unset": "Silnik '{engine}' nie jest skonfigurowany",
   "problem.engine_missing": "Brak silnika: {path}",
+  "problem.windows_port": "{name} jest dla systemu Windows. Zainstaluj ten port dla swojego systemu",
   "problem.iwad_missing": "Brak pliku IWAD: {name}",
   "problem.mappack_missing": "Brak paczki map: {name}",
   "problem.mod_missing": "Brak pliku Mod: {name}",

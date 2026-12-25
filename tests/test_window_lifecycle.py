@@ -708,13 +708,14 @@ def test_mac_does_not_retoggle_fullscreen_when_restore_already_raised_it(monkeyp
     monkeypatch.setattr(ui, "_macos_is_miniaturized", lambda handle: False)
     monkeypatch.setattr(ui, "_macos_is_shielding", lambda handle: True)
     monkeypatch.setattr(ui, "_disable_macos_fullscreen_shadow", lambda: app.window.calls.append("shadow"))
+    monkeypatch.setattr(ui, "_macos_share_screen", lambda window, fullscreen: app.window.calls.append(("share", fullscreen)))
     monkeypatch.setattr(ui, "_force_foreground", lambda handle=None: None)
     monkeypatch.setattr(ui.pygame.event, "pump", lambda: None)
     monkeypatch.setattr(ui.pygame.event, "get", lambda: [])
 
     app._unpark_after_game()
 
-    assert app.window.calls == ["restore", "show", "shadow"]
+    assert app.window.calls == ["restore", "show", "shadow", ("share", True)]
 
 
 def test_mac_comes_back_from_a_game_with_a_resizable_window(monkeypatch):
@@ -899,3 +900,22 @@ def test_motion_tracks_elapsed_time_rather_than_the_frame():
     at_120 = ui._approach(0.0, 10.0, 16, 1 / 120)
     assert at_120 == pytest.approx(at_60 / 2)  # half the frame, half the travel
     assert at_120 < at_60
+
+
+@pytest.mark.parametrize("fullscreen, options, levels", [(True, 10, [0]), (False, 0, [])])
+def test_mac_fullscreen_is_a_normal_window_so_cmd_tab_shows(monkeypatch, fullscreen, options, levels):
+    sent = []
+    monkeypatch.setattr(ui.sys, "platform", "darwin")
+    monkeypatch.setattr(ui, "_appkit", lambda: (None, lambda obj, sel, *args, **kw: sent.append((obj, sel, args[0].value)), 1))
+    ui._macos_share_screen(SimpleNamespace(handle=5), fullscreen)
+    assert sent == [(1, b"setPresentationOptions:", options), *((5, b"setLevel:", v) for v in levels)]
+
+
+def test_mac_fullscreen_is_lowered_again_when_the_window_comes_back(monkeypatch):
+    shared = []
+    monkeypatch.setattr(ui, "_macos_share_screen", lambda window, fullscreen: shared.append(fullscreen))
+    app = window_app()
+    app.window = SimpleNamespace(handle=5)
+    for app.windowed in (False, True):
+        app._on_window_event(SimpleNamespace(type=pygame.WINDOWRESTORED))
+    assert shared == [True]

@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Naprawiono w systemie Linux i na Steam Decku: presety z DoomRunnera dla Windows, uruchamianego przez Proton, pokazywały brakujące pliki lub kończyły się błędem „Permission denied”. CouchDoom uruchamia je teraz za pomocą UZDoom lub GZDoom zainstalowanego w systemie Linux.",
+    "Naprawiono w systemie macOS: przełącznik aplikacji (Cmd+Tab) był na pełnym ekranie ukryty za CouchDoom."
+  ],
   "1.4.4": [
     "Tryb pokazu: ściana okładek pojawia się teraz także w małych bibliotekach, od sześciu gier z różnymi grafikami tytułowymi.",
     "Naprawiono: karta muzyki tytułowej czasem podawała złą grę, np. Plutonia przy muzyce z DOOM II, albo nazwę Twojego presetu.",

@@ -2,6 +2,11 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it.
 
+**New in 1.4.5**
+
+- Fixed on Linux and Steam Deck: presets from the Windows version of DoomRunner, run with Proton, showed files as missing or failed with "Permission denied". CouchDoom now starts them with the UZDoom or GZDoom you have installed on Linux.
+- Fixed on macOS: the Cmd+Tab app switcher was hidden behind CouchDoom in full screen.
+
 **New in 1.4.4**
 
 - Attract mode: the wall of covers now shows up in small libraries too, from six games with different title art.

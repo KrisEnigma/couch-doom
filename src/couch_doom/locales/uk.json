@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} ще",
   "problem.engine_unset": "Рушій '{engine}' не налаштовано",
   "problem.engine_missing": "Рушій не знайдено: {path}",
+  "problem.windows_port": "{name} — версія для Windows. Установіть цей порт для своєї системи",
   "problem.iwad_missing": "IWAD не знайдено: {name}",
   "problem.mappack_missing": "Пакет карт не знайдено: {name}",
   "problem.mod_missing": "Mod не знайдено: {name}",

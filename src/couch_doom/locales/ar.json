@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} أخرى",
   "problem.engine_unset": "المحرّك '{engine}' غير مُهيّأ",
   "problem.engine_missing": "المحرّك مفقود: {path}",
+  "problem.windows_port": "{name} مخصّص لنظام Windows. ثبّت هذا المنفذ لنظامك",
   "problem.iwad_missing": "IWAD مفقود: {name}",
   "problem.mappack_missing": "حزمة الخرائط مفقودة: {name}",
   "problem.mod_missing": "ملف Mod مفقود: {name}",

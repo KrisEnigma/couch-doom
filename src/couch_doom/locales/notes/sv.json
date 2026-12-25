@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Åtgärdat i Linux och på Steam Deck: förval från Windows-versionen av DoomRunner, körd med Proton, visade filer som saknade eller misslyckades med ”Permission denied”. CouchDoom startar dem nu med det UZDoom eller GZDoom du har installerat i Linux.",
+    "Åtgärdat i macOS: appväxlaren (Cmd+Tab) doldes bakom CouchDoom i helskärm."
+  ],
   "1.4.4": [
     "Visningsläge: väggen av omslag visas nu även i små bibliotek, från sex spel med olika titelbilder.",
     "Åtgärdat: kortet för titelmusiken angav ibland fel spel, som Plutonia för musiken från DOOM II, eller namnet på ditt förval.",

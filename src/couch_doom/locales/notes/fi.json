@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Korjattu Linuxissa ja Steam Deckissä: Protonilla ajettavan DoomRunnerin Windows-version esiasetukset näyttivät tiedostoja puuttuvina tai antoivat virheen ”Permission denied”. CouchDoom käynnistää ne nyt Linuxiin asennetulla UZDoomilla tai GZDoomilla.",
+    "Korjattu macOS:ssä: sovellusvaihdin (Cmd+Tab) jäi koko näytön tilassa CouchDoomin taakse piiloon."
+  ],
   "1.4.4": [
     "Esittelytila: kansikuvien seinä näkyy nyt myös pienissä kirjastoissa, kun peleissä on vähintään kuusi eri kansikuvaa.",
     "Korjattu: alkumusiikin kortti nimesi joskus väärän pelin, kuten Plutonian DOOM II:n musiikin kohdalla, tai näytti esiasetuksesi nimen.",

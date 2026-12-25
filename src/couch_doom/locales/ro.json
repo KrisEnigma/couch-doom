@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} în plus",
   "problem.engine_unset": "Motorul '{engine}' nu este configurat",
   "problem.engine_missing": "Motorul lipsește: {path}",
+  "problem.windows_port": "{name} este pentru Windows. Instalează acest port pentru sistemul tău",
   "problem.iwad_missing": "IWAD lipsă: {name}",
   "problem.mappack_missing": "Pachet de hărți lipsă: {name}",
   "problem.mod_missing": "Mod lipsă: {name}",

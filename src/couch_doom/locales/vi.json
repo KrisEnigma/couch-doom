@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} nữa",
   "problem.engine_unset": "Chưa cấu hình engine '{engine}'",
   "problem.engine_missing": "Thiếu engine: {path}",
+  "problem.windows_port": "{name} dành cho Windows. Hãy cài port này cho hệ thống của bạn",
   "problem.iwad_missing": "Thiếu IWAD: {name}",
   "problem.mappack_missing": "Thiếu gói bản đồ: {name}",
   "problem.mod_missing": "Thiếu Mod: {name}",

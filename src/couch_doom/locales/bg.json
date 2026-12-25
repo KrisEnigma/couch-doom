@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} още",
   "problem.engine_unset": "Енджинът '{engine}' не е настроен",
   "problem.engine_missing": "Липсва енджин: {path}",
+  "problem.windows_port": "{name} е за Windows. Инсталирайте този порт за вашата система",
   "problem.iwad_missing": "Липсва IWAD: {name}",
   "problem.mappack_missing": "Липсва пакет карти: {name}",
   "problem.mod_missing": "Липсва Mod: {name}",

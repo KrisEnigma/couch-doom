@@ -13,6 +13,7 @@ from .. import shortcuts
 from ..i18n import Message, OrList
 from ..options import Options, OptionsError
 from . import classic, doomlauncher, doomlauncher667, doomrunner, gzdoom, retrodeck, zdl
+from .native import use_native_ports
 
 
 @dataclass(frozen=True)
@@ -119,7 +120,7 @@ def load_choice(choice: Choice) -> Options:
     source, path = choice.source, choice.path
     for attempt in range(2):
         try:
-            return source.module.load(path)
+            return use_native_ports(source.module.load(path))
         except (OSError, ValueError, AttributeError, TypeError, KeyError, IndexError, configparser.Error, sqlite3.Error) as exc:
             if attempt == 0:
                 time.sleep(0.4)  # the launcher may be mid-save; a second read usually gets the finished file

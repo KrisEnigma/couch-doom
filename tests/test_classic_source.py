@@ -31,7 +31,7 @@ def test_identify_finds_classic_port_and_loads_compatible_iwads(tmp_path, monkey
     monkeypatch.setenv("DOOMWADDIR", "")
     monkeypatch.setenv("DOOMWADPATH", "")
 
-    exe = tmp_path / "dsda-doom.exe"
+    exe = tmp_path / ("dsda-doom.exe" if os.name == "nt" else "dsda-doom")
     exe.write_bytes(b"")
     _fake_iwad(tmp_path / "doom2.wad")
     _fake_iwad(tmp_path / "heretic.wad")

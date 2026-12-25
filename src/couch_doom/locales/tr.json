@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} daha",
   "problem.engine_unset": "'{engine}' motoru yapılandırılmamış",
   "problem.engine_missing": "Motor eksik: {path}",
+  "problem.windows_port": "{name} Windows için. Bu portu kendi sistemin için kur",
   "problem.iwad_missing": "IWAD eksik: {name}",
   "problem.mappack_missing": "Harita paketi eksik: {name}",
   "problem.mod_missing": "Mod eksik: {name}",

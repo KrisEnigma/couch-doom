@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} ещё",
   "problem.engine_unset": "Движок '{engine}' не настроен",
   "problem.engine_missing": "Не найден движок: {path}",
+  "problem.windows_port": "{name} — версия для Windows. Установите этот порт для своей системы",
   "problem.iwad_missing": "Не найден IWAD: {name}",
   "problem.mappack_missing": "Не найден пакет карт: {name}",
   "problem.mod_missing": "Не найден Mod: {name}",

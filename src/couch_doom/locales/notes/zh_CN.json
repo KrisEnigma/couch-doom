@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "修复（Linux 和 Steam Deck）：通过 Proton 运行的 Windows 版 DoomRunner，其预设会显示文件缺失，或因“Permission denied”而无法启动。现在 CouchDoom 会用 Linux 上已安装的 UZDoom 或 GZDoom 启动它们。",
+    "修复（macOS）：全屏时，应用切换器（Cmd+Tab）会被 CouchDoom 遮住。"
+  ],
   "1.4.4": [
     "展示模式：小型游戏库现在也会出现封面墙，只需六款标题画面不同的游戏。",
     "修复：标题音乐卡片有时会显示错误的游戏（例如把 DOOM II 的音乐标为 Plutonia），或显示你的预设名称。",

@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} weitere",
   "problem.engine_unset": "Engine „{engine}“ nicht eingerichtet",
   "problem.engine_missing": "Engine fehlt: {path}",
+  "problem.windows_port": "{name} ist für Windows. Installiere diesen Port für dein System",
   "problem.iwad_missing": "IWAD fehlt: {name}",
   "problem.mappack_missing": "Map-Pack fehlt: {name}",
   "problem.mod_missing": "Mod fehlt: {name}",

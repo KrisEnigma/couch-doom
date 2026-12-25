@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} altri",
   "problem.engine_unset": "Motore '{engine}' non configurato",
   "problem.engine_missing": "Motore mancante: {path}",
+  "problem.windows_port": "{name} è per Windows. Installa questo port per il tuo sistema",
   "problem.iwad_missing": "IWAD mancante: {name}",
   "problem.mappack_missing": "Pacchetto mappe mancante: {name}",
   "problem.mod_missing": "Mod mancante: {name}",

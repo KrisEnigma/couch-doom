@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} ακόμα",
   "problem.engine_unset": "Η μηχανή '{engine}' δεν έχει ρυθμιστεί",
   "problem.engine_missing": "Λείπει η μηχανή: {path}",
+  "problem.windows_port": "Το {name} είναι για Windows. Εγκαταστήστε αυτό το port για το σύστημά σας",
   "problem.iwad_missing": "Λείπει το IWAD: {name}",
   "problem.mappack_missing": "Λείπει το πακέτο χαρτών: {name}",
   "problem.mod_missing": "Λείπει το αρχείο Mod: {name}",

@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Popravljeno v Linuxu in na Steam Decku: prednastavitve iz DoomRunnerja za Windows, zagnanega s Protonom, so kazale manjkajoče datoteke ali javile »Permission denied«. CouchDoom jih zdaj zažene z UZDoomom ali GZDoomom, nameščenim v Linuxu.",
+    "Popravljeno v macOS: preklopnik aplikacij (Cmd+Tab) je bil v celozaslonskem načinu skrit za CouchDoomom."
+  ],
   "1.4.4": [
     "Predstavitveni način: stena naslovnic se zdaj pokaže tudi pri majhnih knjižnicah, od šestih iger z različnimi naslovnimi slikami.",
     "Popravljeno: kartica naslovne glasbe je včasih navedla napačno igro, na primer Plutonia pri glasbi iz DOOM II, ali ime tvoje prednastavitve.",

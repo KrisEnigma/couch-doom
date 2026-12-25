@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Linux 및 Steam Deck 수정: Proton으로 실행하는 Windows용 DoomRunner의 프리셋에서 파일이 없다고 표시되거나 “Permission denied” 오류가 나던 문제를 고쳤습니다. 이제 CouchDoom이 Linux에 설치된 UZDoom이나 GZDoom으로 실행합니다.",
+    "macOS 수정: 전체 화면에서 앱 전환기(Cmd+Tab)가 CouchDoom 뒤에 가려지던 문제를 고쳤습니다."
+  ],
   "1.4.4": [
     "데모 모드: 이제 작은 라이브러리에서도 커버 벽이 나타납니다. 타이틀 아트가 서로 다른 게임이 6개 이상이면 됩니다.",
     "수정: 타이틀 음악 카드에 DOOM II 음악인데 Plutonia로 나오는 등 다른 게임 이름이나 프리셋 이름이 표시되던 문제를 고쳤습니다.",

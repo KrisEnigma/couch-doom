@@ -122,6 +122,7 @@
   "tag.n_more": "ほか +{count}",
   "problem.engine_unset": "エンジン '{engine}' が未設定です",
   "problem.engine_missing": "エンジンが見つかりません: {path}",
+  "problem.windows_port": "{name} は Windows 用です。お使いのシステム用のポートをインストールしてください",
   "problem.iwad_missing": "IWAD が見つかりません: {name}",
   "problem.mappack_missing": "マップパックが見つかりません: {name}",
   "problem.mod_missing": "Mod が見つかりません: {name}",

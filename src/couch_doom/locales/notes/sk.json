@@ -1,4 +1,8 @@
 {
+  "1.4.5": [
+    "Opravené v Linuxe a na Steam Decku: predvoľby z DoomRunnera pre Windows, spusteného cez Proton, hlásili chýbajúce súbory alebo zlyhali s hlásením „Permission denied“. CouchDoom ich teraz spúšťa pomocou UZDoomu alebo GZDoomu nainštalovaného v Linuxe.",
+    "Opravené v macOS: prepínač aplikácií (Cmd+Tab) zostával na celej obrazovke skrytý za CouchDoomom."
+  ],
   "1.4.4": [
     "Režim ukážky: stena obalov sa teraz zobrazí aj pri malých knižniciach, od šiestich hier s rôznymi titulnými obrázkami.",
     "Opravené: karta titulnej hudby niekedy uvádzala nesprávnu hru, napríklad Plutonia pri hudbe z DOOM II, alebo názov vašej predvoľby.",

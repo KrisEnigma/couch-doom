@@ -122,6 +122,7 @@
   "tag.n_more": "+{count} till",
   "problem.engine_unset": "Motorn '{engine}' är inte inställd",
   "problem.engine_missing": "Motor saknas: {path}",
+  "problem.windows_port": "{name} är för Windows. Installera den här porten för ditt system",
   "problem.iwad_missing": "IWAD saknas: {name}",
   "problem.mappack_missing": "Kartpaket saknas: {name}",
   "problem.mod_missing": "Mod saknas: {name}",
