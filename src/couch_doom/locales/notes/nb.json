@@ -1,6 +1,6 @@
 {
   "1.4.5": [
-    "Rettet på Linux og Steam Deck: forhåndsinnstillinger fra Windows-versjonen av DoomRunner, som kjører via Proton, viste filer som manglende eller feilet med «Permission denied». CouchDoom starter dem nå med den versjonen av UZDoom eller GZDoom du har installert på Linux.",
+    "Rettet på Linux og Steam Deck: når Windows-versjonen av DoomRunner ble kjørt via Proton, viste forhåndsinnstillingene derfra filer som manglende eller feilet med «Permission denied». CouchDoom starter dem nå med den versjonen av UZDoom eller GZDoom du har installert på Linux.",
     "Rettet på macOS: appveksleren (Cmd+Tab) var skjult bak CouchDoom i fullskjerm."
   ],
   "1.4.4": [

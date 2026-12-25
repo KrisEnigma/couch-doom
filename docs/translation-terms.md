@@ -62,7 +62,7 @@ Mistakes found in reviews, worth checking in every language:
 - **"This port".** "Install this port for your system" means the same port in another version, not any port that suits the system.
 - **"Missing" files** were not found. They were not lost or deleted. Use the word the interface uses in "Mod missing".
 - **Messages quoted from the system**, like "Permission denied", stay in English, in the quotation marks that language's notes already use.
-- **macOS app switcher (Cmd+Tab):** アプリスイッチャー in ja, App 切换器 in zh_CN, App 切換器 in zh_TW, seletor de apps in pt_BR. Not checked against Apple's own texts.
+- **macOS app switcher (Cmd+Tab):** アプリスイッチャー in ja, App 切换器 in zh_CN, App 切換器 in zh_TW, seletor de apps in pt_BR, appkiezer in nl. Not checked against Apple's own texts.
 
 ## Known exceptions
 

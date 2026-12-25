@@ -1,6 +1,6 @@
 {
   "1.4.5": [
-    "แก้ไขแล้วบน Linux และ Steam Deck: พรีเซ็ตจาก DoomRunner เวอร์ชัน Windows ที่เปิดผ่าน Proton แสดงว่าไม่พบไฟล์ หรือเปิดไม่ได้และขึ้นว่า “Permission denied” ตอนนี้ CouchDoom เปิดพรีเซ็ตเหล่านี้ด้วย UZDoom หรือ GZDoom ที่คุณติดตั้งไว้ใน Linux",
+    "แก้ไขแล้วบน Linux และ Steam Deck: เมื่อเปิด DoomRunner เวอร์ชัน Windows ผ่าน Proton พรีเซ็ตในนั้นแสดงว่าไม่พบไฟล์ หรือเปิดไม่ได้และขึ้นว่า “Permission denied” ตอนนี้ CouchDoom เปิดพรีเซ็ตเหล่านี้ด้วย UZDoom หรือ GZDoom ที่คุณติดตั้งไว้ใน Linux",
     "แก้ไขแล้วบน macOS: ตัวสลับแอป (Cmd+Tab) ถูกซ่อนอยู่หลัง CouchDoom ในโหมดเต็มหน้าจอ"
   ],
   "1.4.4": [

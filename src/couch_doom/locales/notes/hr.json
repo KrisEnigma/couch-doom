@@ -1,6 +1,6 @@
 {
   "1.4.5": [
-    "Ispravljeno na Linuxu i Steam Decku: profili iz DoomRunnera za Windows, pokrenutog kroz Proton, prikazivali su datoteke kao da nedostaju ili javljali „Permission denied”. CouchDoom ih sada pokreće s UZDoomom ili GZDoomom instaliranim na Linuxu.",
+    "Ispravljeno na Linuxu i Steam Decku: profili iz DoomRunnera za Windows, pokrenutog preko Protona, prikazivali su datoteke kao da nedostaju ili javljali „Permission denied”. CouchDoom ih sada pokreće pomoću UZDooma ili GZDooma instaliranog na Linuxu.",
     "Ispravljeno na macOS-u: izmjenjivač aplikacija (Cmd+Tab) bio je skriven iza CouchDooma na cijelom zaslonu."
   ],
   "1.4.4": [
