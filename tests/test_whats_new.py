@@ -159,17 +159,63 @@ def test_help_switches_between_the_guide_and_the_release_notes():
 
 
 def test_update_notice_reads_the_new_release_in_the_players_language(monkeypatch):
-    from couch_doom import i18n, update
+    from couch_doom import update
 
-    i18n.set_language("es")
     monkeypatch.setattr(update, "_fetch_notes", lambda tag, language: {"1.6.0": [f"{tag} {language}"]})
-    assert update._in_language("v1.6.0", "1.6.0", ["One."]) == ["v1.6.0 es"]
-    assert update._in_language("v1.6.0", "1.6.0", ["One.", "Two."]) == ["One.", "Two."]
+    assert update._in_language("v1.6.0", "1.6.0", ["One."], "es") == ["v1.6.0 es"]
+    assert update._in_language("v1.6.0", "1.6.0", ["One.", "Two."], "es") == ["One.", "Two."]
 
     def missing(tag, language):
         raise OSError("404")
     monkeypatch.setattr(update, "_fetch_notes", missing)
-    assert update._in_language("v1.6.0", "1.6.0", ["One."]) == ["One."]
+    assert update._in_language("v1.6.0", "1.6.0", ["One."], "es") == ["One."]
+
+
+def test_update_notice_follows_a_language_change(monkeypatch):
+    from concurrent.futures import Future
+    from http.client import IncompleteRead
+    from couch_doom import i18n, ui, update
+
+    monkeypatch.setattr(update, "disabled", lambda: False)
+    monkeypatch.setattr(update, "_fetch_all", lambda: [])
+    monkeypatch.setattr(update, "_fetch_latest", lambda: {
+        "tag_name": "v9.0.0", "html_url": "https://github.com/x", "body": "**New in 9.0.0**\n- One.\n"})
+
+    def fetch(tag, language):
+        if language == "fr":
+            raise IncompleteRead(b"")  # not an OSError
+        return {"9.0.0": [f"{tag} {language}"]}
+    monkeypatch.setattr(update, "_fetch_notes", fetch)
+    waiting = []
+
+    class Pool:
+        def submit(self, call, *args):
+            job = Future()
+            waiting.append(lambda: job.set_result(call(*args)))
+            return job
+    app = ui.App.__new__(ui.App)
+    app.update_offer = info = update.check("1.0.0")
+    app.update_notes_job = app.update_install_job = None
+    app.update_pool = Pool()
+    app._keep_update_notes_in_language()
+    assert (info["notes"], waiting) == (["One."], [])
+
+    i18n.set_language("es")
+    app._keep_update_notes_in_language()
+    i18n.set_language("de")  # changed again before the Spanish notes arrive
+    app._keep_update_notes_in_language()
+    assert len(waiting) == 1
+    waiting.pop()()
+    app._keep_update_notes_in_language()
+    waiting.pop()()
+    app._keep_update_notes_in_language()
+    assert (info["notes"], waiting) == (["v9.0.0 de"], [])
+
+    i18n.set_language("fr")
+    app._keep_update_notes_in_language()
+    waiting.pop()()
+    app._keep_update_notes_in_language()
+    assert (info["notes"], waiting) == (["One."], [])  # English, and it doesn't ask again every frame
 
 
 def test_update_notice_names_the_skipped_releases(monkeypatch):
@@ -212,7 +258,7 @@ def test_every_translation_marks_the_same_bullets_in_bold():
 
 
 def test_older_copies_get_this_release_without_asterisks():
-    """1.4.1 to 1.4.4 read locales/notes at the new release's tag. packaging/plain_notes.py writes it."""
+    """1.4.1 to 1.4.5 read locales/notes at the new release's tag. packaging/plain_notes.py writes it."""
     import json
     import runpy
     from couch_doom import __version__

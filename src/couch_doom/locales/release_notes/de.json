@@ -1,4 +1,8 @@
 {
+  "1.4.6": [
+    "Das Wichtigste in den Versionshinweisen steht jetzt **in Fettschrift**, damit sie sich schneller lesen lassen.",
+    "**Behoben**: Nach einem Sprachwechsel blieben die Versionshinweise im Update-Hinweis bis zum Neustart von CouchDoom in der alten Sprache."
+  ],
   "1.4.5": [
     "**Behoben unter Linux und auf dem Steam Deck**: Presets aus der Windows-Version von DoomRunner, die über Proton läuft, zeigten Dateien als fehlend an oder brachen mit „Permission denied“ ab. CouchDoom startet sie jetzt mit dem UZDoom oder GZDoom, das du unter Linux installiert hast.",
     "**Behoben unter macOS**: Der App-Umschalter (Cmd+Tab) war im Vollbild hinter CouchDoom verborgen."

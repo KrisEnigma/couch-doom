@@ -1,6 +1,6 @@
 """Write locales/notes/<language>.json from locales/release_notes: this release's notes without their bold.
 
-CouchDoom 1.4.1 to 1.4.4 read a newer release's notes from locales/notes at its tag and show them as they are,
+CouchDoom 1.4.1 to 1.4.5 read a newer release's notes from locales/notes at its tag and show them as they are,
 asterisks included. Newer copies read release_notes. Run this after changing a release's translated notes.
 """
 from __future__ import annotations

@@ -1,4 +1,8 @@
 {
+  "1.4.6": [
+    "Părțile importante din notele de versiune sunt acum **cu caractere aldine**, ca să le citești mai repede.",
+    "**Remediat**: după schimbarea limbii, notele din anunțul de actualizare rămâneau în cea veche până când reporneai CouchDoom."
+  ],
   "1.4.5": [
     "**Remediat pe Linux și Steam Deck**: preseturile din versiunea pentru Windows a lui DoomRunner, rulată cu Proton, arătau fișiere lipsă sau eșuau cu „Permission denied”. CouchDoom le pornește acum cu UZDoom sau GZDoom instalat pe Linux.",
     "**Remediat pe macOS**: comutatorul de aplicații (Cmd+Tab) rămânea ascuns în spatele lui CouchDoom pe ecran complet."

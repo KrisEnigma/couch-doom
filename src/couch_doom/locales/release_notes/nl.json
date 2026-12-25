@@ -1,4 +1,8 @@
 {
+  "1.4.6": [
+    "Het belangrijkste in de release-opmerkingen staat nu **vetgedrukt**, zodat je ze sneller leest.",
+    "**Opgelost**: als je de taal wijzigde, bleven de opmerkingen in de updatemelding in de oude taal totdat je CouchDoom opnieuw startte."
+  ],
   "1.4.5": [
     "**Opgelost op Linux en Steam Deck**: presets uit de Windows-versie van DoomRunner, die via Proton draait, toonden bestanden als ontbrekend of mislukten met “Permission denied”. CouchDoom start ze nu met de UZDoom of GZDoom die je op Linux hebt geïnstalleerd.",
     "**Opgelost op macOS**: de appkiezer (Cmd+Tab) bleef in volledig scherm verborgen achter CouchDoom."

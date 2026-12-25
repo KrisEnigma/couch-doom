@@ -1,6 +1,6 @@
 {
-  "1.4.5": [
-    "Corrigido no Linux e no Steam Deck: os presets da versão para Windows do DoomRunner, usada com o Proton, mostravam arquivos como ausentes ou falhavam com “Permission denied”. Agora o CouchDoom os inicia com o UZDoom ou GZDoom instalado no Linux.",
-    "Corrigido no macOS: o seletor de apps (Cmd+Tab) ficava escondido atrás do CouchDoom em tela cheia."
+  "1.4.6": [
+    "As notas de versão agora têm o mais importante em negrito, para uma leitura mais rápida.",
+    "Corrigido: depois de mudar o idioma, as notas do aviso de atualização continuavam no anterior até você reiniciar o CouchDoom."
   ]
 }

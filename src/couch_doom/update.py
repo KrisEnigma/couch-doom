@@ -9,6 +9,7 @@ import ssl
 import subprocess
 import sys
 from dataclasses import dataclass
+from http.client import HTTPException
 import urllib.parse
 import urllib.request
 
@@ -95,16 +96,21 @@ def in_step(translation, notes: list[str]) -> list[str]:
     return notes
 
 
-def _in_language(tag: str, version: str, notes: list[str]) -> list[str]:
+def _in_language(tag: str, version: str, notes: list[str], language: str) -> list[str]:
     """This copy can't carry the notes of a release newer than itself, so their translation comes from its tag."""
-    language = i18n.current_language()
     if language == "en" or not notes:
         return notes
     try:
         return in_step(_fetch_notes(tag, language).get(version), notes)
-    except (OSError, ValueError, AttributeError) as exc:
+    except (OSError, HTTPException, ValueError, AttributeError) as exc:
         log.write("translated notes failed", f"{type(exc).__name__}: {exc}")
         return notes
+
+
+def notes_in(info: dict, language: str) -> dict:
+    """The part of `check`'s result that depends on the language, for a player who changes it after the check."""
+    notes = _in_language(info["tag"], info["version"], info["english"], language)
+    return {"notes": notes[:MAX_NOTES], "language": language}
 
 
 def _between(current: str, latest: str) -> list[str]:
@@ -221,9 +227,12 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
         log.write("update check", f"Reinstalling {version}.")
     if switching:
         log.write("update check", f"This {_platform.machine()} build is running on {native_machine()}; offering {target} of {version}.")
-    notes = _in_language(tag, version, whats_new(body, version))
+    language = i18n.current_language()  # it can change while the translation downloads
+    english = whats_new(body, version)
+    notes = _in_language(tag, version, english, language)
     native_arm = (target or "").endswith("arm64")
     return {"version": version, "current": current, "notes": notes[:MAX_NOTES],
+            "english": english, "language": language, "tag": tag,
             "more_notes": len(notes) > MAX_NOTES, "between": _between(current, version), "url": url, "remind": not held, "arch_switch": switching,
             "native_label": "Apple Silicon" if native_arm else "Intel",
             "running_label": "Intel" if native_arm else "Apple Silicon",

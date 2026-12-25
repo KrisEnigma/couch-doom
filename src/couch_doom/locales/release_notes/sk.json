@@ -1,4 +1,8 @@
 {
+  "1.4.6": [
+    "Dôležité časti poznámok k vydaniam sú teraz **tučným písmom**, takže sa čítajú rýchlejšie.",
+    "**Opravené**: po zmene jazyka zostali poznámky v oznámení o aktualizácii v tom pôvodnom, kým ste CouchDoom nereštartovali."
+  ],
   "1.4.5": [
     "**Opravené v Linuxe a na Steam Decku**: predvoľby z DoomRunnera pre Windows, spusteného cez Proton, hlásili chýbajúce súbory alebo zlyhali s hlásením „Permission denied“. CouchDoom ich teraz spúšťa pomocou UZDoomu alebo GZDoomu nainštalovaného v Linuxe.",
     "**Opravené v macOS**: prepínač aplikácií (Cmd+Tab) zostával na celej obrazovke skrytý za CouchDoomom."

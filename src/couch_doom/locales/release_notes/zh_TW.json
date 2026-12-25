@@ -1,4 +1,8 @@
 {
+  "1.4.6": [
+    "更新說明的重點內容現在以**粗體**顯示，讀起來更快。",
+    "**修正**：變更語言後，更新通知中的更新說明仍顯示為原本的語言，直到重新啟動 CouchDoom。"
+  ],
   "1.4.5": [
     "**修正（Linux 和 Steam Deck）**：透過 Proton 執行的 Windows 版 DoomRunner，其預設會顯示缺少檔案，或因「Permission denied」而無法啟動。現在 CouchDoom 會用 Linux 上已安裝的 UZDoom 或 GZDoom 啟動它們。",
     "**修正（macOS）**：全螢幕時，App 切換器（Cmd+Tab）會被 CouchDoom 遮住。"

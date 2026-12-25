@@ -2,6 +2,11 @@
 
 Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it. A little **bold** in a bullet helps to scan it: the label before its colon, or a few words. The app draws it, and the translations in `src/couch_doom/locales/release_notes` mark the same thing. After editing those, run `packaging/plain_notes.py`.
 
+**New in 1.4.6**
+
+- Release notes now have the key parts in **bold**, so they're quicker to read.
+- **Fixed**: after you changed the language, the update notice kept its notes in the old one until you restarted CouchDoom.
+
 **New in 1.4.5**
 
 - **Fixed on Linux and Steam Deck**: presets from the Windows version of DoomRunner, run with Proton, showed files as missing or failed with "Permission denied". CouchDoom now starts them with the UZDoom or GZDoom you have installed on Linux.

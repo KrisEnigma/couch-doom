@@ -1,6 +1,6 @@
 {
-  "1.4.5": [
-    "Popravljeno v Linuxu in na Steam Decku: prednastavitve iz DoomRunnerja za Windows, zagnanega s Protonom, so kazale manjkajoče datoteke ali javile »Permission denied«. CouchDoom jih zdaj zažene z UZDoomom ali GZDoomom, nameščenim v Linuxu.",
-    "Popravljeno v macOS: preklopnik aplikacij (Cmd+Tab) je bil v celozaslonskem načinu skrit za CouchDoomom."
+  "1.4.6": [
+    "Pomembni deli opomb ob izdajah so zdaj v krepkem tisku, zato jih prebereš hitreje.",
+    "Popravljeno: po menjavi jezika so opombe v obvestilu o posodobitvi ostale v prejšnjem, dokler nisi znova zagnal CouchDooma."
   ]
 }

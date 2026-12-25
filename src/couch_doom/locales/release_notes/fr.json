@@ -1,4 +1,8 @@
 {
+  "1.4.6": [
+    "L'essentiel des notes de version est maintenant **en gras**, pour les lire plus vite.",
+    "**Corrigé** : après un changement de langue, les notes de l'avis de mise à jour restaient dans l'ancienne jusqu'au redémarrage de CouchDoom."
+  ],
   "1.4.5": [
     "**Corrigé sous Linux et Steam Deck** : les presets de la version Windows de DoomRunner, lancée avec Proton, signalaient des fichiers manquants ou échouaient avec « Permission denied ». CouchDoom les lance maintenant avec l'UZDoom ou le GZDoom installé sous Linux.",
     "**Corrigé sous macOS** : le sélecteur d'applications (Cmd+Tab) restait caché derrière CouchDoom en plein écran."

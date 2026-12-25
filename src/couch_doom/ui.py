@@ -1182,6 +1182,7 @@ class App:
         self.update_opened = 0.0
         self.update_choice: str | None = None
         self.update_job: Future | None = None
+        self.update_notes_job: Future | None = None
         self.update_pool: ThreadPoolExecutor | None = None
         self.update_started = 0.0
         self.update_install_job: Future | None = None
@@ -1643,11 +1644,26 @@ class App:
                 # Offering the same update right after saying it failed reads as a contradiction. Help still has it.
                 if (info.get("remind", True) or self.force_update) and not self.update_failed:
                     self._update_pending_prompt = info
+        self._keep_update_notes_in_language()
         pending = getattr(self, "_update_pending_prompt", None)
         if pending is not None and now - self.update_started >= UPDATE_DELAY_SECONDS:
             if self.mode == "list" and now >= self.ignore_until:
                 self._update_pending_prompt = None
                 self._open_update(pending)
+
+    def _keep_update_notes_in_language(self) -> None:
+        """The notice's notes were translated when it was fetched. Fetch them again if the language changed since."""
+        info, job = getattr(self, "update_offer", None), getattr(self, "update_notes_job", None)
+        if job is not None:
+            if not job.done():
+                return
+            self.update_notes_job = None
+            if info:
+                info.update(job.result())
+        # An older language's notes may have just arrived, so this looks again. A failed download leaves English.
+        if (info and getattr(self, "update_pool", None) is not None and self.update_install_job is None
+                and info.get("language", current_language()) != current_language()):
+            self.update_notes_job = self.update_pool.submit(updates.notes_in, info, current_language())
 
     def _accept_update(self, info: dict | None) -> None:
         if not info:

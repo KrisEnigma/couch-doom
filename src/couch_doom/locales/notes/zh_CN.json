@@ -1,6 +1,6 @@
 {
-  "1.4.5": [
-    "修复（Linux 和 Steam Deck）：通过 Proton 运行的 Windows 版 DoomRunner，其预设会显示文件缺失，或因“Permission denied”而无法启动。现在 CouchDoom 会用 Linux 上已安装的 UZDoom 或 GZDoom 启动它们。",
-    "修复（macOS）：全屏时，App 切换器（Cmd+Tab）会被 CouchDoom 遮住。"
+  "1.4.6": [
+    "更新说明的重点内容现在以粗体显示，读起来更快。",
+    "修复：更改语言后，更新通知中的更新说明仍显示为原来的语言，直到重新启动 CouchDoom。"
   ]
 }
