@@ -1017,8 +1017,7 @@ def _macos_apply_windowed_style(window) -> None:
 
 
 def _macos_prepare_miniaturize(window) -> bool:
-    """Desktop fullscreen is borderless at the shielding level, which is above every Space and cannot miniaturize.
-    Drop it to a normal window that stays on the Space it already occupies."""
+    """Desktop fullscreen is borderless and cannot miniaturize. Make it a normal window that stays on the Space it already occupies."""
     handle = getattr(window, "handle", None) or 0
     if not handle:
         return False
@@ -1047,8 +1046,8 @@ def _macos_is_miniaturized(handle) -> bool:
         return True
 
 
-def _macos_is_shielding(handle) -> bool:
-    """Desktop fullscreen sits at CGShieldingWindowLevel, far above a normal window."""
+def _macos_is_borderless(handle) -> bool:
+    """Desktop fullscreen has no title bar. The window SDL leaves it for when minimizing does."""
     if not handle:
         return False
     try:
@@ -1056,7 +1055,7 @@ def _macos_is_shielding(handle) -> bool:
         if not kit:
             return False
         _, send, _app = kit
-        return int(send(handle, b"level", restype=ctypes.c_long) or 0) > 1000
+        return not int(send(handle, b"styleMask", restype=ctypes.c_ulong) or 0) & 1  # NSWindowStyleMaskTitled
     except (AttributeError, OSError, TypeError, ValueError, ctypes.ArgumentError):
         return False
 
@@ -1080,12 +1079,10 @@ def _disable_macos_fullscreen_shadow() -> None:
         pass
 
 
-def _macos_share_screen(window, fullscreen: bool) -> None:
-    """Let the Cmd+Tab switcher and other apps show over desktop fullscreen. SDL puts it at the shielding level, above
-    all of them, to cover the menu bar and Dock. Here it is a normal window, and macOS hides those two while CouchDoom
-    is the app in front. SDL raises it again when it comes back, so this runs then too."""
-    handle = getattr(window, "handle", None) or 0
-    if not handle or sys.platform != "darwin":
+def _macos_hide_menu_bar(window, hidden: bool) -> None:
+    """Hide the menu bar and the Dock while CouchDoom is the app in front. Its fullscreen is a window at the normal
+    level (see SDL_ALLOW_TOPMOST), which would sit under them."""
+    if not getattr(window, "handle", None) or sys.platform != "darwin":
         return
     try:
         kit = _appkit()
@@ -1093,12 +1090,10 @@ def _macos_share_screen(window, fullscreen: bool) -> None:
             return
         _, send, app = kit
         # NSApplicationPresentationHideDock | HideMenuBar. The menu bar can't be hidden without the Dock.
-        send(app, b"setPresentationOptions:", ctypes.c_ulong(2 | 8 if fullscreen else 0), restype=None,
+        send(app, b"setPresentationOptions:", ctypes.c_ulong(2 | 8 if hidden else 0), restype=None,
              argtypes=[ctypes.c_ulong])
     except (AttributeError, OSError, TypeError, ValueError, ctypes.ArgumentError):
-        return  # with the menu bar still there, the window has to stay above it
-    if fullscreen:
-        _macos_configure_window(handle, level=0)
+        pass
 
 
 def _macos_window_levels(levels: list[int] | None = None) -> list[int]:
@@ -1212,6 +1207,9 @@ class App:
         _set_dpi_aware()
         # SDL drops the click that focuses the window, so the first click seemed to do nothing.
         os.environ.setdefault("SDL_MOUSE_FOCUS_CLICKTHROUGH", "1")
+        if sys.platform == "darwin":
+            # SDL raises a fullscreen window above everything each time it gets the focus, the Cmd+Tab switcher included.
+            os.environ.setdefault("SDL_ALLOW_TOPMOST", "0")
         if not windowed:
             os.environ.setdefault("SDL_VIDEO_WINDOW_POS", "0,0")
             # Stay on the current Space, like GZDoom's default fullscreen, so launching a game doesn't swipe between Spaces.
@@ -2012,7 +2010,7 @@ class App:
                     pygame.event.pump()
                     time.sleep(0.01)
                 _disable_macos_fullscreen_shadow()
-                _macos_share_screen(self.window, True)
+                _macos_hide_menu_bar(self.window, True)
             self._arm_window_resize()
             if self.windowed:
                 _macos_apply_windowed_style(self.window)  # creation can still omit the resize bit on Tahoe
@@ -2204,7 +2202,7 @@ class App:
         else:
             if sys.platform == "darwin":
                 if self.windowed:
-                    _macos_share_screen(self.window, False)
+                    _macos_hide_menu_bar(self.window, False)
                     # SDL_SetWindowResizable does nothing while the fullscreen flag is set, and does not
                     # even store the flag. Leave fullscreen first, then ask for the resize frame.
                     self.window.set_windowed()
@@ -2216,7 +2214,7 @@ class App:
                     self.window.size = pygame.display.get_desktop_sizes()[0]
                     self.window.set_fullscreen(desktop=True)
                     _disable_macos_fullscreen_shadow()
-                    _macos_share_screen(self.window, True)
+                    _macos_hide_menu_bar(self.window, True)
             else:
                 self._place_windows_window()
             self._sync_resized_window()
@@ -2262,8 +2260,6 @@ class App:
             self.hidden = True
         elif event.type in (pygame.WINDOWRESTORED, pygame.WINDOWSHOWN, pygame.WINDOWEXPOSED):
             self.hidden = False
-            if event.type != pygame.WINDOWEXPOSED and not self.windowed:
-                _macos_share_screen(self.window, True)
         elif event.type == pygame.WINDOWDISPLAYCHANGED:
             self.refresh_hz = display_refresh_rate()
             self._frame_period = 0.0  # the new panel's vblank is learned again; the old period would oversleep it
@@ -4676,14 +4672,13 @@ class App:
     def _park_for_game(self) -> bool:
         """Get this window off the desktop before we block on the game. True when it stays alive, minimized.
 
-        Windows and Linux destroy the window; that actually removes it. On Mac, desktop fullscreen is a
-        shielding-level window, so it is visible on every Space. Destroying it and then blocking in
-        ``proc.wait()`` never pumps Cocoa, and the last frame — the loading screen — stays there.
+        Windows and Linux destroy the window; that actually removes it. On Mac, destroying it and then
+        blocking in ``proc.wait()`` never pumps Cocoa, and the last frame — the loading screen — stays there.
         """
         if sys.platform != "darwin" or self.window is None:
             self._close_window()
             return False
-        _macos_share_screen(self.window, False)
+        _macos_hide_menu_bar(self.window, False)
         _macos_prepare_miniaturize(self.window)
         try:
             self.window.minimize()
@@ -4735,16 +4730,16 @@ class App:
                 break
             time.sleep(0.01)
         if not self.windowed:
-            # Restore already raises a surviving fullscreen window back to the shielding level.
+            # Restore already puts a surviving fullscreen window back over the whole screen.
             # Leaving and re-entering here would flash a normal window on the way back from a game.
-            if not _macos_is_shielding(handle):
+            if not _macos_is_borderless(handle):
                 try:
                     window.set_windowed()
                     window.set_fullscreen(desktop=True)
                 except pygame.error:
                     pass
             _disable_macos_fullscreen_shadow()
-            _macos_share_screen(window, True)
+            _macos_hide_menu_bar(window, True)
         else:
             self._arm_window_resize()
             _macos_apply_windowed_style(window)

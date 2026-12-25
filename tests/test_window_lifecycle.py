@@ -706,16 +706,16 @@ def test_mac_does_not_retoggle_fullscreen_when_restore_already_raised_it(monkeyp
 
     app.window = Window()
     monkeypatch.setattr(ui, "_macos_is_miniaturized", lambda handle: False)
-    monkeypatch.setattr(ui, "_macos_is_shielding", lambda handle: True)
+    monkeypatch.setattr(ui, "_macos_is_borderless", lambda handle: True)
     monkeypatch.setattr(ui, "_disable_macos_fullscreen_shadow", lambda: app.window.calls.append("shadow"))
-    monkeypatch.setattr(ui, "_macos_share_screen", lambda window, fullscreen: app.window.calls.append(("share", fullscreen)))
+    monkeypatch.setattr(ui, "_macos_hide_menu_bar", lambda window, hidden: app.window.calls.append(("menu hidden", hidden)))
     monkeypatch.setattr(ui, "_force_foreground", lambda handle=None: None)
     monkeypatch.setattr(ui.pygame.event, "pump", lambda: None)
     monkeypatch.setattr(ui.pygame.event, "get", lambda: [])
 
     app._unpark_after_game()
 
-    assert app.window.calls == ["restore", "show", "shadow", ("share", True)]
+    assert app.window.calls == ["restore", "show", "shadow", ("menu hidden", True)]
 
 
 def test_mac_comes_back_from_a_game_with_a_resizable_window(monkeypatch):
@@ -902,20 +902,16 @@ def test_motion_tracks_elapsed_time_rather_than_the_frame():
     assert at_120 < at_60
 
 
-@pytest.mark.parametrize("fullscreen, options, levels", [(True, 10, [0]), (False, 0, [])])
-def test_mac_fullscreen_is_a_normal_window_so_cmd_tab_shows(monkeypatch, fullscreen, options, levels):
+@pytest.mark.parametrize("hidden, options", [(True, 10), (False, 0)])
+def test_mac_hides_the_menu_bar_only_in_fullscreen(monkeypatch, hidden, options):
     sent = []
     monkeypatch.setattr(ui.sys, "platform", "darwin")
     monkeypatch.setattr(ui, "_appkit", lambda: (None, lambda obj, sel, *args, **kw: sent.append((obj, sel, args[0].value)), 1))
-    ui._macos_share_screen(SimpleNamespace(handle=5), fullscreen)
-    assert sent == [(1, b"setPresentationOptions:", options), *((5, b"setLevel:", v) for v in levels)]
+    ui._macos_hide_menu_bar(SimpleNamespace(handle=5), hidden)
+    assert sent == [(1, b"setPresentationOptions:", options)]
 
 
-def test_mac_fullscreen_is_lowered_again_when_the_window_comes_back(monkeypatch):
-    shared = []
-    monkeypatch.setattr(ui, "_macos_share_screen", lambda window, fullscreen: shared.append(fullscreen))
-    app = window_app()
-    app.window = SimpleNamespace(handle=5)
-    for app.windowed in (False, True):
-        app._on_window_event(SimpleNamespace(type=pygame.WINDOWRESTORED))
-    assert shared == [True]
+@pytest.mark.parametrize("style, borderless", [(0, True), (4, True), (15, False)])
+def test_mac_tells_fullscreen_from_the_window_left_by_minimizing(monkeypatch, style, borderless):
+    monkeypatch.setattr(ui, "_appkit", lambda: (None, lambda *args, **kw: style, 1))
+    assert ui._macos_is_borderless(5) is borderless

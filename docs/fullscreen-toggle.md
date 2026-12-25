@@ -18,7 +18,7 @@ The size written to `state` is `window.size` (the units passed back to `pygame.W
 
 | | Windows | Linux | Mac |
 | --- | --- | --- | --- |
-| Full screen | same window, `borderless=True`, the monitor the window is already on | new `pygame.Window(..., borderless=True, position=(0, 0))` | `set_fullscreen(desktop=True)`, then `_disable_macos_fullscreen_shadow()` and `_macos_share_screen()`, which lowers it from the shielding level so Cmd+Tab shows |
+| Full screen | same window, `borderless=True`, the monitor the window is already on | new `pygame.Window(..., borderless=True, position=(0, 0))` | `set_fullscreen(desktop=True)`, then `_disable_macos_fullscreen_shadow()` and `_macos_hide_menu_bar()`. `SDL_ALLOW_TOPMOST=0` keeps it at the normal level, or SDL raises it over the Cmd+Tab switcher on every focus |
 | Window | same window, `borderless=False`, saved size, resize frame on | new resizable window, `WINDOWPOS_UNDEFINED` | `set_windowed()`, then `size = _windowed_size()` |
 | Toggle | resize in place. Same HWND. | `_close_window` + `_open_window`. A new window. | resize in place. Same window. |
 
